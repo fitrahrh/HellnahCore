@@ -436,14 +436,12 @@ public final class HomeDialogMenu {
                     String name = res.asInput(0);
                     if (name != null && !name.isBlank()) {
                         HomeManager.SetResult r = homeManager.setHome(player, name.trim());
-                        if (r == HomeManager.SetResult.SUCCESS) {
-                            plugin.getMessageService().sendKey(player, "home.saved",
+                        switch (r) {
+                            case SUCCESS -> plugin.getMessageService().sendKey(player, "home.saved",
                                     Placeholder.unparsed("home", name.trim()));
-                        } else if (r == HomeManager.SetResult.LIMIT_REACHED) {
-                            plugin.getMessageService().sendKey(player, "home.limit_reached",
+                            case LIMIT_REACHED -> plugin.getMessageService().sendKey(player, "home.limit_reached",
                                     Placeholder.unparsed("limit", String.valueOf(homeManager.getMaxHomes(player.getUniqueId()))));
-                        } else {
-                            plugin.getMessageService().sendKey(player, "home.invalid_name");
+                            case INVALID_NAME -> plugin.getMessageService().sendKey(player, "home.invalid_name");
                         }
                     }
                     openBedrockMain(player);

@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /*
  * Typed loader and live saver for chat.yml supporting in-game and console edits via /hellnah chat.
@@ -16,7 +17,7 @@ public final class ChatConfig {
 
     private final ConfigManager configManager;
     private final File file;
-    private YamlConfiguration yaml;
+    private final YamlConfiguration yaml;
 
     /*
      * Loads chat.yml from disk.
@@ -46,7 +47,7 @@ public final class ChatConfig {
      * Returns the minimum LuckPerms group name permitted to use color codes in chat.
      */
     public @NotNull String getColorChatMinGroup() {
-        return yaml.getString("color-chat-min-group", "helper");
+        return Objects.requireNonNullElse(yaml.getString("color-chat-min-group"), "helper");
     }
 
     /*
@@ -61,7 +62,8 @@ public final class ChatConfig {
      * Returns the default public chat format string.
      */
     public @NotNull String getDefaultFormat() {
-        return yaml.getString("default-format", "{prefix}<white>{player}</white>{suffix} <gray>▷</gray> <white>{message}</white>");
+        return Objects.requireNonNullElse(yaml.getString("default-format"),
+                "{prefix}<white>{player}</white>{suffix} <gray>▷</gray> <white>{message}</white>");
     }
 
     /*
@@ -90,7 +92,7 @@ public final class ChatConfig {
      * Returns the Java click-suggest command template.
      */
     public @NotNull String getClickSuggestCommand() {
-        return yaml.getString("hover.click-suggest-command", "/msg {player} ");
+        return Objects.requireNonNullElse(yaml.getString("hover.click-suggest-command"), "/msg {player} ");
     }
 
     /*
@@ -98,7 +100,8 @@ public final class ChatConfig {
      */
     public @NotNull String getGroupPrefix(@NotNull String group) {
         String key = group.toLowerCase(Locale.ROOT);
-        return yaml.getString("groups." + key + ".prefix", yaml.getString("groups.default.prefix", ""));
+        String val = yaml.getString("groups." + key + ".prefix");
+        return val != null ? val : Objects.requireNonNullElse(yaml.getString("groups.default.prefix"), "");
     }
 
     /*
@@ -114,7 +117,8 @@ public final class ChatConfig {
      */
     public @NotNull String getGroupSuffix(@NotNull String group) {
         String key = group.toLowerCase(Locale.ROOT);
-        return yaml.getString("groups." + key + ".suffix", yaml.getString("groups.default.suffix", ""));
+        String val = yaml.getString("groups." + key + ".suffix");
+        return val != null ? val : Objects.requireNonNullElse(yaml.getString("groups.default.suffix"), "");
     }
 
     /*

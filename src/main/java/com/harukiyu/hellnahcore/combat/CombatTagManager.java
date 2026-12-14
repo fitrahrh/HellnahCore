@@ -124,7 +124,7 @@ public final class CombatTagManager implements Listener {
     private void tagPlayer(@NotNull Player player) {
         long durationSec = Math.max(3L, plugin.getConfig().getLong("combat.tag-duration-seconds", 15L));
         combatExpiry.put(player.getUniqueId(), System.currentTimeMillis() + (durationSec * 1000L));
-        if (plugin.getConfig().getBoolean("fly.disable-in-combat", true) && plugin.getFlyManager() != null) {
+        if (plugin.getConfig().getBoolean("fly.disable-in-combat", true)) {
             plugin.getFlyManager().forceDisableFly(player, false);
         }
     }

@@ -570,8 +570,8 @@ public final class HellnahAdminCommand implements BasicCommand {
                     return;
                 }
                 long cd = args.length >= 3 ? Math.max(0L, TextUtil.parseDurationSeconds(args[2])) : 86400L;
-                RankGroup min = args.length >= 4 && RankGroup.fromName(args[3]) != null
-                        ? RankGroup.fromName(args[3]) : RankGroup.DEFAULT;
+                RankGroup parsedMin = args.length >= 4 ? RankGroup.fromName(args[3]) : null;
+                RankGroup min = parsedMin != null ? parsedMin : RankGroup.DEFAULT;
                 if (plugin.getKitManager().createKitFromInventory(player, args[1], cd, min)) {
                     plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
                             "Created kit " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + " from your inventory and saved to kits.yml!");

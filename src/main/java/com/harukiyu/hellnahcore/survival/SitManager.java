@@ -58,11 +58,18 @@ public final class SitManager implements Listener {
             unsit(player);
             return;
         }
-        if (!player.isOnGround() || player.isInsideVehicle()) {
+        if (!isStandingOnSolidGround(player) || player.isInsideVehicle()) {
             plugin.getMessageService().sendStatus(player, MessageStatus.WARNING, "You must be standing on solid ground to sit.");
             return;
         }
         sitAt(player, player.getLocation().clone().subtract(0.0, 0.15, 0.0));
+    }
+
+    /*
+     * Checks server-side whether the block directly beneath the player is solid ground.
+     */
+    private boolean isStandingOnSolidGround(@NotNull Player player) {
+        return player.getLocation().clone().subtract(0.0, 0.15, 0.0).getBlock().isSolid();
     }
 
     /*
@@ -78,7 +85,7 @@ public final class SitManager implements Listener {
             return;
         }
         unsit(player);
-        if (!player.isOnGround()) {
+        if (!isStandingOnSolidGround(player)) {
             plugin.getMessageService().sendStatus(player, MessageStatus.WARNING, "You must be on solid ground to lay down.");
             return;
         }

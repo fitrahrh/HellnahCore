@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /*
  * Brigadier command handler for /language (/bahasa, /lang).
@@ -30,7 +31,7 @@ public final class LanguageCommand implements BasicCommand {
 
     @Override
     public void execute(@NotNull CommandSourceStack stack, @NotNull String[] args) {
-        CommandSender sender = stack.getSender();
+        CommandSender sender = Objects.requireNonNull(stack.getSender());
         LanguageManager lm = plugin.getLanguageManager();
 
         if (args.length == 0) {

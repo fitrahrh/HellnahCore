@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /*
  * Brigadier command handlers for /msg, /reply (/r), /msgtoggle, /socialspy, and /sc.
@@ -173,7 +174,7 @@ public final class PrivateMessageCommands {
 
         @Override
         public void execute(@NotNull CommandSourceStack stack, @NotNull String[] args) {
-            CommandSender sender = stack.getSender();
+            CommandSender sender = Objects.requireNonNull(stack.getSender());
             if (!plugin.getPermissionService().isHelperOrAbove(sender)) {
                 plugin.getMessageService().sendKey(sender, "general.no_permission");
                 return;
@@ -184,7 +185,7 @@ public final class PrivateMessageCommands {
                     plugin.getMessageService().sendStatus(player, MessageStatus.CONFIRM,
                             "Staff Chat: " + MessageService.hl(MessageStatus.CONFIRM, active ? "ON" : "OFF"));
                 } else {
-                    plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    plugin.getMessageService().sendStatus(Objects.requireNonNull(sender), MessageStatus.INFO,
                             "Usage: " + MessageService.hl(MessageStatus.INFO, "/sc <message>"));
                 }
                 return;

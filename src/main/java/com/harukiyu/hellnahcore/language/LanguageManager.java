@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 /*
  * Manages the dedicated languages/ directory (id_ID.yml and en_US.yml)
@@ -51,9 +52,9 @@ public final class LanguageManager {
         plugin.getConfigManager().ensureResource(resourcePath);
         File file = new File(plugin.getDataFolder(), resourcePath);
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        String code = yaml.getString("language.code", fallbackMeta.code());
-        String name = yaml.getString("language.name", fallbackMeta.name());
-        String fb = yaml.getString("language.fallback", fallbackMeta.fallbackCode());
+        String code = Objects.requireNonNullElse(yaml.getString("language.code"), fallbackMeta.code());
+        String name = Objects.requireNonNullElse(yaml.getString("language.name"), fallbackMeta.name());
+        String fb = Objects.requireNonNullElse(yaml.getString("language.fallback"), fallbackMeta.fallbackCode());
         Language lang = new Language(code, name, fb);
         languages.put(code.toLowerCase(Locale.ROOT), lang);
         bundles.put(code.toLowerCase(Locale.ROOT), yaml);
@@ -113,8 +114,9 @@ public final class LanguageManager {
      */
     public @NotNull Language getEffectiveLanguage(@NotNull Player player) {
         PlayerData data = plugin.getPlayerDataManager().getData(player);
-        if (data.getLanguageCode() != null && !data.getLanguageCode().isBlank()) {
-            Language manual = findLanguage(data.getLanguageCode());
+        String manualCode = data.getLanguageCode();
+        if (manualCode != null && !manualCode.isBlank()) {
+            Language manual = findLanguage(manualCode);
             if (manual != null) {
                 return manual;
             }

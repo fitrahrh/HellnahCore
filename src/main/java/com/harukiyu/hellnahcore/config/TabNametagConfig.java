@@ -7,6 +7,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /*
  * Typed loader and live saver for unified tab-nametag.yml supporting
@@ -16,7 +17,7 @@ public final class TabNametagConfig {
 
     private final ConfigManager configManager;
     private final File file;
-    private YamlConfiguration yaml;
+    private final YamlConfiguration yaml;
 
     /*
      * Loads tab-nametag.yml from disk.
@@ -83,7 +84,7 @@ public final class TabNametagConfig {
      * Returns the default TAB entry format string.
      */
     public @NotNull String getDefaultTabFormat() {
-        return yaml.getString("tablist.default-format", "{prefix}<white>{player}</white>{suffix}");
+        return Objects.requireNonNullElse(yaml.getString("tablist.default-format"), "{prefix}<white>{player}</white>{suffix}");
     }
 
     /*
@@ -128,7 +129,8 @@ public final class TabNametagConfig {
      * Returns the BelowName format string.
      */
     public @NotNull String getBelowNameFormat() {
-        return yaml.getString("nametag.below-name.format", "<#ff2a2a>❤ <#FFFFF0>%player_health_rounded%</#FFFFF0>");
+        return Objects.requireNonNullElse(yaml.getString("nametag.below-name.format"),
+                "<#ff2a2a>❤ <#FFFFF0>%player_health_rounded%</#FFFFF0>");
     }
 
     /*
@@ -160,7 +162,8 @@ public final class TabNametagConfig {
      */
     public @NotNull String getTabPrefix(@NotNull String group) {
         String key = group.toLowerCase(Locale.ROOT);
-        return yaml.getString("groups." + key + ".tab-prefix", yaml.getString("groups.default.tab-prefix", ""));
+        String val = yaml.getString("groups." + key + ".tab-prefix");
+        return val != null ? val : Objects.requireNonNullElse(yaml.getString("groups.default.tab-prefix"), "");
     }
 
     /*
@@ -176,7 +179,8 @@ public final class TabNametagConfig {
      */
     public @NotNull String getTabSuffix(@NotNull String group) {
         String key = group.toLowerCase(Locale.ROOT);
-        return yaml.getString("groups." + key + ".tab-suffix", yaml.getString("groups.default.tab-suffix", ""));
+        String val = yaml.getString("groups." + key + ".tab-suffix");
+        return val != null ? val : Objects.requireNonNullElse(yaml.getString("groups.default.tab-suffix"), "");
     }
 
     /*
@@ -212,7 +216,8 @@ public final class TabNametagConfig {
      */
     public @NotNull String getNametagPrefix(@NotNull String group) {
         String key = group.toLowerCase(Locale.ROOT);
-        return yaml.getString("groups." + key + ".nametag-prefix", yaml.getString("groups.default.nametag-prefix", ""));
+        String val = yaml.getString("groups." + key + ".nametag-prefix");
+        return val != null ? val : Objects.requireNonNullElse(yaml.getString("groups.default.nametag-prefix"), "");
     }
 
     /*
@@ -228,7 +233,8 @@ public final class TabNametagConfig {
      */
     public @NotNull String getNametagSuffix(@NotNull String group) {
         String key = group.toLowerCase(Locale.ROOT);
-        return yaml.getString("groups." + key + ".nametag-suffix", yaml.getString("groups.default.nametag-suffix", ""));
+        String val = yaml.getString("groups." + key + ".nametag-suffix");
+        return val != null ? val : Objects.requireNonNullElse(yaml.getString("groups.default.nametag-suffix"), "");
     }
 
     /*
@@ -244,7 +250,8 @@ public final class TabNametagConfig {
      */
     public @NotNull String getNameColor(@NotNull String group) {
         String key = group.toLowerCase(Locale.ROOT);
-        return yaml.getString("groups." + key + ".name-color", yaml.getString("groups.default.name-color", "WHITE"));
+        String val = yaml.getString("groups." + key + ".name-color");
+        return val != null ? val : Objects.requireNonNullElse(yaml.getString("groups.default.name-color"), "WHITE");
     }
 
     /*
