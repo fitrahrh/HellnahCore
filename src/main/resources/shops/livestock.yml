@@ -1,0 +1,199 @@
+﻿#
+# HellnahCore Shop Category Catalog
+#
+name: Peternakan & Daging
+icon: LEAD
+description: 'Daging, wol, dan hasil ternak hewan (Profesi: Breeder)'
+items:
+  beef:
+    material: BEEF
+    name: Raw Beef
+    buy_price: 6.0
+    sell_price: 0.1
+    description: Daging sapi segar mentah
+  cooked_beef:
+    material: COOKED_BEEF
+    name: Steak
+    buy_price: 9.0
+    sell_price: 0.15
+    description: Steak sapi panggang lezat
+  porkchop:
+    material: PORKCHOP
+    name: Raw Porkchop
+    buy_price: 6.0
+    sell_price: 0.1
+    description: Daging babi mentah segar
+  cooked_porkchop:
+    material: COOKED_PORKCHOP
+    name: Cooked Porkchop
+    buy_price: 9.0
+    sell_price: 0.15
+    description: Daging babi panggang gurih
+  mutton:
+    material: MUTTON
+    name: Raw Mutton
+    buy_price: 5.0
+    sell_price: 0.08
+    description: Daging domba segar mentah
+  cooked_mutton:
+    material: COOKED_MUTTON
+    name: Cooked Mutton
+    buy_price: 8.0
+    sell_price: 0.12
+    description: Daging domba panggang empuk
+  chicken:
+    material: CHICKEN
+    name: Raw Chicken
+    buy_price: 5.0
+    sell_price: 0.08
+    description: Daging ayam mentah segar
+  cooked_chicken:
+    material: COOKED_CHICKEN
+    name: Cooked Chicken
+    buy_price: 8.0
+    sell_price: 0.12
+    description: Ayam panggang renyah gurih
+  rabbit:
+    material: RABBIT
+    name: Raw Rabbit
+    buy_price: 6.0
+    sell_price: 0.1
+    description: Daging kelinci mentah
+  cooked_rabbit:
+    material: COOKED_RABBIT
+    name: Cooked Rabbit
+    buy_price: 9.0
+    sell_price: 0.15
+    description: Daging kelinci masak lezat
+  leather:
+    material: LEATHER
+    name: Leather
+    buy_price: 6.0
+    sell_price: 0.1
+    description: Kulit hewan samak bahan kerajinan
+  feather:
+    material: FEATHER
+    name: Feather
+    buy_price: 2.0
+    sell_price: 0.03
+    description: Bulu unggas halus
+  egg:
+    material: EGG
+    name: Egg
+    buy_price: 3.0
+    sell_price: 0.04
+    description: Telur ayam segar
+  honeycomb:
+    material: HONEYCOMB
+    name: Honeycomb
+    buy_price: 8.0
+    sell_price: 0.12
+    description: Sarang lebah madu murni
+  honey_bottle:
+    material: HONEY_BOTTLE
+    name: Honey Bottle
+    buy_price: 12.0
+    sell_price: 0.18
+    description: Botol madu manis alami
+  milk_bucket:
+    material: MILK_BUCKET
+    name: Milk Bucket
+    buy_price: 10.0
+    sell_price: -1.0
+    description: Ember susu sapi penawar racun
+  white_wool:
+    material: WHITE_WOOL
+    name: White Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba putih
+  orange_wool:
+    material: ORANGE_WOOL
+    name: Orange Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba oranye
+  magenta_wool:
+    material: MAGENTA_WOOL
+    name: Magenta Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba magenta
+  light_blue_wool:
+    material: LIGHT_BLUE_WOOL
+    name: Light Blue Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba biru muda
+  yellow_wool:
+    material: YELLOW_WOOL
+    name: Yellow Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba kuning
+  lime_wool:
+    material: LIME_WOOL
+    name: Lime Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba hijau muda
+  pink_wool:
+    material: PINK_WOOL
+    name: Pink Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba merah muda
+  gray_wool:
+    material: GRAY_WOOL
+    name: Gray Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba abu-abu
+  light_gray_wool:
+    material: LIGHT_GRAY_WOOL
+    name: Light Gray Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba abu-abu terang
+  cyan_wool:
+    material: CYAN_WOOL
+    name: Cyan Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba sian
+  purple_wool:
+    material: PURPLE_WOOL
+    name: Purple Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba ungu
+  blue_wool:
+    material: BLUE_WOOL
+    name: Blue Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba biru
+  brown_wool:
+    material: BROWN_WOOL
+    name: Brown Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba cokelat
+  green_wool:
+    material: GREEN_WOOL
+    name: Green Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba hijau
+  red_wool:
+    material: RED_WOOL
+    name: Red Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba merah
+  black_wool:
+    material: BLACK_WOOL
+    name: Black Wool
+    buy_price: 4.0
+    sell_price: 0.06
+    description: Wol domba hitam

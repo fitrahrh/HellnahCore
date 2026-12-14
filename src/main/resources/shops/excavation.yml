@@ -1,0 +1,445 @@
+﻿#
+# HellnahCore Shop Category Catalog
+#
+name: Penggalian & Bebatuan
+icon: DIAMOND_SHOVEL
+description: 'Tanah, pasir, kerikil, dan bebatuan alam (Profesi: Digger)'
+items:
+  dirt:
+    material: DIRT
+    name: Dirt
+    buy_price: 1.0
+    sell_price: 0.015
+    description: Tanah subur gembur
+  coarse_dirt:
+    material: COARSE_DIRT
+    name: Coarse Dirt
+    buy_price: 1.5
+    sell_price: 0.015
+    description: Tanah kasar berbatu
+  rooted_dirt:
+    material: ROOTED_DIRT
+    name: Rooted Dirt
+    buy_price: 2.0
+    sell_price: 0.015
+    description: Tanah berakar alami
+  mud:
+    material: MUD
+    name: Mud
+    buy_price: 1.5
+    sell_price: 0.015
+    description: Lumpur basah pekat
+  packed_mud:
+    material: PACKED_MUD
+    name: Packed Mud
+    buy_price: 2.0
+    sell_price: 0.02
+    description: Lumpur padat bangunan
+  sand:
+    material: SAND
+    name: Sand
+    buy_price: 1.5
+    sell_price: 0.02
+    description: Pasir gurun halus
+  red_sand:
+    material: RED_SAND
+    name: Red Sand
+    buy_price: 2.0
+    sell_price: 0.03
+    description: Pasir merah mesa
+  gravel:
+    material: GRAVEL
+    name: Gravel
+    buy_price: 1.5
+    sell_price: 0.02
+    description: Kerikil bebatuan kecil
+  flint:
+    material: FLINT
+    name: Flint
+    buy_price: 2.0
+    sell_price: 0.03
+    description: Batu api pecahan kerikil
+  clay_ball:
+    material: CLAY_BALL
+    name: Clay Ball
+    buy_price: 1.5
+    sell_price: 0.02
+    description: Gumpalan tanah liat
+  clay:
+    material: CLAY
+    name: Clay Block
+    buy_price: 5.0
+    sell_price: 0.08
+    description: Balok tanah liat utuh
+  terracotta:
+    material: TERRACOTTA
+    name: Terracotta
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Tanah liat bakar keras
+  soul_sand:
+    material: SOUL_SAND
+    name: Soul Sand
+    buy_price: 4.0
+    sell_price: 0.04
+    description: Pasir jiwa pemelan langkah
+  soul_soil:
+    material: SOUL_SOIL
+    name: Soul Soil
+    buy_price: 4.0
+    sell_price: 0.04
+    description: Tanah jiwa api biru
+  cobblestone:
+    material: COBBLESTONE
+    name: Cobblestone
+    buy_price: 1.0
+    sell_price: 0.015
+    description: Batu bulat tambang
+  stone:
+    material: STONE
+    name: Stone
+    buy_price: 1.5
+    sell_price: 0.015
+    description: Batu alam halus halus
+  deepslate:
+    material: DEEPSLATE
+    name: Deepslate
+    buy_price: 2.0
+    sell_price: 0.015
+    description: Batu kerak bumi dalam
+  cobbled_deepslate:
+    material: COBBLED_DEEPSLATE
+    name: Cobbled Deepslate
+    buy_price: 1.5
+    sell_price: 0.015
+    description: Pecahan batu kerak bumi
+  granite:
+    material: GRANITE
+    name: Granite
+    buy_price: 2.0
+    sell_price: 0.025
+    description: Batu granit kemerahan
+  diorite:
+    material: DIORITE
+    name: Diorite
+    buy_price: 2.0
+    sell_price: 0.025
+    description: Batu diorit bercak putih
+  andesite:
+    material: ANDESITE
+    name: Andesite
+    buy_price: 2.0
+    sell_price: 0.025
+    description: Batu andesit abu-abu
+  tuff:
+    material: TUFF
+    name: Tuff
+    buy_price: 2.0
+    sell_price: 0.025
+    description: Batu vulkanik tuf abu
+  calcite:
+    material: CALCITE
+    name: Calcite
+    buy_price: 3.0
+    sell_price: 0.025
+    description: Batuan kalsit putih mulus
+  basalt:
+    material: BASALT
+    name: Basalt
+    buy_price: 2.5
+    sell_price: 0.025
+    description: Batu basal lava nether
+  pointed_dripstone:
+    material: POINTED_DRIPSTONE
+    name: Pointed Dripstone
+    buy_price: 3.0
+    sell_price: 0.03
+    description: Stalaktit tetesan air tajam
+  white_terracotta:
+    material: WHITE_TERRACOTTA
+    name: White Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna putih
+  orange_terracotta:
+    material: ORANGE_TERRACOTTA
+    name: Orange Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna oranye
+  magenta_terracotta:
+    material: MAGENTA_TERRACOTTA
+    name: Magenta Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna magenta
+  light_blue_terracotta:
+    material: LIGHT_BLUE_TERRACOTTA
+    name: Light Blue Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna biru muda
+  yellow_terracotta:
+    material: YELLOW_TERRACOTTA
+    name: Yellow Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna kuning
+  lime_terracotta:
+    material: LIME_TERRACOTTA
+    name: Lime Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna hijau muda
+  pink_terracotta:
+    material: PINK_TERRACOTTA
+    name: Pink Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna merah muda
+  gray_terracotta:
+    material: GRAY_TERRACOTTA
+    name: Gray Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna abu-abu
+  light_gray_terracotta:
+    material: LIGHT_GRAY_TERRACOTTA
+    name: Light Gray Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna abu-abu terang
+  cyan_terracotta:
+    material: CYAN_TERRACOTTA
+    name: Cyan Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna sian
+  purple_terracotta:
+    material: PURPLE_TERRACOTTA
+    name: Purple Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna ungu
+  blue_terracotta:
+    material: BLUE_TERRACOTTA
+    name: Blue Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna biru
+  brown_terracotta:
+    material: BROWN_TERRACOTTA
+    name: Brown Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna cokelat
+  green_terracotta:
+    material: GREEN_TERRACOTTA
+    name: Green Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna hijau
+  red_terracotta:
+    material: RED_TERRACOTTA
+    name: Red Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna merah
+  black_terracotta:
+    material: BLACK_TERRACOTTA
+    name: Black Terracotta
+    buy_price: 3.5
+    sell_price: 0.04
+    description: Terracotta warna hitam
+  white_concrete:
+    material: WHITE_CONCRETE
+    name: White Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna putih
+  orange_concrete:
+    material: ORANGE_CONCRETE
+    name: Orange Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna oranye
+  magenta_concrete:
+    material: MAGENTA_CONCRETE
+    name: Magenta Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna magenta
+  light_blue_concrete:
+    material: LIGHT_BLUE_CONCRETE
+    name: Light Blue Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna biru muda
+  yellow_concrete:
+    material: YELLOW_CONCRETE
+    name: Yellow Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna kuning
+  lime_concrete:
+    material: LIME_CONCRETE
+    name: Lime Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna hijau muda
+  pink_concrete:
+    material: PINK_CONCRETE
+    name: Pink Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna merah muda
+  gray_concrete:
+    material: GRAY_CONCRETE
+    name: Gray Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna abu-abu
+  light_gray_concrete:
+    material: LIGHT_GRAY_CONCRETE
+    name: Light Gray Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna abu-abu terang
+  cyan_concrete:
+    material: CYAN_CONCRETE
+    name: Cyan Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna sian
+  purple_concrete:
+    material: PURPLE_CONCRETE
+    name: Purple Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna ungu
+  blue_concrete:
+    material: BLUE_CONCRETE
+    name: Blue Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna biru
+  brown_concrete:
+    material: BROWN_CONCRETE
+    name: Brown Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna cokelat
+  green_concrete:
+    material: GREEN_CONCRETE
+    name: Green Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna hijau
+  red_concrete:
+    material: RED_CONCRETE
+    name: Red Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna merah
+  black_concrete:
+    material: BLACK_CONCRETE
+    name: Black Concrete
+    buy_price: 3.0
+    sell_price: 0.035
+    description: Semen beton padat warna hitam
+  white_concrete_powder:
+    material: WHITE_CONCRETE_POWDER
+    name: White Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna putih
+  orange_concrete_powder:
+    material: ORANGE_CONCRETE_POWDER
+    name: Orange Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna oranye
+  magenta_concrete_powder:
+    material: MAGENTA_CONCRETE_POWDER
+    name: Magenta Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna magenta
+  light_blue_concrete_powder:
+    material: LIGHT_BLUE_CONCRETE_POWDER
+    name: Light Blue Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna biru muda
+  yellow_concrete_powder:
+    material: YELLOW_CONCRETE_POWDER
+    name: Yellow Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna kuning
+  lime_concrete_powder:
+    material: LIME_CONCRETE_POWDER
+    name: Lime Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna hijau muda
+  pink_concrete_powder:
+    material: PINK_CONCRETE_POWDER
+    name: Pink Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna merah muda
+  gray_concrete_powder:
+    material: GRAY_CONCRETE_POWDER
+    name: Gray Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna abu-abu
+  light_gray_concrete_powder:
+    material: LIGHT_GRAY_CONCRETE_POWDER
+    name: Light Gray Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna abu-abu terang
+  cyan_concrete_powder:
+    material: CYAN_CONCRETE_POWDER
+    name: Cyan Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna sian
+  purple_concrete_powder:
+    material: PURPLE_CONCRETE_POWDER
+    name: Purple Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna ungu
+  blue_concrete_powder:
+    material: BLUE_CONCRETE_POWDER
+    name: Blue Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna biru
+  brown_concrete_powder:
+    material: BROWN_CONCRETE_POWDER
+    name: Brown Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna cokelat
+  green_concrete_powder:
+    material: GREEN_CONCRETE_POWDER
+    name: Green Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna hijau
+  red_concrete_powder:
+    material: RED_CONCRETE_POWDER
+    name: Red Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna merah
+  black_concrete_powder:
+    material: BLACK_CONCRETE_POWDER
+    name: Black Concrete Powder
+    buy_price: 2.5
+    sell_price: 0.03
+    description: Serbuk semen warna hitam

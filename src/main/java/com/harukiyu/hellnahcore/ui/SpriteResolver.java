@@ -1,0 +1,197 @@
+package com.harukiyu.hellnahcore.ui;
+
+import com.harukiyu.hellnahcore.hook.ClientVersionHook;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.object.ObjectContents;
+import net.kyori.adventure.text.object.PlayerHeadObjectContents;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/*
+ * Resolves vanilla Minecraft item and block textures into Adventure Sprite ObjectComponents
+ * for Paper Native Dialog API buttons without requiring external resource packs.
+ */
+public final class SpriteResolver {
+
+    private static final Map<Material, Component> SPRITE_CACHE = new EnumMap<>(Material.class);
+    private static final Map<Material, Component> LEGACY_SPRITE_CACHE = new EnumMap<>(Material.class);
+    private static final Key ATLAS_BLOCKS = Key.key("minecraft", "blocks");
+    private static final Key ATLAS_ITEMS = Key.key("minecraft", "items");
+
+    /*
+     * Atlas and sprite key pair for Adventure ObjectContents rendering.
+     */
+    public record TargetSprite(@NotNull Key atlas, @NotNull Key sprite) {
+    }
+
+    private static final Map<String, TargetSprite> SPRITE_OVERRIDES = Map.ofEntries(
+            Map.entry("GRASS_BLOCK", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/grass_block_side"))),
+            Map.entry("CRAFTING_TABLE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/crafting_table_front"))),
+            Map.entry("FURNACE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/furnace_front"))),
+            Map.entry("BARREL", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/barrel_side"))),
+            Map.entry("ENCHANTING_TABLE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/enchanting_table_top"))),
+            Map.entry("BEACON", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/beacon"))),
+            Map.entry("ANVIL", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/anvil"))),
+            Map.entry("COMPASS", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/compass_00"))),
+            Map.entry("CLOCK", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/clock_00"))),
+            Map.entry("RECOVERY_COMPASS", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/recovery_compass_00"))),
+            Map.entry("CHEST", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/chest_minecart"))),
+            Map.entry("ENDER_CHEST", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/obsidian"))),
+            Map.entry("TORCH", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/torch"))),
+            Map.entry("GOLDEN_APPLE", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/golden_apple"))),
+            Map.entry("ENCHANTED_GOLDEN_APPLE", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/golden_apple")))
+    );
+
+    private static final Set<String> ITEM_ATLAS_ITEMS = Set.of(
+            "REDSTONE", "REPEATER", "COMPARATOR", "LEVER", "STRING", "HOPPER",
+            "CAULDRON", "BREWING_STAND", "ITEM_FRAME", "GLOW_ITEM_FRAME", "PAINTING",
+            "ARMOR_STAND", "CAMPFIRE", "SOUL_CAMPFIRE", "LANTERN", "SOUL_LANTERN",
+            "CHAIN", "END_CRYSTAL", "FLOWER_POT", "SUGAR_CANE", "KELP", "BAMBOO",
+            "BELL", "BARRIER", "SPYGLASS", "LIGHTNING_ROD", "BRUSH", "BUNDLE"
+    );
+
+    private static final Map<Material, Component> HEAD_COMPONENTS = new EnumMap<>(Material.class);
+
+    static {
+        registerHead(Material.CHEST, "758305e527fcf08525fdff07e4cd6e79774acdd426cc27327d45df8a5ff86419");
+        registerHead(Material.ENDER_CHEST, "87acb8b99d478ba35053e9f212acb5c55cc144840468fd0242b39f5bd75acb41");
+        registerHead(Material.PLAYER_HEAD, "d5c4ee5ce20aed9e33e866c66caa37178606234b3721084bf01d13320fb2eb3f");
+    }
+
+    /*
+     * Prevents instantiation of utility class.
+     */
+    private SpriteResolver() {
+    }
+
+    /*
+     * Registers a vanilla skin hash as a PlayerHead ObjectComponent for block-entity icons.
+     */
+    private static void registerHead(@NotNull Material material, @NotNull String hash) {
+        try {
+            String json = "{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/" + hash + "\"}}}";
+            String b64 = Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
+            HEAD_COMPONENTS.put(material, Component.object(
+                    ObjectContents.playerHead()
+                            .profileProperty(PlayerHeadObjectContents.property("textures", b64))
+                            .hat(true)
+                            .build()
+            ));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /*
+     * Renders a vanilla item or block sprite Component for a given player and material.
+     */
+    public static @NotNull Component renderItemSprite(@Nullable Player player, @Nullable Material material) {
+        if (material == null || material.isAir()) {
+            return Component.empty();
+        }
+        if (ClientVersionHook.isUltraLegacyClient(player)
+                && (material == Material.CHEST || material == Material.ENDER_CHEST)) {
+            return Component.text("[]", NamedTextColor.GOLD);
+        }
+        Component head = HEAD_COMPONENTS.get(material);
+        if (head != null) {
+            return head;
+        }
+        if (ClientVersionHook.isLegacyClient(player)) {
+            Material fallback = getLegacyFallbackMaterial(material);
+            synchronized (LEGACY_SPRITE_CACHE) {
+                return LEGACY_SPRITE_CACHE.computeIfAbsent(fallback, SpriteResolver::renderUncached);
+            }
+        }
+        synchronized (SPRITE_CACHE) {
+            return SPRITE_CACHE.computeIfAbsent(material, SpriteResolver::renderUncached);
+        }
+    }
+
+    /*
+     * Builds a composite ActionButton label with a vanilla sprite followed by a space and text.
+     */
+    public static @NotNull Component createButtonLabel(@Nullable Player player,
+                                                       @Nullable Material material,
+                                                       @NotNull Component text) {
+        if (material == null || material.isAir()) {
+            return text;
+        }
+        return renderItemSprite(player, material).append(Component.space()).append(text);
+    }
+
+    /*
+     * Formats a Bukkit Material enum name into clean Title Case text.
+     */
+    public static @NotNull String formatMaterialName(@NotNull Material material) {
+        String[] words = material.name().toLowerCase(Locale.ROOT).split("_");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < words.length; i++) {
+            if (i > 0) {
+                sb.append(' ');
+            }
+            if (!words[i].isEmpty()) {
+                sb.append(Character.toUpperCase(words[i].charAt(0))).append(words[i].substring(1));
+            }
+        }
+        return sb.toString();
+    }
+
+    /*
+     * Creates an Adventure sprite ObjectComponent for a resolved Material target.
+     */
+    private static @NotNull Component renderUncached(@NotNull Material material) {
+        TargetSprite target = resolveTargetSprite(material);
+        return Component.object(ObjectContents.sprite(target.atlas(), target.sprite()));
+    }
+
+    /*
+     * Substitutes bed materials with matching wool for legacy clients lacking bed head sprites.
+     */
+    private static @NotNull Material getLegacyFallbackMaterial(@NotNull Material material) {
+        String name = material.name();
+        if (name.endsWith("_BED")) {
+            Material wool = Material.matchMaterial(name.replace("_BED", "_WOOL"));
+            return wool != null ? wool : Material.RED_WOOL;
+        }
+        return material;
+    }
+
+    /*
+     * Determines the Minecraft texture atlas and sprite path for a given Material.
+     */
+    public static @NotNull TargetSprite resolveTargetSprite(@NotNull Material material) {
+        String name = material.name();
+        if (SPRITE_OVERRIDES.containsKey(name)) {
+            return SPRITE_OVERRIDES.get(name);
+        }
+        String matKey = material.getKey().getKey();
+        String ns = material.getKey().getNamespace();
+
+        if (name.endsWith("_HELMET") || name.endsWith("_CHESTPLATE") || name.endsWith("_LEGGINGS")
+                || name.endsWith("_BOOTS") || name.endsWith("_SWORD") || name.endsWith("_PICKAXE")
+                || name.endsWith("_AXE") || name.endsWith("_SHOVEL") || name.endsWith("_HOE")
+                || name.equals("BOW") || name.equals("TRIDENT") || name.equals("MACE")
+                || name.equals("FISHING_ROD") || name.equals("SHEARS") || name.equals("FLINT_AND_STEEL")
+                || name.endsWith("_DOOR") || name.endsWith("_SIGN") || ITEM_ATLAS_ITEMS.contains(name)) {
+            return new TargetSprite(ATLAS_ITEMS, Key.key(ns, "item/" + matKey));
+        }
+        if (name.endsWith("_BED")) {
+            return new TargetSprite(ATLAS_BLOCKS, Key.key(ns, "block/" + matKey + "_head_up"));
+        }
+        if (material.isBlock()) {
+            return new TargetSprite(ATLAS_BLOCKS, Key.key(ns, "block/" + matKey));
+        }
+        return new TargetSprite(ATLAS_ITEMS, Key.key(ns, "item/" + matKey));
+    }
+}

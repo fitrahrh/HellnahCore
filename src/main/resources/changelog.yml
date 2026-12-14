@@ -1,0 +1,28 @@
+#
+# HellnahCore Native Changelog & Update Dialog Configuration
+# Editable both in this YAML file and live in-game/console via /hellnah changelog.
+#
+enabled: true
+
+#
+# Current update version identifier. Bumping this ID automatically re-shows the dialog on join.
+#
+current-update-id: "v1.0.0"
+
+#
+# Automatically displays the changelog dialog on player join until dismissed for this version ID.
+#
+daily-reminder: true
+
+#
+# Clean dialog title (must not contain chat prefixes or vertical bars).
+#
+title: "Hellnah Survival Updates"
+
+#
+# Numbered update entries displayed inside the /update dialog.
+#
+entries:
+  - "Peluncuran perdana HellnahCore pada Paper 26.3!"
+  - "Gunakan /home, /warp, /shop, /rtp, dan /language untuk navigasi cepat."
+  - "Kumpulkan Fly Time dan aktifkan Shop Boost untuk pengalaman Survival maksimal."

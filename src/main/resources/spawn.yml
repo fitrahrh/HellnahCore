@@ -1,0 +1,11 @@
+#
+# HellnahCore Server Spawn Coordinates
+# Managed via /setspawn.
+#
+default:
+  world: ""
+  x: 0.5
+  y: 65.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0

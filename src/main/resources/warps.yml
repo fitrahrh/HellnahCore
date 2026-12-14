@@ -1,0 +1,5 @@
+#
+# HellnahCore Server Warps Storage
+# Managed via /hellnah createwarp and /hellnah delwarp.
+#
+warps: {}

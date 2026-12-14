@@ -1,0 +1,151 @@
+﻿#
+# HellnahCore Shop Category Catalog
+#
+name: Penempaan & Senjata
+icon: ANVIL
+description: 'Senjata, peralatan, dan zirah tempur (Profesi: Blacksmith)'
+items:
+  iron_sword:
+    material: IRON_SWORD
+    name: Iron Sword
+    buy_price: 25.0
+    sell_price: 0.4
+    description: Pedang besi tajam tempaan
+  iron_pickaxe:
+    material: IRON_PICKAXE
+    name: Iron Pickaxe
+    buy_price: 35.0
+    sell_price: 0.6
+    description: Beliung besi penambang
+  iron_axe:
+    material: IRON_AXE
+    name: Iron Axe
+    buy_price: 35.0
+    sell_price: 0.6
+    description: Kapak besi penebang
+  iron_shovel:
+    material: IRON_SHOVEL
+    name: Iron Shovel
+    buy_price: 15.0
+    sell_price: 0.25
+    description: Sekop besi penggali
+  iron_hoe:
+    material: IRON_HOE
+    name: Iron Hoe
+    buy_price: 25.0
+    sell_price: 0.4
+    description: Cangkul besi petani
+  diamond_sword:
+    material: DIAMOND_SWORD
+    name: Diamond Sword
+    buy_price: 130.0
+    sell_price: 2.6
+    description: Pedang intan mematikan
+  diamond_pickaxe:
+    material: DIAMOND_PICKAXE
+    name: Diamond Pickaxe
+    buy_price: 190.0
+    sell_price: 3.8
+    description: Beliung intan penembus obsidian
+  diamond_axe:
+    material: DIAMOND_AXE
+    name: Diamond Axe
+    buy_price: 190.0
+    sell_price: 3.8
+    description: Kapak intan tebasan dahsyat
+  diamond_shovel:
+    material: DIAMOND_SHOVEL
+    name: Diamond Shovel
+    buy_price: 70.0
+    sell_price: 1.4
+    description: Sekop intan penggali kilat
+  diamond_hoe:
+    material: DIAMOND_HOE
+    name: Diamond Hoe
+    buy_price: 130.0
+    sell_price: 2.6
+    description: Cangkul intan tahan lama
+  bow:
+    material: BOW
+    name: Bow
+    buy_price: 20.0
+    sell_price: 0.35
+    description: Busur panah berburu
+  crossbow:
+    material: CROSSBOW
+    name: Crossbow
+    buy_price: 30.0
+    sell_price: 0.5
+    description: Busur silang mekanis
+  shield:
+    material: SHIELD
+    name: Shield
+    buy_price: 25.0
+    sell_price: 0.4
+    description: Perisai kayu pelapis besi
+  iron_helmet:
+    material: IRON_HELMET
+    name: Iron Helmet
+    buy_price: 55.0
+    sell_price: 1.0
+    description: Helm pelindung kepala besi
+  iron_chestplate:
+    material: IRON_CHESTPLATE
+    name: Iron Chestplate
+    buy_price: 85.0
+    sell_price: 1.5
+    description: Baju zirah pelindung dada besi
+  iron_leggings:
+    material: IRON_LEGGINGS
+    name: Iron Leggings
+    buy_price: 75.0
+    sell_price: 1.3
+    description: Celana pelindung kaki besi
+  iron_boots:
+    material: IRON_BOOTS
+    name: Iron Boots
+    buy_price: 45.0
+    sell_price: 0.8
+    description: Sepatu pelindung besi tempa
+  diamond_helmet:
+    material: DIAMOND_HELMET
+    name: Diamond Helmet
+    buy_price: 310.0
+    sell_price: 6.2
+    description: Helm zirah intan mulia
+  diamond_chestplate:
+    material: DIAMOND_CHESTPLATE
+    name: Diamond Chestplate
+    buy_price: 490.0
+    sell_price: 9.8
+    description: Baju zirah dada intan tangguh
+  diamond_leggings:
+    material: DIAMOND_LEGGINGS
+    name: Diamond Leggings
+    buy_price: 430.0
+    sell_price: 8.6
+    description: Celana zirah intan tangguh
+  diamond_boots:
+    material: DIAMOND_BOOTS
+    name: Diamond Boots
+    buy_price: 250.0
+    sell_price: 5.0
+    description: Sepatu zirah intan tangguh
+  anvil:
+    material: ANVIL
+    name: Anvil
+    buy_price: 120.0
+    sell_price: 5.0
+    description: Paron besi tempa senjata
+  smithing_table:
+    material: SMITHING_TABLE
+    name: Smithing Table
+    buy_price: 25.0
+    sell_price: 0.4
+    description: Meja pandai besi tingkat lanjut
+  grindstone:
+    material: GRINDSTONE
+    name: Grindstone
+    buy_price: 20.0
+    sell_price: 0.35
+    description: Batu asahan perbaikan perkakas

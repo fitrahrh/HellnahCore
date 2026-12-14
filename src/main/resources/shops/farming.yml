@@ -1,0 +1,165 @@
+﻿#
+# HellnahCore Shop Category Catalog
+#
+name: "Pertanian & Tanaman"
+icon: "WHEAT"
+description: "Bibit, tanaman, dan hasil pertanian (Profesi: Farmer)"
+
+items:
+  wheat:
+    material: "WHEAT"
+    name: "Wheat"
+    buy_price: 5.0
+    sell_price: 0.08
+    description: "Gandum segar hasil panen"
+  carrot:
+    material: "CARROT"
+    name: "Carrot"
+    buy_price: 6.0
+    sell_price: 0.09
+    description: "Wortel segar bergizi"
+  potato:
+    material: "POTATO"
+    name: "Potato"
+    buy_price: 6.0
+    sell_price: 0.09
+    description: "Kentang hasil kebun"
+  beetroot:
+    material: "BEETROOT"
+    name: "Beetroot"
+    buy_price: 6.0
+    sell_price: 0.09
+    description: "Umbi bit merah segar"
+  sugar_cane:
+    material: "SUGAR_CANE"
+    name: "Sugar Cane"
+    buy_price: 6.0
+    sell_price: 0.09
+    description: "Batang tebu manis"
+  pumpkin:
+    material: "PUMPKIN"
+    name: "Pumpkin"
+    buy_price: 10.0
+    sell_price: 0.15
+    description: "Labu utuh hasil kebun"
+  melon:
+    material: "MELON"
+    name: "Melon"
+    buy_price: 10.0
+    sell_price: 0.15
+    description: "Semangka utuh segar"
+  melon_slice:
+    material: "MELON_SLICE"
+    name: "Melon Slice"
+    buy_price: 2.0
+    sell_price: -1.0
+    description: "Irisan semangka manis"
+  sweet_berries:
+    material: "SWEET_BERRIES"
+    name: "Sweet Berries"
+    buy_price: 3.0
+    sell_price: 0.05
+    description: "Buah beri merah manis"
+  glow_berries:
+    material: "GLOW_BERRIES"
+    name: "Glow Berries"
+    buy_price: 5.0
+    sell_price: 0.08
+    description: "Buah beri bercahaya"
+  cocoa_beans:
+    material: "COCOA_BEANS"
+    name: "Cocoa Beans"
+    buy_price: 5.0
+    sell_price: 0.08
+    description: "Biji kakao cokelat"
+  cactus:
+    material: "CACTUS"
+    name: "Cactus"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Kaktus hijau berduri"
+  bamboo:
+    material: "BAMBOO"
+    name: "Bamboo"
+    buy_price: 2.0
+    sell_price: 0.03
+    description: "Batang bambu kokoh"
+  kelp:
+    material: "KELP"
+    name: "Kelp"
+    buy_price: 2.0
+    sell_price: 0.03
+    description: "Rumput laut perairan"
+  nether_wart:
+    material: "NETHER_WART"
+    name: "Nether Wart"
+    buy_price: 8.0
+    sell_price: 0.12
+    description: "Tanaman kutil nether"
+  apple:
+    material: "APPLE"
+    name: "Apple"
+    buy_price: 6.0
+    sell_price: 0.09
+    description: "Apel merah manis"
+  brown_mushroom:
+    material: "BROWN_MUSHROOM"
+    name: "Brown Mushroom"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Jamur cokelat liar"
+  red_mushroom:
+    material: "RED_MUSHROOM"
+    name: "Red Mushroom"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Jamur merah liar"
+  chorus_fruit:
+    material: "CHORUS_FRUIT"
+    name: "Chorus Fruit"
+    buy_price: 8.0
+    sell_price: 0.12
+    description: "Buah teleportasi The End"
+  wheat_seeds:
+    material: "WHEAT_SEEDS"
+    name: "Wheat Seeds"
+    buy_price: 1.0
+    sell_price: -1.0
+    description: "Bibit gandum ladang"
+  pumpkin_seeds:
+    material: "PUMPKIN_SEEDS"
+    name: "Pumpkin Seeds"
+    buy_price: 2.0
+    sell_price: -1.0
+    description: "Bibit tanaman labu"
+  melon_seeds:
+    material: "MELON_SEEDS"
+    name: "Melon Seeds"
+    buy_price: 2.0
+    sell_price: -1.0
+    description: "Bibit tanaman semangka"
+  beetroot_seeds:
+    material: "BEETROOT_SEEDS"
+    name: "Beetroot Seeds"
+    buy_price: 1.0
+    sell_price: -1.0
+    description: "Bibit umbi bit"
+  torchflower_seeds:
+    material: "TORCHFLOWER_SEEDS"
+    name: "Torchflower Seeds"
+    buy_price: 20.0
+    sell_price: -1.0
+    description: "Bibit bunga obor langka"
+  pitcher_pod:
+    material: "PITCHER_POD"
+    name: "Pitcher Pod"
+    buy_price: 20.0
+    sell_price: -1.0
+    description: "Biji kantong semar kuno"
+  wither_rose:
+    material: "WITHER_ROSE"
+    name: "Wither Rose"
+    buy_price: 180.0
+    sell_price: -1.0
+    description: "Bunga mawar hitam langka beracun layu"
+    icon_url: "https://raw.githubusercontent.com/Mojang/bedrock-samples/main/resource_pack/textures/blocks/flower_wither_rose.png"

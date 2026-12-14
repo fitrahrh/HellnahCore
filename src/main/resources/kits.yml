@@ -1,0 +1,29 @@
+#
+# HellnahCore Kit Definitions
+# Managed via /hellnah kit or manual edit + /hellnah reload.
+#
+kits:
+  starter:
+    display-name: "Starter Kit"
+    icon: "STONE_PICKAXE"
+    min-group: "default"
+    cooldown-seconds: 86400
+    description: "Perlengkapan dasar untuk memulai petualangan Survival."
+    items:
+      - "STONE_SWORD:1"
+      - "STONE_PICKAXE:1"
+      - "STONE_AXE:1"
+      - "STONE_SHOVEL:1"
+      - "COOKED_BEEF:16"
+      - "TORCH:32"
+      - "OAK_LOG:16"
+  food:
+    display-name: "Food Pack"
+    icon: "COOKED_BEEF"
+    min-group: "default"
+    cooldown-seconds: 43200
+    description: "Persediaan makanan bertahan hidup."
+    items:
+      - "COOKED_BEEF:16"
+      - "GOLDEN_CARROT:8"
+      - "BREAD:16"

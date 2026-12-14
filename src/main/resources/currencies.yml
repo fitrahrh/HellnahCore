@@ -1,0 +1,30 @@
+#
+# HellnahCore Dynamic Multi-Currency Configuration
+# Managed via /hellnah currency or manual edit + /hellnah reload.
+# Exactly one currency should have vault-primary set to true.
+#
+currencies:
+  money:
+    display-name: "Money"
+    symbol: "$"
+    symbol-prefix: true
+    decimals: true
+    starting-balance: 500.0
+    payable: true
+    vault-primary: true
+  shards:
+    display-name: "Shards"
+    symbol: "♦"
+    symbol-prefix: false
+    decimals: false
+    starting-balance: 0.0
+    payable: true
+    vault-primary: false
+  coin:
+    display-name: "Coin"
+    symbol: "⛁"
+    symbol-prefix: false
+    decimals: false
+    starting-balance: 0.0
+    payable: true
+    vault-primary: false

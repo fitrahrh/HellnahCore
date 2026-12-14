@@ -1,0 +1,75 @@
+#
+# HellnahCore Unified Tablist & Overhead Nametag Configuration
+# Separate from config.yml and chat.yml.
+# Live editable in-game or from console via /hellnah tab, /hellnah nametag, and /hellnah setprefix.
+#
+
+#
+# Refresh interval in server ticks (20 ticks = 1 second).
+#
+refresh-interval-ticks: 40
+
+#
+# Tablist header, footer, and player entry formatting.
+#
+tablist:
+  enabled: true
+  header:
+    - ""
+    - "<bold><#ff2a2a>HELLNAH SURVIVAL</#ff2a2a></bold>"
+    - "<gray>Online: <#FFFFF0>%server_online%</#FFFFF0> <dark_gray>|</dark_gray> Ping: <#FFFFF0>%player_ping%ms</#FFFFF0></gray>"
+    - ""
+  footer:
+    - ""
+    - "<gray>Website: <#ff2a2a>www.hellnah.id</#ff2a2a></gray>"
+    - "<gray>Gunakan <#FFFFF0>/home</#FFFFF0>, <#FFFFF0>/warp</#FFFFF0>, & <#FFFFF0>/shop</#FFFFF0></gray>"
+    - ""
+  default-format: "{prefix}<white>{player}</white>{suffix}"
+
+#
+# Overhead nametag rendering and optional BelowName line.
+#
+nametag:
+  enabled: true
+  use-packetevents-rgb: true
+  below-name:
+    enabled: false
+    format: "<#ff2a2a>❤ <#FFFFF0>%player_health_rounded%</#FFFFF0>"
+
+#
+# Per-group Tablist & Nametag prefixes, suffixes, name colors, and shared sorting weight.
+# Lower sort-weight appears higher in TAB and team sorting.
+#
+groups:
+  owner:
+    sort-weight: 1
+    tab-prefix: "<bold><#ff2a2a>[Owner]</#ff2a2a></bold> "
+    tab-suffix: ""
+    tab-format: "{prefix}<#FFFFF0>{player}</#FFFFF0>{suffix}"
+    nametag-prefix: "<bold><#ff2a2a>[Owner]</#ff2a2a></bold> "
+    nametag-suffix: ""
+    name-color: "RED"
+  admin:
+    sort-weight: 2
+    tab-prefix: "<bold><#ff2a2a>[Admin]</#ff2a2a></bold> "
+    tab-suffix: ""
+    tab-format: "{prefix}<#FFFFF0>{player}</#FFFFF0>{suffix}"
+    nametag-prefix: "<bold><#ff2a2a>[Admin]</#ff2a2a></bold> "
+    nametag-suffix: ""
+    name-color: "RED"
+  helper:
+    sort-weight: 3
+    tab-prefix: "<#8A72D1>[Helper]</#8A72D1> "
+    tab-suffix: ""
+    tab-format: "{prefix}<#BDB0E8>{player}</#BDB0E8>{suffix}"
+    nametag-prefix: "<#8A72D1>[Helper]</#8A72D1> "
+    nametag-suffix: ""
+    name-color: "LIGHT_PURPLE"
+  default:
+    sort-weight: 99
+    tab-prefix: "<gray>[Player]</gray> "
+    tab-suffix: ""
+    tab-format: "{prefix}<white>{player}</white>{suffix}"
+    nametag-prefix: "<gray>[Player]</gray> "
+    nametag-suffix: ""
+    name-color: "WHITE"

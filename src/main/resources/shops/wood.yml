@@ -1,0 +1,200 @@
+﻿#
+# HellnahCore Shop Category Catalog
+#
+name: "Kehutanan & Kayu"
+icon: "DIAMOND_AXE"
+description: "Kayu gelondongan, papan, dan bibit pohon (Profesi: Lumberjack)"
+
+items:
+  oak_log:
+    material: "OAK_LOG"
+    name: "Oak Log"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Gelondongan kayu ek kokoh"
+  spruce_log:
+    material: "SPRUCE_LOG"
+    name: "Spruce Log"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Gelondongan cemara dingin"
+  birch_log:
+    material: "BIRCH_LOG"
+    name: "Birch Log"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Gelondongan kayu birch terang"
+  jungle_log:
+    material: "JUNGLE_LOG"
+    name: "Jungle Log"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Gelondongan kayu rimba tropis"
+  acacia_log:
+    material: "ACACIA_LOG"
+    name: "Acacia Log"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Gelondongan akasia savana"
+  dark_oak_log:
+    material: "DARK_OAK_LOG"
+    name: "Dark Oak Log"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Gelondongan kayu ek gelap"
+  mangrove_log:
+    material: "MANGROVE_LOG"
+    name: "Mangrove Log"
+    buy_price: 5.0
+    sell_price: 0.08
+    description: "Gelondongan bakau rawa"
+  cherry_log:
+    material: "CHERRY_LOG"
+    name: "Cherry Log"
+    buy_price: 5.0
+    sell_price: 0.08
+    description: "Gelondongan bunga sakura"
+  pale_oak_log:
+    material: "PALE_OAK_LOG"
+    name: "Pale Oak Log"
+    buy_price: 5.0
+    sell_price: 0.08
+    description: "Gelondongan kayu ek pucat"
+  crimson_stem:
+    material: "CRIMSON_STEM"
+    name: "Crimson Stem"
+    buy_price: 6.0
+    sell_price: 0.09
+    description: "Batang jamur merah nether"
+  warped_stem:
+    material: "WARPED_STEM"
+    name: "Warped Stem"
+    buy_price: 6.0
+    sell_price: 0.09
+    description: "Batang jamur toska nether"
+  bamboo_block:
+    material: "BAMBOO_BLOCK"
+    name: "Bamboo Block"
+    buy_price: 3.0
+    sell_price: 0.04
+    description: "Balok susunan bambu"
+  oak_planks:
+    material: "OAK_PLANKS"
+    name: "Oak Planks"
+    buy_price: 1.0
+    sell_price: -1.0
+    description: "Papan kayu ek olahan"
+  spruce_planks:
+    material: "SPRUCE_PLANKS"
+    name: "Spruce Planks"
+    buy_price: 1.0
+    sell_price: -1.0
+    description: "Papan kayu cemara olahan"
+  birch_planks:
+    material: "BIRCH_PLANKS"
+    name: "Birch Planks"
+    buy_price: 1.0
+    sell_price: -1.0
+    description: "Papan kayu birch olahan"
+  jungle_planks:
+    material: "JUNGLE_PLANKS"
+    name: "Jungle Planks"
+    buy_price: 1.0
+    sell_price: -1.0
+    description: "Papan kayu rimba olahan"
+  acacia_planks:
+    material: "ACACIA_PLANKS"
+    name: "Acacia Planks"
+    buy_price: 1.0
+    sell_price: -1.0
+    description: "Papan kayu akasia olahan"
+  dark_oak_planks:
+    material: "DARK_OAK_PLANKS"
+    name: "Dark Oak Planks"
+    buy_price: 1.0
+    sell_price: -1.0
+    description: "Papan kayu ek gelap olahan"
+  mangrove_planks:
+    material: "MANGROVE_PLANKS"
+    name: "Mangrove Planks"
+    buy_price: 1.25
+    sell_price: -1.0
+    description: "Papan kayu bakau olahan"
+  cherry_planks:
+    material: "CHERRY_PLANKS"
+    name: "Cherry Planks"
+    buy_price: 1.25
+    sell_price: -1.0
+    description: "Papan kayu sakura merah muda"
+  pale_oak_planks:
+    material: "PALE_OAK_PLANKS"
+    name: "Pale Oak Planks"
+    buy_price: 1.25
+    sell_price: -1.0
+    description: "Papan kayu ek pucat olahan"
+  crimson_planks:
+    material: "CRIMSON_PLANKS"
+    name: "Crimson Planks"
+    buy_price: 1.50
+    sell_price: -1.0
+    description: "Papan kayu merah nether"
+  warped_planks:
+    material: "WARPED_PLANKS"
+    name: "Warped Planks"
+    buy_price: 1.50
+    sell_price: -1.0
+    description: "Papan kayu toska nether"
+  oak_sapling:
+    material: "OAK_SAPLING"
+    name: "Oak Sapling"
+    buy_price: 3.0
+    sell_price: -1.0
+    description: "Bibit pohon ek muda"
+  spruce_sapling:
+    material: "SPRUCE_SAPLING"
+    name: "Spruce Sapling"
+    buy_price: 3.0
+    sell_price: -1.0
+    description: "Bibit pohon cemara muda"
+  birch_sapling:
+    material: "BIRCH_SAPLING"
+    name: "Birch Sapling"
+    buy_price: 3.0
+    sell_price: -1.0
+    description: "Bibit pohon birch muda"
+  jungle_sapling:
+    material: "JUNGLE_SAPLING"
+    name: "Jungle Sapling"
+    buy_price: 3.0
+    sell_price: -1.0
+    description: "Bibit pohon rimba tinggi"
+  acacia_sapling:
+    material: "ACACIA_SAPLING"
+    name: "Acacia Sapling"
+    buy_price: 3.0
+    sell_price: -1.0
+    description: "Bibit pohon akasia savana"
+  dark_oak_sapling:
+    material: "DARK_OAK_SAPLING"
+    name: "Dark Oak Sapling"
+    buy_price: 3.0
+    sell_price: -1.0
+    description: "Bibit pohon ek gelap rindang"
+  cherry_sapling:
+    material: "CHERRY_SAPLING"
+    name: "Cherry Sapling"
+    buy_price: 4.0
+    sell_price: -1.0
+    description: "Bibit pohon sakura bermekaran"
+  pale_oak_sapling:
+    material: "PALE_OAK_SAPLING"
+    name: "Pale Oak Sapling"
+    buy_price: 4.0
+    sell_price: -1.0
+    description: "Bibit pohon ek pucat langka"
+  mangrove_propagule:
+    material: "MANGROVE_PROPAGULE"
+    name: "Mangrove Propagule"
+    buy_price: 4.0
+    sell_price: -1.0
+    description: "Propagul bibit pohon bakau"

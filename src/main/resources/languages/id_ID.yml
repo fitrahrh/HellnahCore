@@ -1,0 +1,136 @@
+#
+# HellnahCore Bahasa Indonesia Localization Bundle (id_ID)
+# All chat keys use the Hellnah prefix and 5-Status Color SOP.
+# All dialog keys are strictly free of chat prefixes and vertical bars.
+#
+language:
+  code: "id_ID"
+  name: "Bahasa Indonesia"
+  fallback: "en_US"
+
+#
+# General system and error chat messages.
+#
+general:
+  no_permission: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Anda tidak memiliki izin untuk menjalankan perintah ini!</#D90429>"
+  only_players: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Perintah ini hanya dapat dijalankan oleh pemain!</#D90429>"
+  player_not_found: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Pemain <#FFFFF0><player><#D90429> tidak ditemukan atau sedang offline!</#D90429>"
+  cannot_target_self: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Anda tidak dapat menargetkan diri sendiri!</#D90429>"
+  invalid_input: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Input tidak valid! Periksa kembali argumen Anda.</#D90429>"
+  reload_success: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Seluruh konfigurasi dan bahasa HellnahCore berhasil dimuat ulang dalam <#FFFFF0><time>ms<#00E676>!</#00E676>"
+  system_error: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Terjadi kesalahan sistem saat memproses permintaan Anda. Harap hubungi staf jika masalah berlanjut.</#D90429>"
+  unknown_command: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Perintah tidak dikenal atau tidak tersedia.</#D90429>"
+  cooldown_active: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Harap tunggu <#FFFFF0><time><#FFB703> sebelum menggunakan fitur ini lagi.</#FFB703>"
+
+#
+# Language selection chat and dialog strings.
+#
+lang:
+  changed: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Bahasa Anda berhasil diubah ke <#FFFFF0><lang_name><#00E676> (<#FFFFF0><lang_code><#00E676>)!</#00E676>"
+  reset: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Bahasa di-reset ke deteksi otomatis: <#FFFFF0><lang_name><#00E676>.</#00E676>"
+  invalid: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Bahasa <#FFFFF0><lang><#D90429> tidak tersedia! Pilihan: <#FFFFF0>id_ID<#D90429>, <#FFFFF0>en_US<#D90429>.</#D90429>"
+  list_header: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#A8DADC><bold>Daftar Bahasa Tersedia:</bold></#A8DADC>"
+  list_entry: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#A8DADC>- <#FFFFF0><lang_name><#A8DADC> (<#FFFFF0><lang_code><#A8DADC>) <active></#A8DADC>"
+  active_tag: "<#00E676>[Aktif]</#00E676>"
+
+#
+# Teleportation, TPA, Spawn, Back, and RTP messages.
+#
+teleport:
+  warmup_start: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Teleportasi dalam <#FFFFF0><seconds> detik<#FFB703>. Jangan bergerak!</#FFB703>"
+  cancelled_move: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Teleportasi dibatalkan karena Anda bergerak!</#FFB703>"
+  success: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Teleportasi berhasil!</#00E676>"
+  tpa_sent: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Permintaan teleportasi dikirim ke <#FFFFF0><target><#00E676>.</#00E676>"
+  tpa_received_java: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Pemain <#FFFFF0><sender><#83C5BE> ingin teleport ke lokasi Anda.<newline><bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <click:run_command:'/tpaccept'><hover:show_text:'<#00E676>Klik untuk menerima'><#00E676><bold>[TERIMA]</bold></#00E676></hover></click> <gray>|</gray> <click:run_command:'/tpdeny'><hover:show_text:'<#D90429>Klik untuk menolak'><#D90429><bold>[TOLAK]</bold></#D90429></hover></click>"
+  tpa_received_bedrock: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Pemain <#FFFFF0><sender><#83C5BE> ingin teleport ke lokasi Anda.<newline><bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Ketik <#FFFFF0>/tpaccept<#00E676> untuk menerima atau <#FFFFF0>/tpdeny<#00E676> untuk menolak.</#00E676>"
+  tpahere_received_java: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Pemain <#FFFFF0><sender><#83C5BE> meminta Anda teleport ke lokasinya.<newline><bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <click:run_command:'/tpaccept'><hover:show_text:'<#00E676>Klik untuk menerima'><#00E676><bold>[TERIMA]</bold></#00E676></hover></click> <gray>|</gray> <click:run_command:'/tpdeny'><hover:show_text:'<#D90429>Klik untuk menolak'><#D90429><bold>[TOLAK]</bold></#D90429></hover></click>"
+  tpahere_received_bedrock: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Pemain <#FFFFF0><sender><#83C5BE> meminta Anda teleport ke lokasinya.<newline><bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Ketik <#FFFFF0>/tpaccept<#00E676> untuk menerima atau <#FFFFF0>/tpdeny<#00E676> untuk menolak.</#00E676>"
+  tpa_accepted: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Permintaan teleportasi diterima!</#00E676>"
+  tpa_denied: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Permintaan teleportasi ditolak.</#FFB703>"
+  tpa_no_pending: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Tidak ada permintaan teleportasi yang tertunda.</#D90429>"
+  tpa_disabled_target: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Pemain <#FFFFF0><target><#D90429> sedang menonaktifkan permintaan teleportasi.</#D90429>"
+  tptoggle_state: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Permintaan teleportasi (TPA): <#FFFFF0><state><#83C5BE>.</#83C5BE>"
+  spawn_set: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Lokasi spawn server berhasil disimpan!</#00E676>"
+  back_none: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Anda belum memiliki lokasi kematian terakhir untuk /back.</#D90429>"
+  rtp_searching: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#A8DADC>Mencari titik acak yang aman di <#FFFFF0><dimension><#A8DADC>...</#A8DADC>"
+  rtp_failed: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Gagal menemukan lokasi aman di <#FFFFF0><dimension><#D90429>. Coba lagi sebentar.</#D90429>"
+  rtp_locked: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Akses RTP ke <#FFFFF0><dimension><#D90429> masih terkunci! Hubungi admin untuk membukanya.</#D90429>"
+  rtp_success: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Berhasil RTP ke <#FFFFF0><dimension><#00E676> (<#FFFFF0><coords><#00E676>)!</#00E676>"
+
+#
+# Private messaging, scoreboard, homes, warps, and combat messages.
+#
+msg:
+  format_to: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>[Saya -> <#FFFFF0><target><#83C5BE>]: <#FFFFF0><message></#FFFFF0>"
+  format_from: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>[<#FFFFF0><sender><#83C5BE> -> Saya]: <#FFFFF0><message></#FFFFF0>"
+  no_reply: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Tidak ada pemain untuk dibalas.</#D90429>"
+  disabled_target: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Pemain <#FFFFF0><target><#D90429> sedang menonaktifkan pesan privat.</#D90429>"
+  toggle_state: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Pesan privat (MSG): <#FFFFF0><state><#83C5BE>.</#83C5BE>"
+
+scoreboard:
+  enabled: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Scoreboard berhasil <#FFFFF0>DIAKTIFKAN<#00E676>.</#00E676>"
+  disabled: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Scoreboard berhasil <#FFFFF0>DINONAKTIFKAN<#FFB703>.</#FFB703>"
+
+home:
+  saved: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Home <#FFFFF0><home><#00E676> berhasil disimpan!</#00E676>"
+  deleted: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Home <#FFFFF0><home><#FFB703> berhasil dihapus.</#FFB703>"
+  renamed: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Home berhasil diubah nama menjadi <#FFFFF0><home><#00E676>!</#00E676>"
+  not_found: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Home <#FFFFF0><home><#D90429> tidak ditemukan!</#D90429>"
+  limit_reached: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Batas maksimal home tercapai (<#FFFFF0><limit><#D90429> slot)!</#D90429>"
+  invalid_name: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Nama home hanya boleh huruf, angka, atau garis bawah (1-16 karakter).</#D90429>"
+
+warp:
+  created: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Warp <#FFFFF0><warp><#00E676> berhasil dibuat dan disimpan ke warps.yml!</#00E676>"
+  deleted: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Warp <#FFFFF0><warp><#FFB703> berhasil dihapus.</#FFB703>"
+  not_found: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Warp <#FFFFF0><warp><#D90429> tidak ditemukan!</#D90429>"
+  empty: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Belum ada warp yang dibuat oleh admin.</#FFB703>"
+
+combat:
+  blocked_cmd: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Anda tidak dapat menggunakan perintah ini saat sedang bertarung (<#FFFFF0><time>s<#D90429>)!</#D90429>"
+  pvp_state: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Status PvP Anda sekarang: <#FFFFF0><state><#83C5BE>.</#83C5BE>"
+  pvp_disabled: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>PvP sedang dinonaktifkan oleh salah satu pemain.</#FFB703>"
+  combat_log_broadcast: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Pemain <#FFFFF0><player><#FFB703> keluar saat sedang bertarung dan tewas karena Combat-Log!</#FFB703>"
+
+fly:
+  enabled: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Mode terbang <#FFFFF0>DIAKTIFKAN<#00E676> (Sisa: <#FFFFF0><time><#00E676>).</#00E676>"
+  disabled: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Mode terbang <#FFFFF0>DINONAKTIFKAN<#FFB703>. Waktu terbang Anda di-pause (<#FFFFF0><time><#FFB703>).</#FFB703>"
+  no_time: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Anda tidak memiliki sisa waktu terbang (Fly Time)!</#D90429>"
+  expired: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Waktu terbang Anda telah habis! Perlindungan jatuh aktif selama <#FFFFF0><seconds>s<#FFB703>.</#FFB703>"
+  world_restricted: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Anda tidak memiliki izin terbang di dunia <#FFFFF0><world><#D90429>!</#D90429>"
+
+mail:
+  unread_java: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Anda memiliki <#FFFFF0><count><#FFB703> surat baru! Ketik <click:run_command:'/mail read'><hover:show_text:'<gray>Klik untuk membaca surat</gray>'><#A8DADC><underlined>/mail read</underlined></#A8DADC></hover></click> <#FFB703>untuk membacanya.</#FFB703>"
+  unread_bedrock: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Anda memiliki <#FFFFF0><count><#FFB703> surat baru! Ketik <#FFFFF0>/mail read<#FFB703> untuk membacanya.</#FFB703>"
+
+#
+# Clean Dialog & Bedrock Form UI strings (STRICTLY zero prefix and zero vertical bars).
+#
+dialog:
+  close: "Tutup"
+  close_tip: "Tutup jendela ini"
+  back: "Kembali"
+  back_tip: "Kembali ke menu sebelumnya"
+  cancel: "Batal"
+  confirm: "Konfirmasi"
+  lang_title: "Pilih Bahasa"
+  lang_body_header: "<white>Selamat datang di Hellnah Survival! Pilih bahasa pilihan Anda.</white>"
+  lang_body_current: "<gray>Bahasa aktif: <white><current_name></white></gray>"
+  lang_body_client: "<gray>Bahasa client terdeteksi: <white><client_name></white></gray>"
+  lang_body_instruction: "<gray>Klik salah satu bahasa di bawah ini:</gray>"
+  lang_button_tip: "<gray>Klik untuk memilih <white><lang_name></white></gray>"
+  home_title: "Daftar Home"
+  home_body: "<gray>Kelola dan teleport ke titik home survival Anda.</gray>\n<gray>Slot Terpakai: <white><current>/<max></white></gray>"
+  warp_title: "Server Warps"
+  warp_body: "<gray>Pilih destinasi warp server di bawah ini untuk teleportasi.</gray>"
+  rtp_title: "Random Teleport (RTP)"
+  rtp_body: "<gray>Pilih dimensi untuk teleportasi acak ke lokasi aman.</gray>\n<gray>Overworld terbuka gratis; Nether dan The End memerlukan unlock Admin.</gray>"
+  shop_title: "Hellnah Shop"
+  shop_body: "<gray>Pilih kategori barang atau cari item secara cepat.</gray>\n<gray>Saldo: <green><balance></green> | Sell Boost: <yellow><boost>x</yellow></gray>"
+  kit_title: "Daftar Kit"
+  kit_body: "<gray>Pilih kit yang tersedia untuk diklaim.</gray>"
+  redeem_title: "Tukarkan Kode Redeem"
+  redeem_body: "<gray>Masukkan kode redeem hadiah Anda di bawah ini untuk mengklaim reward:</gray>"
+  redeem_input_label: "Kode Redeem"
+  redeem_submit: "Tukarkan"
+  changelog_dismiss: "Jangan ingatkan lagi"
+  leaderboard_title: "Papan Peringkat"

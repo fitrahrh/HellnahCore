@@ -1,0 +1,17 @@
+#
+# HellnahCore Plugin Metadata
+# Native Paper 26.3 (Java 25) Survival Core Plugin
+#
+name: HellnahCore
+version: '${version}'
+main: com.harukiyu.hellnahcore.HellnahCore
+api-version: '1.21'
+author: Harukiyu
+description: Core survival plugin for Hellnah Survival with Native Dialog API, Bedrock Cumulus 7+1, Multi-Currency Economy, Shop, Boosts, and Essentials.
+softdepend:
+  - LuckPerms
+  - Vault
+  - PlaceholderAPI
+  - floodgate
+  - Geyser-Spigot
+  - packetevents

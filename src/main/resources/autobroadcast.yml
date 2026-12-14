@@ -1,0 +1,29 @@
+#
+# HellnahCore Auto-Broadcast Storage
+# Managed directly in-game or from console via /autobc or /hellnah autobroadcast.
+#
+enabled: true
+
+#
+# Delay between scheduled broadcasts in seconds.
+#
+interval-seconds: 180
+
+#
+# Plays a soft notification sound when a scheduled broadcast is sent.
+#
+sound:
+  enabled: true
+  type: "BLOCK_NOTE_BLOCK_BELL"
+  volume: 0.4
+  pitch: 1.2
+
+#
+# Scheduled broadcast entries stored by unique ID.
+#
+messages:
+  welcome:
+    - "<#A8DADC>Selamat datang di <#FFFFF0>Hellnah Survival<#A8DADC>!"
+    - "<#A8DADC>Gunakan <#FFFFF0>/home<#A8DADC>, <#FFFFF0>/warp<#A8DADC>, dan <#FFFFF0>/shop<#A8DADC> untuk memulai petualanganmu."
+  website:
+    - "<#A8DADC>Kunjungi website resmi kami di <#FFFFF0>www.hellnah.id<#A8DADC>!"

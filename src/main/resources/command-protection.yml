@@ -1,0 +1,98 @@
+#
+# HellnahCore Command Protection Configuration
+# Controls anti-tab-leak filtering, namespaced command blocking, and whitelisted commands.
+#
+enabled: true
+
+#
+# Allows server operators and group.admin+ staff to bypass command protection rules.
+#
+bypass-op: true
+
+#
+# Blocks colon-namespaced commands such as /bukkit:pl or /minecraft:me for non-staff.
+#
+block-namespaced-commands: true
+
+#
+# Filters tab-completion suggestions to only show whitelisted commands to regular players.
+#
+hide-tab-complete: true
+
+#
+# Cancels execution of non-whitelisted commands for regular players.
+#
+block-execution: true
+
+#
+# Sends a clean unknown-command message when a blocked command is attempted.
+#
+unknown-command-feedback: true
+
+#
+# Commands always visible and executable by regular players (group.default+).
+#
+whitelist-commands:
+  - "language"
+  - "bahasa"
+  - "lang"
+  - "tpa"
+  - "tpahere"
+  - "tpaccept"
+  - "tpyes"
+  - "tpdeny"
+  - "tpno"
+  - "tptoggle"
+  - "spawn"
+  - "back"
+  - "msg"
+  - "tell"
+  - "w"
+  - "whisper"
+  - "reply"
+  - "r"
+  - "msgtoggle"
+  - "home"
+  - "homes"
+  - "sethome"
+  - "delhome"
+  - "homelimit"
+  - "hl"
+  - "warp"
+  - "warps"
+  - "scoreboard"
+  - "sb"
+  - "shop"
+  - "market"
+  - "sell"
+  - "sellhand"
+  - "worth"
+  - "shopboost"
+  - "sellboost"
+  - "rtp"
+  - "pvp"
+  - "sit"
+  - "lay"
+  - "crawl"
+  - "mail"
+  - "kit"
+  - "kits"
+  - "update"
+  - "changelog"
+  - "fly"
+  - "afk"
+  - "feed"
+  - "heal"
+  - "craft"
+  - "workbench"
+  - "ec"
+  - "enderchest"
+  - "redeem"
+  - "balance"
+  - "bal"
+  - "money"
+  - "pay"
+  - "baltop"
+  - "leaderboard"
+  - "lb"
+  - "top"

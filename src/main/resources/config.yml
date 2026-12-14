@@ -1,0 +1,178 @@
+#
+# HellnahCore Main Mechanics Configuration
+# Contains ONLY server behavior and mechanics.
+# Visual formatting, command whitelist, currencies, shop catalogs/boosts,
+# RTP/join/kits/changelog, and translations live in dedicated YAML files.
+#
+
+#
+# LuckPerms multi-server context isolation identifier.
+#
+server-id: "survival"
+
+#
+# Default language and first-join selector dialog behavior.
+# Translation files are stored in languages/id_ID.yml and languages/en_US.yml.
+#
+language:
+  default-language: "id_ID"
+  auto-detect-client-locale: true
+  prompt-on-first-join: true
+  first-join-delay-ticks: 20
+
+#
+# Asynchronous HikariCP database backend (SQLITE or MYSQL).
+#
+database:
+  type: "SQLITE"
+  host: "localhost"
+  port: 3306
+  database: "hellnah_survival"
+  username: "root"
+  password: ""
+  table-prefix: "hn_"
+  use-ssl: false
+  pool:
+    maximum-pool-size: 10
+    minimum-idle: 2
+    max-lifetime-ms: 1800000
+    connection-timeout-ms: 5000
+    idle-timeout-ms: 600000
+
+#
+# Economy provider behavior (currency definitions live in currencies.yml).
+#
+economy:
+  register-vault-provider: true
+  leaderboard-cache-seconds: 60
+
+#
+# Teleportation, TPA, and death /back behavior rules.
+#
+teleport:
+  tpa-timeout-seconds: 60
+  warmup-seconds: 3
+  cancel-on-move: true
+  warmup-bypass-group: "helper"
+  back-death-only: true
+  back-cooldown-seconds: 60
+
+#
+# Spawn behavior hooks (coordinates are stored separately in spawn.yml).
+#
+spawn:
+  teleport-on-first-join: true
+  teleport-on-respawn: false
+
+#
+# Private messaging behavior rules.
+#
+messaging:
+  staff-bypass-msgtoggle: true
+  notification-sound: true
+
+#
+# Broadcast title animation duration in ticks (20 ticks = 1 second).
+#
+broadcast:
+  title-fade-in-ticks: 5
+  title-stay-ticks: 40
+  title-fade-out-ticks: 10
+  chat-sound-enabled: true
+
+#
+# Home slot quotas per LuckPerms group.<name>.
+#
+homes:
+  max-name-length: 16
+  rank-quotas:
+    default: 2
+    helper: 10
+    admin: 30
+    owner: 30
+
+#
+# Overworld and Nether Anti-Xray ore vein alert mechanics.
+#
+anti-xray:
+  enabled: true
+  min-vein-size-overworld: 4
+  min-vein-size-nether: 1
+  tracked-ores:
+    - "DIAMOND_ORE"
+    - "DEEPSLATE_DIAMOND_ORE"
+    - "EMERALD_ORE"
+    - "DEEPSLATE_EMERALD_ORE"
+    - "ANCIENT_DEBRIS"
+
+#
+# PvP combat tag, anti-combat-log, and /pvp toggle mechanics.
+#
+combat:
+  enabled: true
+  tag-duration-seconds: 15
+  kill-on-combat-log: true
+  display-mode: "ACTIONBAR"
+  pvp-toggle-cooldown-seconds: 30
+  default-pvp-enabled: true
+
+#
+# Sit and GSit-style pose behavior.
+#
+sit:
+  enabled: true
+  right-click-stairs: true
+  right-click-slabs: true
+
+#
+# Smart ClearLag ground-item cleanup behavior.
+#
+clearlag:
+  enabled: true
+  interval-seconds: 300
+  protect-named-items: true
+  protect-enchanted-items: true
+  protected-materials:
+    - "NETHERITE_INGOT"
+    - "NETHERITE_SCRAP"
+    - "ANCIENT_DEBRIS"
+    - "DIAMOND"
+    - "EMERALD"
+    - "BEACON"
+    - "TOTEM_OF_UNDYING"
+    - "SHULKER_BOX"
+
+#
+# Timed and Unlimited Fly mechanics and world restrictions.
+# Overworld requires no bypass; Nether and The End require hellnah.fly.world.<target>.
+#
+fly:
+  enabled: true
+  unlimited-min-group: "admin"
+  drain-only-when-airborne: false
+  fall-protection-seconds: 15
+  disable-in-combat: true
+  restricted-environments:
+    - "NETHER"
+    - "THE_END"
+  restricted-worlds: []
+
+#
+# AFK auto-unafk behavior.
+#
+afk:
+  enabled: true
+  auto-unafk-on-move: true
+  auto-unafk-on-chat: true
+  auto-unafk-on-command: true
+
+#
+# Redeem code anti-brute-force rate limiting and timezone behavior.
+#
+redeem:
+  enabled: true
+  timezone: "Asia/Jakarta"
+  attempt-cooldown-seconds: 3
+  max-failed-attempts: 5
+  failed-window-seconds: 300
+  lockout-seconds: 300

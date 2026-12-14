@@ -1,0 +1,357 @@
+﻿#
+# HellnahCore Shop Category Catalog
+#
+name: Eksplorasi & Petualangan
+icon: COMPASS
+description: 'Barang petualang, dekorasi, pewarna, dan musik (Profesi: Explorer)'
+items:
+  compass:
+    material: COMPASS
+    name: Compass
+    buy_price: 20.0
+    sell_price: 0.4
+    description: Kompas penunjuk arah spawn
+  clock:
+    material: CLOCK
+    name: Clock
+    buy_price: 35.0
+    sell_price: 0.7
+    description: Jam emas penunjuk waktu surya
+  spyglass:
+    material: SPYGLASS
+    name: Spyglass
+    buy_price: 25.0
+    sell_price: 0.5
+    description: Teropong pengintai kejauhan
+  lead:
+    material: LEAD
+    name: Lead
+    buy_price: 8.0
+    sell_price: 0.15
+    description: Tali kekang penuntun hewan
+  name_tag:
+    material: NAME_TAG
+    name: Name Tag
+    buy_price: 30.0
+    sell_price: 0.6
+    description: Label nama pelindung hewan
+  saddle:
+    material: SADDLE
+    name: Saddle
+    buy_price: 45.0
+    sell_price: 0.9
+    description: Pelana tunggangan kuda tangguh
+  torch:
+    material: TORCH
+    name: Torch
+    buy_price: 1.0
+    sell_price: -1.0
+    description: Obor penerang gua gelap
+  soul_torch:
+    material: SOUL_TORCH
+    name: Soul Torch
+    buy_price: 1.5
+    sell_price: -1.0
+    description: Obor api biru pengusir piglin
+  lantern:
+    material: LANTERN
+    name: Lantern
+    buy_price: 6.0
+    sell_price: 0.1
+    description: Lentera gantung hangat
+  soul_lantern:
+    material: SOUL_LANTERN
+    name: Soul Lantern
+    buy_price: 8.0
+    sell_price: 0.15
+    description: Lentera gantung api biru
+  sea_lantern:
+    material: SEA_LANTERN
+    name: Sea Lantern
+    buy_price: 15.0
+    sell_price: 0.3
+    description: Lentera bercahaya bawah air
+  glowstone:
+    material: GLOWSTONE
+    name: Glowstone
+    buy_price: 12.0
+    sell_price: 0.24
+    description: Batu pijar lentera nether
+  redstone_lamp:
+    material: REDSTONE_LAMP
+    name: Redstone Lamp
+    buy_price: 14.0
+    sell_price: -1.0
+    description: Lampu penerang saklar redstone
+  glass:
+    material: GLASS
+    name: Glass
+    buy_price: 2.0
+    sell_price: -1.0
+    description: Kaca bening transparan
+  tinted_glass:
+    material: TINTED_GLASS
+    name: Tinted Glass
+    buy_price: 8.0
+    sell_price: -1.0
+    description: Kaca gelap peredam cahaya
+  bricks:
+    material: BRICKS
+    name: Bricks
+    buy_price: 4.0
+    sell_price: -1.0
+    description: Batu bata merah bangunan
+  stone_bricks:
+    material: STONE_BRICKS
+    name: Stone Bricks
+    buy_price: 2.0
+    sell_price: -1.0
+    description: Bata batu kastil kokoh
+  quartz_block:
+    material: QUARTZ_BLOCK
+    name: Block of Quartz
+    buy_price: 12.0
+    sell_price: -1.0
+    description: Balok pualam kuarsa putih
+  smooth_stone:
+    material: SMOOTH_STONE
+    name: Smooth Stone
+    buy_price: 2.0
+    sell_price: -1.0
+    description: Batu halus lantai pondasi
+  white_dye:
+    material: WHITE_DYE
+    name: White Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami putih
+  orange_dye:
+    material: ORANGE_DYE
+    name: Orange Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami oranye
+  magenta_dye:
+    material: MAGENTA_DYE
+    name: Magenta Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami magenta
+  light_blue_dye:
+    material: LIGHT_BLUE_DYE
+    name: Light Blue Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami biru muda
+  yellow_dye:
+    material: YELLOW_DYE
+    name: Yellow Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami kuning
+  lime_dye:
+    material: LIME_DYE
+    name: Lime Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami hijau muda
+  pink_dye:
+    material: PINK_DYE
+    name: Pink Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami merah muda
+  gray_dye:
+    material: GRAY_DYE
+    name: Gray Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami abu-abu
+  light_gray_dye:
+    material: LIGHT_GRAY_DYE
+    name: Light Gray Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami abu-abu terang
+  cyan_dye:
+    material: CYAN_DYE
+    name: Cyan Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami sian
+  purple_dye:
+    material: PURPLE_DYE
+    name: Purple Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami ungu
+  blue_dye:
+    material: BLUE_DYE
+    name: Blue Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami biru
+  brown_dye:
+    material: BROWN_DYE
+    name: Brown Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami cokelat
+  green_dye:
+    material: GREEN_DYE
+    name: Green Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami hijau
+  red_dye:
+    material: RED_DYE
+    name: Red Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami merah
+  black_dye:
+    material: BLACK_DYE
+    name: Black Dye
+    buy_price: 3.0
+    sell_price: 0.05
+    description: Pewarna alami hitam
+  white_stained_glass:
+    material: WHITE_STAINED_GLASS
+    name: White Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna putih
+  orange_stained_glass:
+    material: ORANGE_STAINED_GLASS
+    name: Orange Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna oranye
+  magenta_stained_glass:
+    material: MAGENTA_STAINED_GLASS
+    name: Magenta Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna magenta
+  light_blue_stained_glass:
+    material: LIGHT_BLUE_STAINED_GLASS
+    name: Light Blue Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna biru muda
+  yellow_stained_glass:
+    material: YELLOW_STAINED_GLASS
+    name: Yellow Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna kuning
+  lime_stained_glass:
+    material: LIME_STAINED_GLASS
+    name: Lime Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna hijau muda
+  pink_stained_glass:
+    material: PINK_STAINED_GLASS
+    name: Pink Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna merah muda
+  gray_stained_glass:
+    material: GRAY_STAINED_GLASS
+    name: Gray Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna abu-abu
+  light_gray_stained_glass:
+    material: LIGHT_GRAY_STAINED_GLASS
+    name: Light Gray Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna abu-abu terang
+  cyan_stained_glass:
+    material: CYAN_STAINED_GLASS
+    name: Cyan Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna sian
+  purple_stained_glass:
+    material: PURPLE_STAINED_GLASS
+    name: Purple Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna ungu
+  blue_stained_glass:
+    material: BLUE_STAINED_GLASS
+    name: Blue Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna biru
+  brown_stained_glass:
+    material: BROWN_STAINED_GLASS
+    name: Brown Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna cokelat
+  green_stained_glass:
+    material: GREEN_STAINED_GLASS
+    name: Green Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna hijau
+  red_stained_glass:
+    material: RED_STAINED_GLASS
+    name: Red Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna merah
+  black_stained_glass:
+    material: BLACK_STAINED_GLASS
+    name: Black Stained Glass
+    buy_price: 2.5
+    sell_price: 0.035
+    description: Kaca patri warna hitam
+  music_disc_cat:
+    material: MUSIC_DISC_CAT
+    name: Music Disc - Cat
+    buy_price: 50.0
+    sell_price: 1.0
+    description: Piringan hitam musik Cat
+  music_disc_blocks:
+    material: MUSIC_DISC_BLOCKS
+    name: Music Disc - Blocks
+    buy_price: 50.0
+    sell_price: 1.0
+    description: Piringan hitam musik Blocks
+  music_disc_chirp:
+    material: MUSIC_DISC_CHIRP
+    name: Music Disc - Chirp
+    buy_price: 50.0
+    sell_price: 1.0
+    description: Piringan hitam musik Chirp
+  music_disc_pigstep:
+    material: MUSIC_DISC_PIGSTEP
+    name: Music Disc - Pigstep
+    buy_price: 120.0
+    sell_price: 2.5
+    description: Piringan hitam langka Pigstep
+  music_disc_otherside:
+    material: MUSIC_DISC_OTHERSIDE
+    name: Music Disc - Otherside
+    buy_price: 120.0
+    sell_price: 2.5
+    description: Piringan hitam langka Otherside
+  sculk_sensor:
+    material: SCULK_SENSOR
+    name: Sculk Sensor
+    buy_price: -1.0
+    sell_price: 3.0
+    description: Sensor getaran sculk kuno dari Deep Dark
+    icon_url: https://raw.githubusercontent.com/Mojang/bedrock-samples/main/resource_pack/textures/blocks/sculk_sensor_top.png
+  calibrated_sculk_sensor:
+    material: CALIBRATED_SCULK_SENSOR
+    name: Calibrated Sculk Sensor
+    buy_price: -1.0
+    sell_price: 6.0
+    description: Sensor getaran sculk berkalibrasi frekuensi
+    icon_url: https://raw.githubusercontent.com/Mojang/bedrock-samples/main/resource_pack/textures/blocks/calibrated_sculk_sensor_top.png

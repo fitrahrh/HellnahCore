@@ -1,0 +1,24 @@
+#
+# HellnahCore Survival Shop & PacketEvents Worth Lore Configuration
+# Separate from config.yml. Catalog items live inside the shops/ directory.
+#
+enabled: true
+
+#
+# Prevents /sell all and /sellhand from selling custom named, enchanted, or PDC-tagged items.
+#
+protect-custom-items: true
+
+#
+# PacketEvents live client-side item worth lore display settings.
+#
+worth:
+  enabled: true
+  lore-format: "<gray>Worth: <#00E676>{price}</#00E676>"
+  lore-boosted-format: "<gray>Worth: <#00E676>{price}</#00E676> <#FFB703>({boost}x)</#FFB703>"
+  blacklisted-gui-titles:
+    - "Auction"
+    - "Anvil"
+    - "Trade"
+    - "Crate"
+    - "Shop"

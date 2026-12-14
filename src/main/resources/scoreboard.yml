@@ -1,0 +1,32 @@
+#
+# HellnahCore Survival Scoreboard Configuration
+# Separate from config.yml. Supports MiniMessage and full PlaceholderAPI tags.
+#
+enabled: true
+
+#
+# Default scoreboard visibility for players joining for the first time.
+#
+default-player-state: true
+
+#
+# Refresh interval in server ticks (20 ticks = 1 second).
+#
+update-interval-ticks: 20
+
+#
+# Scoreboard sidebar title.
+#
+title: "<bold><#ff2a2a>Hellnah Survival</#ff2a2a></bold>"
+
+#
+# Scoreboard body and footer lines (maximum 15 lines).
+# Built-in fallback resolves %player_name%, %statistic_player_kills%, and %statistic_deaths%.
+#
+lines:
+  - ""
+  - "<gray>Nama: <#FFFFF0>%player_name%</#FFFFF0>"
+  - "<gray>Kills: <#FFFFF0>%statistic_player_kills%</#FFFFF0>"
+  - "<gray>Deaths: <#FFFFF0>%statistic_deaths%</#FFFFF0>"
+  - ""
+  - "<#ff2a2a>www.hellnah.id</#ff2a2a>"

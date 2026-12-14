@@ -1,0 +1,98 @@
+﻿#
+# HellnahCore Shop Category Catalog
+#
+name: "Perikanan & Kelautan"
+icon: "FISHING_ROD"
+description: "Tangkapan ikan, biota laut, dan harta perairan (Profesi: Fisherman)"
+
+items:
+  cod:
+    material: "COD"
+    name: "Raw Cod"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Ikan kod segar mentah"
+  salmon:
+    material: "SALMON"
+    name: "Raw Salmon"
+    buy_price: 5.0
+    sell_price: 0.08
+    description: "Ikan salmon merah mentah"
+  tropical_fish:
+    material: "TROPICAL_FISH"
+    name: "Tropical Fish"
+    buy_price: 8.0
+    sell_price: 0.12
+    description: "Ikan tropis hias berwarna"
+  pufferfish:
+    material: "PUFFERFISH"
+    name: "Pufferfish"
+    buy_price: 10.0
+    sell_price: 0.15
+    description: "Ikan buntal berduri racun"
+  cooked_cod:
+    material: "COOKED_COD"
+    name: "Cooked Cod"
+    buy_price: 6.0
+    sell_price: 0.09
+    description: "Ikan kod panggang gurih"
+  cooked_salmon:
+    material: "COOKED_SALMON"
+    name: "Cooked Salmon"
+    buy_price: 7.0
+    sell_price: 0.11
+    description: "Ikan salmon panggang lezat"
+  dried_kelp:
+    material: "DRIED_KELP"
+    name: "Dried Kelp"
+    buy_price: 2.0
+    sell_price: 0.03
+    description: "Camilan rumput laut kering"
+  sea_pickle:
+    material: "SEA_PICKLE"
+    name: "Sea Pickle"
+    buy_price: 6.0
+    sell_price: 0.09
+    description: "Acar laut berpendar bawah air"
+  sponge:
+    material: "SPONGE"
+    name: "Sponge"
+    buy_price: 50.0
+    sell_price: -1.0
+    description: "Spons penyerap air laut"
+  prismarine_shard:
+    material: "PRISMARINE_SHARD"
+    name: "Prismarine Shard"
+    buy_price: 8.0
+    sell_price: 0.12
+    description: "Serpihan kuil laut prismarine"
+  prismarine_crystals:
+    material: "PRISMARINE_CRYSTALS"
+    name: "Prismarine Crystals"
+    buy_price: 10.0
+    sell_price: 0.15
+    description: "Kristal lentera prismarine"
+  nautilus_shell:
+    material: "NAUTILUS_SHELL"
+    name: "Nautilus Shell"
+    buy_price: -1.0
+    sell_price: 1.20
+    description: "Cangkang moluska laut dalam"
+  heart_of_the_sea:
+    material: "HEART_OF_THE_SEA"
+    name: "Heart of the Sea"
+    buy_price: 250.0
+    sell_price: -1.0
+    description: "Inti samudera pelindung kuil"
+  ink_sac:
+    material: "INK_SAC"
+    name: "Ink Sac"
+    buy_price: 3.0
+    sell_price: 0.05
+    description: "Kantung tinta cumi-cumi"
+  glow_ink_sac:
+    material: "GLOW_INK_SAC"
+    name: "Glow Ink Sac"
+    buy_price: 6.0
+    sell_price: 0.10
+    description: "Kantung tinta cumi berpendar"

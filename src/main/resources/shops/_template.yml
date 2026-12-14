@@ -1,0 +1,15 @@
+﻿#
+# HellnahCore Shop Category Catalog
+#
+
+name: "Category Name"
+icon: "CHEST"
+description: "Brief description of items sold here"
+
+items:
+  item_id:
+    material: "STONE"
+    name: "Custom Display Name" # Optional, default: Material name
+    buy_price: 10.0            # Price to buy, set to 0 to disable buying
+    sell_price: 0.15           # Hardcore price to sell (~1.5% of buy price)
+    description: "Item lore description" # Optional

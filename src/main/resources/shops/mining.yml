@@ -1,0 +1,122 @@
+﻿#
+# HellnahCore Shop Category Catalog
+#
+name: "Pertambangan & Mineral"
+icon: "DIAMOND_PICKAXE"
+description: "Bijih, mineral, dan logam hasil tambang (Profesi: Miner)"
+
+items:
+  coal:
+    material: "COAL"
+    name: "Coal"
+    buy_price: 3.0
+    sell_price: 0.05
+    description: "Batu bara bahan bakar"
+  charcoal:
+    material: "CHARCOAL"
+    name: "Charcoal"
+    buy_price: 3.0
+    sell_price: -1.0
+    description: "Arang bakar kayu"
+  raw_copper:
+    material: "RAW_COPPER"
+    name: "Raw Copper"
+    buy_price: 3.0
+    sell_price: 0.05
+    description: "Bongkahan tembaga mentah"
+  copper_ingot:
+    material: "COPPER_INGOT"
+    name: "Copper Ingot"
+    buy_price: 5.0
+    sell_price: 0.08
+    description: "Batangan tembaga murni"
+  raw_iron:
+    material: "RAW_IRON"
+    name: "Raw Iron"
+    buy_price: 6.0
+    sell_price: 0.10
+    description: "Bongkahan besi mentah"
+  iron_ingot:
+    material: "IRON_INGOT"
+    name: "Iron Ingot"
+    buy_price: 10.0
+    sell_price: 0.15
+    description: "Batangan besi tempa"
+  raw_gold:
+    material: "RAW_GOLD"
+    name: "Raw Gold"
+    buy_price: 12.0
+    sell_price: 0.20
+    description: "Bongkahan emas mentah"
+  gold_ingot:
+    material: "GOLD_INGOT"
+    name: "Gold Ingot"
+    buy_price: 18.0
+    sell_price: 0.30
+    description: "Batangan emas berkilau"
+  redstone:
+    material: "REDSTONE"
+    name: "Redstone Dust"
+    buy_price: 4.0
+    sell_price: 0.06
+    description: "Serbuk energi redstone"
+  lapis_lazuli:
+    material: "LAPIS_LAZULI"
+    name: "Lapis Lazuli"
+    buy_price: 5.0
+    sell_price: 0.08
+    description: "Mineral biru pemikat sihir"
+  diamond:
+    material: "DIAMOND"
+    name: "Diamond"
+    buy_price: 60.0
+    sell_price: 1.20
+    description: "Permata intan berkilau"
+  emerald:
+    material: "EMERALD"
+    name: "Emerald"
+    buy_price: 40.0
+    sell_price: -1.0
+    description: "Batu zamrud hijau mulia"
+  quartz:
+    material: "QUARTZ"
+    name: "Nether Quartz"
+    buy_price: 5.0
+    sell_price: 0.08
+    description: "Kuarsa putih nether"
+  amethyst_shard:
+    material: "AMETHYST_SHARD"
+    name: "Amethyst Shard"
+    buy_price: 6.0
+    sell_price: 0.10
+    description: "Pecahan kristal kecubung"
+  obsidian:
+    material: "OBSIDIAN"
+    name: "Obsidian"
+    buy_price: 15.0
+    sell_price: -1.0
+    description: "Batu vulkanik hitam kokoh"
+  crying_obsidian:
+    material: "CRYING_OBSIDIAN"
+    name: "Crying Obsidian"
+    buy_price: 30.0
+    sell_price: -1.0
+    description: "Obsidian menangis ungu"
+  ancient_debris:
+    material: "ANCIENT_DEBRIS"
+    name: "Ancient Debris"
+    buy_price: -1.0
+    sell_price: 4.00
+    description: "Puing logam kuno nether"
+  netherite_scrap:
+    material: "NETHERITE_SCRAP"
+    name: "Netherite Scrap"
+    buy_price: -1.0
+    sell_price: 4.50
+    description: "Serpihan logam netherite murni"
+  netherite_ingot:
+    material: "NETHERITE_INGOT"
+    name: "Netherite Ingot"
+    buy_price: -1.0
+    sell_price: 20.00
+    description: "Batangan netherite legendaris"

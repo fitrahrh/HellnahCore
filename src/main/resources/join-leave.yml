@@ -1,0 +1,33 @@
+#
+# HellnahCore Join & Leave Messages Configuration
+# Default messages are active immediately; four custom templates are ready below.
+#
+enabled: true
+
+#
+# Default join, leave, and first-join messages.
+#
+default:
+  join: "<dark_gray>[<#00E676>+</#00E676>]</dark_gray> <#FFFFF0>{player}</#FFFFF0> <gray>bergabung ke Hellnah Survival.</gray>"
+  leave: "<dark_gray>[<#D90429>-</#D90429>]</dark_gray> <#FFFFF0>{player}</#FFFFF0> <gray>meninggalkan server.</gray>"
+  first-join: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Selamat datang pemain baru <#FFFFF0>{player}<#00E676> di Hellnah Survival!</#00E676>"
+
+#
+# Four ready-to-use custom join message templates assignable by LuckPerms group.
+#
+templates:
+  fire:
+    groups:
+      - "owner"
+    join: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#ff2a2a>[★]</#ff2a2a> <#FFFFF0>{player}</#FFFFF0> <#FFB703>memasuki arena dengan kobaran api!</#FFB703>"
+  lightning:
+    groups:
+      - "admin"
+    join: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFE066>[⚡]</#FFE066> <#FFFFF0>{player}</#FFFFF0> <#A8DADC>tiba bagaikan sambaran petir!</#A8DADC>"
+  royal:
+    groups:
+      - "helper"
+    join: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D98FD6>[♛]</#D98FD6> <#FFFFF0>{player}</#FFFFF0> <#E0FBFC>hadir di kerajaan Hellnah Survival.</#E0FBFC>"
+  shadow:
+    groups: []
+    join: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>[✦]</#83C5BE> <#FFFFF0>{player}</#FFFFF0> <gray>muncul dari balik bayangan.</gray>"

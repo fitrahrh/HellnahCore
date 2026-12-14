@@ -1,0 +1,38 @@
+#
+# HellnahCore 3-Dimension Random Teleport Configuration
+# Overworld is unlocked by default; Nether and The End are locked until unlocked via /hellnah rtp.
+#
+enabled: true
+
+#
+# Maximum safe-location search attempts per RTP request.
+#
+max-attempts: 25
+
+#
+# Cooldown between RTP uses in seconds.
+#
+cooldown-seconds: 60
+
+#
+# Dimension settings, world names, radius bounds, and global unlock flags.
+#
+dimensions:
+  overworld:
+    world: "world"
+    unlocked-by-default: true
+    global-unlocked: true
+    min-radius: 250
+    max-radius: 5000
+  nether:
+    world: "world_nether"
+    unlocked-by-default: false
+    global-unlocked: false
+    min-radius: 150
+    max-radius: 2500
+  the_end:
+    world: "world_the_end"
+    unlocked-by-default: false
+    global-unlocked: false
+    min-radius: 250
+    max-radius: 3000

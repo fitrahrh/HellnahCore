@@ -1,0 +1,87 @@
+﻿#
+# HellnahCore Shop Category Catalog
+#
+name: "Alkimia & Ramuan"
+icon: "BREWING_STAND"
+description: "Bahan ramuan, botol, dan ekstrak sihir kimia (Profesi: Alchemist)"
+
+items:
+  brewing_stand:
+    material: "BREWING_STAND"
+    name: "Brewing Stand"
+    buy_price: 30.0
+    sell_price: -1.0
+    description: "Alat penyuling ramuan sihir"
+  cauldron:
+    material: "CAULDRON"
+    name: "Cauldron"
+    buy_price: 40.0
+    sell_price: -1.0
+    description: "Kuali besi penampung air sihir"
+  glass_bottle:
+    material: "GLASS_BOTTLE"
+    name: "Glass Bottle"
+    buy_price: 2.0
+    sell_price: -1.0
+    description: "Botol kaca wadah ramuan"
+  nether_wart:
+    material: "NETHER_WART"
+    name: "Nether Wart"
+    buy_price: 8.0
+    sell_price: 0.12
+    description: "Bahan dasar ramuan ajaib"
+  blaze_powder:
+    material: "BLAZE_POWDER"
+    name: "Blaze Powder"
+    buy_price: 10.0
+    sell_price: 0.15
+    description: "Bubuk kobaran api blaze"
+  magma_cream:
+    material: "MAGMA_CREAM"
+    name: "Magma Cream"
+    buy_price: 10.0
+    sell_price: 0.15
+    description: "Krim magma ramuan tahan api"
+  fermented_spider_eye:
+    material: "FERMENTED_SPIDER_EYE"
+    name: "Fermented Spider Eye"
+    buy_price: 12.0
+    sell_price: 0.18
+    description: "Mata laba-laba fermentasi"
+  glistering_melon_slice:
+    material: "GLISTERING_MELON_SLICE"
+    name: "Glistering Melon Slice"
+    buy_price: 15.0
+    sell_price: 0.22
+    description: "Irisan semangka berlapis emas"
+  golden_carrot:
+    material: "GOLDEN_CARROT"
+    name: "Golden Carrot"
+    buy_price: 18.0
+    sell_price: 0.25
+    description: "Wortel emas ramuan penglihatan"
+  rabbits_foot:
+    material: "RABBIT_FOOT"
+    name: "Rabbit's Foot"
+    buy_price: 25.0
+    sell_price: 0.40
+    description: "Kaki kelinci ramuan lompatan"
+  ghast_tear:
+    material: "GHAST_TEAR"
+    name: "Ghast Tear"
+    buy_price: 45.0
+    sell_price: 0.80
+    description: "Air mata ghast ramuan regenerasi"
+  pufferfish:
+    material: "PUFFERFISH"
+    name: "Pufferfish"
+    buy_price: 10.0
+    sell_price: 0.15
+    description: "Bahan ramuan bernapas bawah air"
+  dragons_breath:
+    material: "DRAGON_BREATH"
+    name: "Dragon's Breath"
+    buy_price: -1.0
+    sell_price: 1.00
+    description: "Napas naga pengikat ramuan area"
+

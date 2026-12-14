@@ -1,0 +1,30 @@
+#
+# HellnahCore Shop Boost Events Configuration
+# Managed live in-game or from console via /hellnah shopboost or /shopboost.
+# Uses additive bonus stacking: Effective = 1.0 + (ServerMult - 1.0) + (PlayerMult - 1.0).
+#
+settings:
+  timezone: "Asia/Jakarta"
+  max-total-multiplier: 5.0
+  broadcast-start: true
+  broadcast-end: true
+  bossbar-enabled: true
+  bossbar-rotate-seconds: 8
+
+#
+# Scheduled and instant server shop boost events.
+#
+events:
+  weekend_mining:
+    type: "SCHEDULED"
+    enabled: false
+    multiplier: 2.0
+    start-time: "12:00"
+    end-time: "18:00"
+    days:
+      - "SATURDAY"
+      - "SUNDAY"
+    categories:
+      - "mining"
+      - "farming"
+    bossbar-color: "YELLOW"

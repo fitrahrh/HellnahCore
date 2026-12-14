@@ -1,0 +1,136 @@
+#
+# HellnahCore English Localization Bundle (en_US)
+# All chat keys use the Hellnah prefix and 5-Status Color SOP.
+# All dialog keys are strictly free of chat prefixes and vertical bars.
+#
+language:
+  code: "en_US"
+  name: "English"
+  fallback: "id_ID"
+
+#
+# General system and error chat messages.
+#
+general:
+  no_permission: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>You do not have permission to execute this command!</#D90429>"
+  only_players: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>This command can only be executed by players!</#D90429>"
+  player_not_found: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Player <#FFFFF0><player><#D90429> was not found or is currently offline!</#D90429>"
+  cannot_target_self: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>You cannot target yourself!</#D90429>"
+  invalid_input: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Invalid input! Please check your arguments.</#D90429>"
+  reload_success: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>All HellnahCore configurations and languages reloaded in <#FFFFF0><time>ms<#00E676>!</#00E676>"
+  system_error: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>A system error occurred while processing your request. Please contact staff if this persists.</#D90429>"
+  unknown_command: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Unknown or unavailable command.</#D90429>"
+  cooldown_active: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Please wait <#FFFFF0><time><#FFB703> before using this feature again.</#FFB703>"
+
+#
+# Language selection chat and dialog strings.
+#
+lang:
+  changed: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Your language has been changed to <#FFFFF0><lang_name><#00E676> (<#FFFFF0><lang_code><#00E676>)!</#00E676>"
+  reset: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Language preference reset to auto-detect: <#FFFFF0><lang_name><#00E676>.</#00E676>"
+  invalid: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Language <#FFFFF0><lang><#D90429> is not available! Options: <#FFFFF0>id_ID<#D90429>, <#FFFFF0>en_US<#D90429>.</#D90429>"
+  list_header: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#A8DADC><bold>Available Languages:</bold></#A8DADC>"
+  list_entry: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#A8DADC>- <#FFFFF0><lang_name><#A8DADC> (<#FFFFF0><lang_code><#A8DADC>) <active></#A8DADC>"
+  active_tag: "<#00E676>[Active]</#00E676>"
+
+#
+# Teleportation, TPA, Spawn, Back, and RTP messages.
+#
+teleport:
+  warmup_start: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Teleporting in <#FFFFF0><seconds> seconds<#FFB703>. Do not move!</#FFB703>"
+  cancelled_move: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Teleport cancelled because you moved!</#FFB703>"
+  success: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Teleported successfully!</#00E676>"
+  tpa_sent: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Teleport request sent to <#FFFFF0><target><#00E676>.</#00E676>"
+  tpa_received_java: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Player <#FFFFF0><sender><#83C5BE> wants to teleport to you.<newline><bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <click:run_command:'/tpaccept'><hover:show_text:'<#00E676>Click to accept'><#00E676><bold>[ACCEPT]</bold></#00E676></hover></click> <gray>|</gray> <click:run_command:'/tpdeny'><hover:show_text:'<#D90429>Click to deny'><#D90429><bold>[DENY]</bold></#D90429></hover></click>"
+  tpa_received_bedrock: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Player <#FFFFF0><sender><#83C5BE> wants to teleport to you.<newline><bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Type <#FFFFF0>/tpaccept<#00E676> to accept or <#FFFFF0>/tpdeny<#00E676> to deny.</#00E676>"
+  tpahere_received_java: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Player <#FFFFF0><sender><#83C5BE> requested you to teleport to them.<newline><bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <click:run_command:'/tpaccept'><hover:show_text:'<#00E676>Click to accept'><#00E676><bold>[ACCEPT]</bold></#00E676></hover></click> <gray>|</gray> <click:run_command:'/tpdeny'><hover:show_text:'<#D90429>Click to deny'><#D90429><bold>[DENY]</bold></#D90429></hover></click>"
+  tpahere_received_bedrock: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Player <#FFFFF0><sender><#83C5BE> requested you to teleport to them.<newline><bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Type <#FFFFF0>/tpaccept<#00E676> to accept or <#FFFFF0>/tpdeny<#00E676> to deny.</#00E676>"
+  tpa_accepted: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Teleport request accepted!</#00E676>"
+  tpa_denied: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Teleport request denied.</#FFB703>"
+  tpa_no_pending: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>You have no pending teleport requests.</#D90429>"
+  tpa_disabled_target: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Player <#FFFFF0><target><#D90429> has disabled teleport requests.</#D90429>"
+  tptoggle_state: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Teleport requests (TPA): <#FFFFF0><state><#83C5BE>.</#83C5BE>"
+  spawn_set: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Server spawn location saved successfully!</#00E676>"
+  back_none: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>You do not have a recent death location for /back.</#D90429>"
+  rtp_searching: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#A8DADC>Searching for a safe random spot in <#FFFFF0><dimension><#A8DADC>...</#A8DADC>"
+  rtp_failed: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Failed to find a safe location in <#FFFFF0><dimension><#D90429>. Please try again.</#D90429>"
+  rtp_locked: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>RTP access to <#FFFFF0><dimension><#D90429> is currently locked! Contact an admin to unlock it.</#D90429>"
+  rtp_success: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Randomly teleported in <#FFFFF0><dimension><#00E676> (<#FFFFF0><coords><#00E676>)!</#00E676>"
+
+#
+# Private messaging, scoreboard, homes, warps, and combat messages.
+#
+msg:
+  format_to: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>[Me -> <#FFFFF0><target><#83C5BE>]: <#FFFFF0><message></#FFFFF0>"
+  format_from: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>[<#FFFFF0><sender><#83C5BE> -> Me]: <#FFFFF0><message></#FFFFF0>"
+  no_reply: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>There is no player to reply to.</#D90429>"
+  disabled_target: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Player <#FFFFF0><target><#D90429> has private messages disabled.</#D90429>"
+  toggle_state: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Private messages (MSG): <#FFFFF0><state><#83C5BE>.</#83C5BE>"
+
+scoreboard:
+  enabled: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Scoreboard has been <#FFFFF0>ENABLED<#00E676>.</#00E676>"
+  disabled: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Scoreboard has been <#FFFFF0>DISABLED<#FFB703>.</#FFB703>"
+
+home:
+  saved: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Home <#FFFFF0><home><#00E676> has been saved!</#00E676>"
+  deleted: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Home <#FFFFF0><home><#FFB703> has been deleted.</#FFB703>"
+  renamed: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Home renamed to <#FFFFF0><home><#00E676>!</#00E676>"
+  not_found: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Home <#FFFFF0><home><#D90429> was not found!</#D90429>"
+  limit_reached: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Maximum home limit reached (<#FFFFF0><limit><#D90429> slots)!</#D90429>"
+  invalid_name: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Home name may only contain letters, numbers, or underscores (1-16 chars).</#D90429>"
+
+warp:
+  created: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Warp <#FFFFF0><warp><#00E676> created and saved to warps.yml!</#00E676>"
+  deleted: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Warp <#FFFFF0><warp><#FFB703> has been deleted.</#FFB703>"
+  not_found: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>Warp <#FFFFF0><warp><#D90429> was not found!</#D90429>"
+  empty: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>No server warps have been created yet.</#FFB703>"
+
+combat:
+  blocked_cmd: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>You cannot use this command while in combat (<#FFFFF0><time>s<#D90429>)!</#D90429>"
+  pvp_state: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#83C5BE>Your PvP status is now: <#FFFFF0><state><#83C5BE>.</#83C5BE>"
+  pvp_disabled: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>PvP is currently disabled by one of the players.</#FFB703>"
+  combat_log_broadcast: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Player <#FFFFF0><player><#FFB703> logged out during combat and was killed for Combat-Logging!</#FFB703>"
+
+fly:
+  enabled: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#00E676>Flight mode <#FFFFF0>ENABLED<#00E676> (Remaining: <#FFFFF0><time><#00E676>).</#00E676>"
+  disabled: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Flight mode <#FFFFF0>DISABLED<#FFB703>. Your fly time is paused (<#FFFFF0><time><#FFB703>).</#FFB703>"
+  no_time: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>You do not have any remaining Fly Time!</#D90429>"
+  expired: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>Your Fly Time has expired! Fall protection active for <#FFFFF0><seconds>s<#FFB703>.</#FFB703>"
+  world_restricted: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#D90429>You do not have permission to fly in <#FFFFF0><world><#D90429>!</#D90429>"
+
+mail:
+  unread_java: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>You have <#FFFFF0><count><#FFB703> unread mail! Type <click:run_command:'/mail read'><hover:show_text:'<gray>Click to read mail</gray>'><#A8DADC><underlined>/mail read</underlined></#A8DADC></hover></click> <#FFB703>to read.</#FFB703>"
+  unread_bedrock: "<bold><#ff2a2a>HELLNAH</#ff2a2a></bold> <gray>▷</gray> <#FFB703>You have <#FFFFF0><count><#FFB703> unread mail! Type <#FFFFF0>/mail read<#FFB703> to read.</#FFB703>"
+
+#
+# Clean Dialog & Bedrock Form UI strings (STRICTLY zero prefix and zero vertical bars).
+#
+dialog:
+  close: "Close"
+  close_tip: "Close this dialog"
+  back: "Back"
+  back_tip: "Return to the previous screen"
+  cancel: "Cancel"
+  confirm: "Confirm"
+  lang_title: "Select Language"
+  lang_body_header: "<white>Welcome to Hellnah Survival! Choose your preferred language.</white>"
+  lang_body_current: "<gray>Current language: <white><current_name></white></gray>"
+  lang_body_client: "<gray>Detected client locale: <white><client_name></white></gray>"
+  lang_body_instruction: "<gray>Click one of the languages below:</gray>"
+  lang_button_tip: "<gray>Click to select <white><lang_name></white></gray>"
+  home_title: "My Homes"
+  home_body: "<gray>Manage and teleport to your survival homes.</gray>\n<gray>Slots Used: <white><current>/<max></white></gray>"
+  warp_title: "Server Warps"
+  warp_body: "<gray>Select a server warp destination below to teleport.</gray>"
+  rtp_title: "Random Teleport (RTP)"
+  rtp_body: "<gray>Choose a dimension for a safe random teleport.</gray>\n<gray>Overworld is free; Nether and The End require Admin unlock.</gray>"
+  shop_title: "Hellnah Shop"
+  shop_body: "<gray>Browse item categories or search for items quickly.</gray>\n<gray>Balance: <green><balance></green> | Sell Boost: <yellow><boost>x</yellow></gray>"
+  kit_title: "Survival Kits"
+  kit_body: "<gray>Select an available kit below to claim.</gray>"
+  redeem_title: "Redeem Gift Code"
+  redeem_body: "<gray>Enter your redeem code below to claim your rewards:</gray>"
+  redeem_input_label: "Redeem Code"
+  redeem_submit: "Redeem"
+  changelog_dismiss: "Don't remind again"
+  leaderboard_title: "Leaderboards"

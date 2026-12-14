@@ -1,0 +1,58 @@
+#
+# Gradle build outputs and local cache directories
+#
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+#
+# Compiled Java artifacts and crash logs
+#
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+*.log
+
+#
+# Local IDE, editor, and extension runtime files
+#
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+.github/modernize/
+out/
+bin/
+
+#
+# Local runtime databases, environment secrets, and test servers
+#
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+.env
+.env.*
+run/
+server/
+plugins/
+
+#
+# OS generated metadata and temporary files
+#
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
