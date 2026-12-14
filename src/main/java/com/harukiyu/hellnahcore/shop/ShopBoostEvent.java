@@ -21,12 +21,12 @@ public final class ShopBoostEvent {
     private final String type;
     private boolean enabled;
     private double multiplier;
-    private @Nullable LocalTime startTime;
-    private @Nullable LocalTime endTime;
+    private final @Nullable LocalTime startTime;
+    private final @Nullable LocalTime endTime;
     private final Set<DayOfWeek> days;
     private final Set<String> categories;
-    private BossBar.Color bossBarColor;
-    private long instantExpiresAtMs;
+    private final BossBar.Color bossBarColor;
+    private final long instantExpiresAtMs;
 
     /*
      * Constructs a shop boost event definition.

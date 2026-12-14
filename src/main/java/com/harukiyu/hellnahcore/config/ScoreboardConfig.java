@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.List;
+import java.util.Objects;
 
 /*
  * Typed configuration loader for dedicated scoreboard.yml.
@@ -45,7 +46,7 @@ public final class ScoreboardConfig {
      * Returns the MiniMessage scoreboard title template.
      */
     public @NotNull String getTitle() {
-        return yaml.getString("title", "<bold><#ff2a2a>Hellnah Survival</#ff2a2a></bold>");
+        return Objects.requireNonNullElse(yaml.getString("title"), "<bold><#ff2a2a>Hellnah Survival</#ff2a2a></bold>");
     }
 
     /*

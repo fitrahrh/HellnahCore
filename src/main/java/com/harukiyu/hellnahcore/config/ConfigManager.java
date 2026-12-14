@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Objects;
 import java.util.logging.Level;
 
 /*
@@ -80,7 +81,7 @@ public final class ConfigManager {
             }
             yaml.save(file);
         } catch (IOException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed saving " + file.getName() + ": " + e.getMessage());
+            plugin.getLogger().log(Level.WARNING, "Failed saving {0}: {1}", new Object[]{file.getName(), e.getMessage()});
         }
     }
 
@@ -88,7 +89,7 @@ public final class ConfigManager {
      * Returns the LuckPerms multi-server isolation context ID (default: survival).
      */
     public @NotNull String getServerId() {
-        return plugin.getConfig().getString("server-id", "survival");
+        return Objects.requireNonNullElse(plugin.getConfig().getString("server-id"), "survival");
     }
 
     /*

@@ -211,7 +211,7 @@ public final class RtpManager {
 
         DimensionSettings ds = settings.get(dimension);
         World world = ds != null ? Bukkit.getWorld(ds.worldName) : null;
-        if (world == null) {
+        if (ds == null || world == null) {
             plugin.getMessageService().sendKey(player, "teleport.rtp_failed",
                     Placeholder.unparsed("dimension", dimension.getDisplayName()));
             return;

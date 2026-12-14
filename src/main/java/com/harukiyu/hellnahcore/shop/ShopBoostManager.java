@@ -25,7 +25,6 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -149,11 +148,13 @@ public final class ShopBoostManager {
             yaml.set(path + ".type", event.getType());
             yaml.set(path + ".enabled", event.isEnabled());
             yaml.set(path + ".multiplier", event.getMultiplier());
-            if (event.getStartTime() != null) {
-                yaml.set(path + ".start-time", event.getStartTime().toString());
+            LocalTime startTime = event.getStartTime();
+            if (startTime != null) {
+                yaml.set(path + ".start-time", startTime.toString());
             }
-            if (event.getEndTime() != null) {
-                yaml.set(path + ".end-time", event.getEndTime().toString());
+            LocalTime endTime = event.getEndTime();
+            if (endTime != null) {
+                yaml.set(path + ".end-time", endTime.toString());
             }
             if (!event.getDays().isEmpty()) {
                 yaml.set(path + ".days", event.getDays().stream().map(DayOfWeek::name).toList());
@@ -261,7 +262,7 @@ public final class ShopBoostManager {
         }
 
         for (Player player : Bukkit.getOnlinePlayers()) {
-            updatePlayerBossBar(player, activeServer, nowZoned, nowMs);
+            updatePlayerBossBar(player, activeServer, nowZoned);
         }
     }
 
@@ -284,8 +285,7 @@ public final class ShopBoostManager {
      */
     private void updatePlayerBossBar(@NotNull Player player,
                                      @NotNull List<ShopBoostEvent> activeServer,
-                                     @NotNull ZonedDateTime nowZoned,
-                                     long nowMs) {
+                                     @NotNull ZonedDateTime nowZoned) {
         PlayerData data = plugin.getPlayerDataManager().get(player.getUniqueId());
         boolean allowed = bossBarEnabled && (data == null || data.isBoostBossBarEnabled());
 
@@ -299,7 +299,7 @@ public final class ShopBoostManager {
         }
 
         String label;
-        BossBar.Color color = BossBar.Color.YELLOW;
+        BossBar.Color color;
         if (!activeServer.isEmpty()) {
             int index = (int) ((tickCounter / bossBarRotateSeconds) % activeServer.size());
             ShopBoostEvent current = activeServer.get(index);
