@@ -1,0 +1,62 @@
+#
+# HellnahCore GitHub Actions Continuous Integration Workflow
+# Runs on every push to dev and every pull request targeting main or dev.
+#
+name: CI
+
+on:
+  push:
+    branches:
+      - dev
+  pull_request:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build & Test (Java 25)
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || !contains(github.event.pull_request.title, '[ci skip]')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for Gradle Wrapper
+        run: chmod +x ./gradlew
+
+      - name: Build shadow JAR and run ComplianceAuditTest
+        run: ./gradlew clean build --no-daemon
+
+      - name: Upload built plugin JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HellnahCore-${{ github.ref_name }}-${{ github.run_number }}
+          path: build/libs/*.jar
+          retention-days: 14
+
+      - name: Upload test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ github.run_number }}
+          path: build/reports/tests/test/
+          retention-days: 7
