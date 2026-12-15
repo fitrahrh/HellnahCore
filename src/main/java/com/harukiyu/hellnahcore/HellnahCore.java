@@ -11,6 +11,9 @@ import com.harukiyu.hellnahcore.combat.CombatCommands;
 import com.harukiyu.hellnahcore.combat.CombatTagManager;
 import com.harukiyu.hellnahcore.command.HellnahAdminCommand;
 import com.harukiyu.hellnahcore.config.ConfigManager;
+import com.harukiyu.hellnahcore.daily.DailyRewardCommand;
+import com.harukiyu.hellnahcore.daily.DailyRewardDialogMenu;
+import com.harukiyu.hellnahcore.daily.DailyRewardManager;
 import com.harukiyu.hellnahcore.database.DatabaseManager;
 import com.harukiyu.hellnahcore.database.PlayerDataManager;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
@@ -165,6 +168,8 @@ public final class HellnahCore extends JavaPlugin {
     private AfkManager afkManager;
     private RedeemManager redeemManager;
     private RedeemDialogMenu redeemDialogMenu;
+    private DailyRewardManager dailyRewardManager;
+    private DailyRewardDialogMenu dailyRewardDialogMenu;
 
     private PlaceholderAPIHook placeholderAPIHook;
 
@@ -237,6 +242,8 @@ public final class HellnahCore extends JavaPlugin {
         this.changelogManager = new ChangelogManager(this);
         this.redeemManager = new RedeemManager(this, databaseManager);
         this.redeemDialogMenu = new RedeemDialogMenu(this);
+        this.dailyRewardManager = new DailyRewardManager(this, databaseManager);
+        this.dailyRewardDialogMenu = new DailyRewardDialogMenu(this, dailyRewardManager);
 
         registerListeners();
         registerCommands();
@@ -296,6 +303,9 @@ public final class HellnahCore extends JavaPlugin {
         if (rankedManager != null) {
             rankedManager.shutdown();
         }
+        if (dailyRewardManager != null) {
+            dailyRewardManager.shutdown();
+        }
         if (playerDataManager != null) {
             playerDataManager.saveAllSync();
         }
@@ -327,6 +337,7 @@ public final class HellnahCore extends JavaPlugin {
         levelManager.reload();
         questManager.reload();
         rankedManager.reload();
+        dailyRewardManager.reload();
         scoreboardManager.start();
         tabNametagManager.start();
         vaultHook.refresh();
@@ -359,6 +370,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(changelogManager, this);
         pm.registerEvents(flyManager, this);
         pm.registerEvents(afkManager, this);
+        pm.registerEvents(dailyRewardManager, this);
     }
 
     /*
@@ -387,6 +399,7 @@ public final class HellnahCore extends JavaPlugin {
             reg.register("gc", "Send or toggle Guild chat", List.of("guildchat"), guildCmds.guildChatCommand());
             reg.register("level", "View personal Survival Level and Top Levels", List.of("lv"), new LevelCommand(this));
             reg.register("quest", "Open Daily Quest Board (6 daily quests)", List.of("quests"), new QuestCommand(this));
+            reg.register("daily", "Open Monthly Daily Rewards calendar", List.of("absen", "dailyreward", "reward"), new DailyRewardCommand(this));
             reg.register("ranked", "Open PvP Ranked and Guild Ranked Hub", new RankedCommand(this));
             reg.register("leaderboard", "View server leaderboards", List.of("lb", "top", "baltop"),
                     new LeaderboardCommand(this, LeaderboardManager.Category.MONEY));
@@ -844,5 +857,19 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull RedeemDialogMenu getRedeemDialogMenu() {
         return redeemDialogMenu;
+    }
+
+    /*
+     * Returns the Monthly Daily Rewards and consecutive login streak manager.
+     */
+    public @NotNull DailyRewardManager getDailyRewardManager() {
+        return dailyRewardManager;
+    }
+
+    /*
+     * Returns the Monthly Daily Rewards Dialog / Bedrock Form presenter.
+     */
+    public @NotNull DailyRewardDialogMenu getDailyRewardDialogMenu() {
+        return dailyRewardDialogMenu;
     }
 }

@@ -1,0 +1,359 @@
+#
+# HellnahCore Monthly Daily Rewards Configuration
+# Lost Saga inspired monthly attendance calendar with strict consecutive streak milestones (5, 10, 15, 20, 25 days).
+# Automatically resets on the 1st of every month at 00:00 in the configured timezone.
+#
+enabled: true
+
+#
+# Calendar timezone identifier used for daily day-of-month checks and monthly resets.
+#
+timezone: "Asia/Jakarta"
+
+#
+# Sends a gentle chat reminder when a player joins and has not claimed today's attendance reward.
+#
+join-reminder:
+  enabled: true
+  delay-seconds: 3
+
+#
+# Special consecutive login streak milestone rewards (5, 10, 15, 20, 25 days).
+# Missing a single day resets the active streak to 0. Each milestone is claimable once per month.
+#
+milestones:
+  5:
+    icon: "EMERALD"
+    money: 1500
+    level-exp: 300
+    guild-exp: 200
+    fly-seconds: 900
+    shop-boost-multiplier: 0.0
+    shop-boost-minutes: 0
+    items:
+      - "DIAMOND:3"
+      - "GOLDEN_APPLE:2"
+      - "EXPERIENCE_BOTTLE:8"
+    commands: []
+  10:
+    icon: "DIAMOND"
+    money: 3500
+    level-exp: 600
+    guild-exp: 400
+    fly-seconds: 1800
+    shop-boost-multiplier: 1.25
+    shop-boost-minutes: 30
+    items:
+      - "DIAMOND:6"
+      - "EMERALD:8"
+      - "EXPERIENCE_BOTTLE:16"
+    commands: []
+  15:
+    icon: "AMETHYST_SHARD"
+    money: 6000
+    level-exp: 1000
+    guild-exp: 650
+    fly-seconds: 2700
+    shop-boost-multiplier: 1.5
+    shop-boost-minutes: 45
+    items:
+      - "DIAMOND:10"
+      - "GOLDEN_APPLE:4"
+      - "EXPERIENCE_BOTTLE:24"
+    commands: []
+  20:
+    icon: "NETHERITE_SCRAP"
+    money: 10000
+    level-exp: 1500
+    guild-exp: 1000
+    fly-seconds: 3600
+    shop-boost-multiplier: 1.5
+    shop-boost-minutes: 60
+    items:
+      - "NETHERITE_SCRAP:2"
+      - "DIAMOND:12"
+      - "ENCHANTED_GOLDEN_APPLE:1"
+    commands: []
+  25:
+    icon: "NETHER_STAR"
+    money: 20000
+    level-exp: 2500
+    guild-exp: 1500
+    fly-seconds: 7200
+    shop-boost-multiplier: 2.0
+    shop-boost-minutes: 60
+    items:
+      - "NETHERITE_INGOT:1"
+      - "DIAMOND:16"
+      - "ENCHANTED_GOLDEN_APPLE:2"
+      - "TOTEM_OF_UNDYING:1"
+    commands: []
+
+#
+# Monthly calendar daily rewards indexed by day of month (1 to 31).
+#
+days:
+  1:
+    icon: "GOLD_NUGGET"
+    money: 200
+    level-exp: 60
+    guild-exp: 40
+    items:
+      - "COOKED_BEEF:8"
+      - "IRON_INGOT:4"
+  2:
+    icon: "IRON_INGOT"
+    money: 250
+    level-exp: 70
+    guild-exp: 45
+    items:
+      - "IRON_INGOT:8"
+      - "COAL:16"
+  3:
+    icon: "EXPERIENCE_BOTTLE"
+    money: 300
+    level-exp: 80
+    guild-exp: 50
+    items:
+      - "EXPERIENCE_BOTTLE:6"
+      - "LAPIS_LAZULI:12"
+  4:
+    icon: "GOLD_INGOT"
+    money: 350
+    level-exp: 90
+    guild-exp: 55
+    items:
+      - "GOLD_INGOT:8"
+      - "GOLDEN_CARROT:8"
+  5:
+    icon: "EMERALD"
+    money: 450
+    level-exp: 110
+    guild-exp: 65
+    items:
+      - "EMERALD:4"
+      - "EXPERIENCE_BOTTLE:8"
+  6:
+    icon: "REDSTONE"
+    money: 400
+    level-exp: 100
+    guild-exp: 60
+    items:
+      - "REDSTONE:24"
+      - "IRON_INGOT:10"
+  7:
+    icon: "DIAMOND"
+    money: 800
+    level-exp: 180
+    guild-exp: 110
+    fly-seconds: 600
+    items:
+      - "DIAMOND:2"
+      - "GOLDEN_APPLE:1"
+  8:
+    icon: "BREAD"
+    money: 350
+    level-exp: 90
+    guild-exp: 55
+    items:
+      - "GOLDEN_CARROT:12"
+      - "EXPERIENCE_BOTTLE:6"
+  9:
+    icon: "COPPER_INGOT"
+    money: 400
+    level-exp: 100
+    guild-exp: 60
+    items:
+      - "IRON_INGOT:12"
+      - "QUARTZ:16"
+  10:
+    icon: "EMERALD"
+    money: 600
+    level-exp: 140
+    guild-exp: 85
+    items:
+      - "EMERALD:6"
+      - "DIAMOND:1"
+  11:
+    icon: "ENDER_PEARL"
+    money: 450
+    level-exp: 110
+    guild-exp: 65
+    items:
+      - "ENDER_PEARL:6"
+      - "EXPERIENCE_BOTTLE:8"
+  12:
+    icon: "GOLD_INGOT"
+    money: 500
+    level-exp: 120
+    guild-exp: 70
+    items:
+      - "GOLD_INGOT:12"
+      - "BLAZE_ROD:4"
+  13:
+    icon: "SLIME_BALL"
+    money: 500
+    level-exp: 125
+    guild-exp: 75
+    items:
+      - "SLIME_BALL:8"
+      - "GUNPOWDER:16"
+  14:
+    icon: "DIAMOND"
+    money: 1000
+    level-exp: 220
+    guild-exp: 140
+    fly-seconds: 900
+    items:
+      - "DIAMOND:3"
+      - "GOLDEN_APPLE:2"
+  15:
+    icon: "AMETHYST_SHARD"
+    money: 750
+    level-exp: 175
+    guild-exp: 110
+    items:
+      - "DIAMOND:2"
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:6"
+  16:
+    icon: "IRON_INGOT"
+    money: 500
+    level-exp: 130
+    guild-exp: 80
+    items:
+      - "IRON_INGOT:16"
+      - "GOLDEN_CARROT:12"
+  17:
+    icon: "LAPIS_LAZULI"
+    money: 550
+    level-exp: 135
+    guild-exp: 80
+    items:
+      - "LAPIS_LAZULI:24"
+      - "EXPERIENCE_BOTTLE:10"
+  18:
+    icon: "OBSIDIAN"
+    money: 600
+    level-exp: 145
+    guild-exp: 85
+    items:
+      - "OBSIDIAN:12"
+      - "ENDER_PEARL:8"
+  19:
+    icon: "GOLD_INGOT"
+    money: 650
+    level-exp: 155
+    guild-exp: 90
+    items:
+      - "GOLD_INGOT:16"
+      - "GOLDEN_APPLE:1"
+  20:
+    icon: "EMERALD"
+    money: 900
+    level-exp: 200
+    guild-exp: 125
+    items:
+      - "EMERALD:10"
+      - "DIAMOND:3"
+  21:
+    icon: "DIAMOND"
+    money: 1250
+    level-exp: 260
+    guild-exp: 160
+    fly-seconds: 1200
+    items:
+      - "DIAMOND:4"
+      - "GOLDEN_APPLE:2"
+      - "EXPERIENCE_BOTTLE:16"
+  22:
+    icon: "FIREWORK_ROCKET"
+    money: 650
+    level-exp: 160
+    guild-exp: 95
+    items:
+      - "FIREWORK_ROCKET:24"
+      - "IRON_INGOT:16"
+  23:
+    icon: "PRISMARINE_CRYSTALS"
+    money: 700
+    level-exp: 170
+    guild-exp: 100
+    items:
+      - "GLOWSTONE_DUST:24"
+      - "QUARTZ:24"
+  24:
+    icon: "BLAZE_ROD"
+    money: 750
+    level-exp: 180
+    guild-exp: 110
+    items:
+      - "BLAZE_ROD:8"
+      - "MAGMA_CREAM:8"
+  25:
+    icon: "NETHERITE_SCRAP"
+    money: 1500
+    level-exp: 300
+    guild-exp: 185
+    fly-seconds: 1200
+    items:
+      - "NETHERITE_SCRAP:1"
+      - "DIAMOND:4"
+      - "EXPERIENCE_BOTTLE:16"
+  26:
+    icon: "EMERALD"
+    money: 800
+    level-exp: 190
+    guild-exp: 115
+    items:
+      - "EMERALD:12"
+      - "GOLDEN_CARROT:16"
+  27:
+    icon: "ENDER_PEARL"
+    money: 850
+    level-exp: 200
+    guild-exp: 120
+    items:
+      - "ENDER_PEARL:12"
+      - "GOLDEN_APPLE:2"
+  28:
+    icon: "DIAMOND"
+    money: 1750
+    level-exp: 350
+    guild-exp: 210
+    fly-seconds: 1800
+    items:
+      - "DIAMOND:6"
+      - "GOLDEN_APPLE:3"
+      - "EXPERIENCE_BOTTLE:20"
+  29:
+    icon: "GOLD_BLOCK"
+    money: 1100
+    level-exp: 240
+    guild-exp: 145
+    items:
+      - "GOLD_BLOCK:2"
+      - "EMERALD:12"
+  30:
+    icon: "DIAMOND_BLOCK"
+    money: 2000
+    level-exp: 400
+    guild-exp: 250
+    fly-seconds: 1800
+    shop-boost-multiplier: 1.5
+    shop-boost-minutes: 30
+    items:
+      - "DIAMOND:8"
+      - "ENCHANTED_GOLDEN_APPLE:1"
+  31:
+    icon: "NETHER_STAR"
+    money: 3000
+    level-exp: 500
+    guild-exp: 300
+    fly-seconds: 2400
+    shop-boost-multiplier: 1.5
+    shop-boost-minutes: 45
+    items:
+      - "NETHERITE_SCRAP:2"
+      - "DIAMOND:10"
+      - "ENCHANTED_GOLDEN_APPLE:1"

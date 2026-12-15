@@ -300,6 +300,17 @@ public final class DatabaseManager {
                     )
                 """.formatted(prefix));
 
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %sdaily_rewards (
+                        player_uuid VARCHAR(36) PRIMARY KEY,
+                        year_month VARCHAR(7) NOT NULL,
+                        claimed_days TEXT NOT NULL DEFAULT '',
+                        claimed_milestones TEXT NOT NULL DEFAULT '',
+                        current_streak INT NOT NULL DEFAULT 0,
+                        last_claim_date VARCHAR(16)
+                    )
+                """.formatted(prefix));
+
                 migratePlayerColumns(st);
             }
         });

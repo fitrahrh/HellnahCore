@@ -1,5 +1,7 @@
 package com.harukiyu.hellnahcore;
 
+import com.harukiyu.hellnahcore.daily.DailyRewardManager;
+import com.harukiyu.hellnahcore.daily.PlayerDailyData;
 import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.message.MessageService;
@@ -196,6 +198,39 @@ public final class ComplianceAuditTest {
         assertEquals(RankedDivision.BRONZE, RankedDivision.fromRp(1000));
         assertEquals(RankedDivision.GOLD, RankedDivision.fromRp(1350));
         assertEquals(RankedDivision.LEGEND, RankedDivision.fromRp(2700));
+    }
+
+    /*
+     * Verifies dailyrewards.yml defines days 1..31 and milestones 5/10/15/20/25,
+     * and enforces strict consecutive streak reset when a single calendar day is missed.
+     */
+    @Test
+    void auditMonthlyDailyRewardsConfigAndStrictStreak() {
+        YamlConfiguration dYaml = YamlConfiguration.loadConfiguration(RESOURCES_DIR.resolve("dailyrewards.yml").toFile());
+        ConfigurationSection daysSec = dYaml.getConfigurationSection("days");
+        ConfigurationSection msSec = dYaml.getConfigurationSection("milestones");
+        assertNotNull(daysSec, "dailyrewards.yml must contain a 'days' section!");
+        assertNotNull(msSec, "dailyrewards.yml must contain a 'milestones' section!");
+        for (int day = 1; day <= 31; day++) {
+            assertNotNull(Objects.requireNonNull(daysSec).getConfigurationSection(String.valueOf(day)),
+                    "Missing daily reward definition for day " + day);
+        }
+        for (int milestone : DailyRewardManager.MILESTONE_DAYS) {
+            assertNotNull(Objects.requireNonNull(msSec).getConfigurationSection(String.valueOf(milestone)),
+                    "Missing milestone definition for " + milestone + " days");
+        }
+
+        PlayerDailyData data = new PlayerDailyData(java.util.UUID.randomUUID(), "2026-12");
+        data.setCurrentStreak(5);
+        data.setLastClaimDate("2026-12-14");
+        assertEquals(5, DailyRewardManager.computeEffectiveStreak(data, java.time.LocalDate.of(2026, 12, 15)));
+        assertEquals(0, DailyRewardManager.computeEffectiveStreak(data, java.time.LocalDate.of(2026, 12, 16)));
+        data.addClaimedDay(14);
+        data.addClaimedMilestone(5);
+        data.ensureMonth("2027-01");
+        assertTrue(data.getClaimedDays().isEmpty());
+        assertTrue(data.getClaimedMilestones().isEmpty());
+        assertEquals(0, data.getCurrentStreak());
     }
 
     /*

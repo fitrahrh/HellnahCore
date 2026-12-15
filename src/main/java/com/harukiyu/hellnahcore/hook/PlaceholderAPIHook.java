@@ -221,6 +221,9 @@ public final class PlaceholderAPIHook extends PlaceholderExpansion {
                 Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
                 yield g != null ? RankedDivision.fromRp(plugin.getRankedManager().getGuildStats(g).rp()).getDisplayName() : "";
             }
+            case "daily_streak" -> String.valueOf(plugin.getDailyRewardManager().getEffectiveStreak(player.getUniqueId()));
+            case "daily_claimed_month" -> String.valueOf(plugin.getDailyRewardManager().getPlayerData(player.getUniqueId()).getClaimedDays().size());
+            case "daily_claimed_today" -> String.valueOf(plugin.getDailyRewardManager().hasClaimedToday(player.getUniqueId()));
             default -> "";
         };
     }

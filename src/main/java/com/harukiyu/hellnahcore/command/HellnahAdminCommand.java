@@ -44,7 +44,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             "autobroadcast",
             "currency", "eco", "shopboost", "rtp", "fly",
             "homelimit", "kit", "changelog", "redeem",
-            "level", "ranked", "reload"
+            "level", "ranked", "daily", "reload"
     );
 
     private final HellnahCore plugin;
@@ -102,6 +102,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "redeem" -> handleRedeemAdmin(sender, tail);
             case "level" -> handleLevelAdmin(sender, tail);
             case "ranked" -> RankedAdminHandler.handle(plugin, sender, tail);
+            case "daily" -> handleDailyAdmin(sender, tail);
             case "reload" -> handleReload(sender);
             default -> sendHelp(sender);
         }
@@ -152,6 +153,9 @@ public final class HellnahAdminCommand implements BasicCommand {
                     ? filterPrefix(List.of("set", "addexp", "takeexp", "reset", "check", "boost"), tail[0])
                     : (tail.length == 2 && !tail[0].equalsIgnoreCase("boost") ? onlineNames(tail[1]) : List.of());
             case "ranked" -> RankedAdminHandler.suggest(plugin, tail);
+            case "daily" -> tail.length <= 1
+                    ? filterPrefix(List.of("reset", "setstreak", "reload"), tail[0])
+                    : (tail.length == 2 && !tail[0].equalsIgnoreCase("reload") ? onlineNames(tail[1]) : List.of());
             default -> List.of();
         };
     }
@@ -732,6 +736,60 @@ public final class HellnahAdminCommand implements BasicCommand {
     }
 
     /*
+     * Handles /hellnah daily <reset|setstreak|reload> administrative subcommands.
+     */
+    private void handleDailyAdmin(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (args.length == 0) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    "Usage: " + MessageService.hl(MessageStatus.INFO, "/hellnah daily <reset <player> | setstreak <player> <days> | reload>"));
+            return;
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("reload")) {
+            plugin.getDailyRewardManager().reload();
+            plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                    "Reloaded " + MessageService.hl(MessageStatus.SUCCESS, "dailyrewards.yml") + ".");
+            return;
+        }
+        if (args.length < 2) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    "Usage: " + MessageService.hl(MessageStatus.INFO, "/hellnah daily " + action + " <player>"));
+            return;
+        }
+        UUID targetUuid = plugin.getPlayerDataManager().findUuidByName(args[1]);
+        if (targetUuid == null) {
+            plugin.getMessageService().sendKey(sender, "general.player_not_found",
+                    Placeholder.unparsed("player", args[1]));
+            return;
+        }
+        switch (action) {
+            case "reset" -> {
+                plugin.getDailyRewardManager().adminReset(targetUuid);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                        "Reset monthly daily attendance for " + MessageService.hl(MessageStatus.WARNING, args[1]) + ".");
+            }
+            case "setstreak" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                            "Usage: " + MessageService.hl(MessageStatus.INFO, "/hellnah daily setstreak <player> <days>"));
+                    return;
+                }
+                int days = parseInt(args[2], -1);
+                if (days < 0 || days > 31) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                plugin.getDailyRewardManager().adminSetStreak(targetUuid, days);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Set daily login streak of " + MessageService.hl(MessageStatus.SUCCESS, args[1])
+                                + " to " + MessageService.hl(MessageStatus.SUCCESS, days + " days") + ".");
+            }
+            default -> plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    "Usage: " + MessageService.hl(MessageStatus.INFO, "/hellnah daily <reset <player> | setstreak <player> <days> | reload>"));
+        }
+    }
+
+    /*
      * Hot-reloads all HellnahCore YAML files, languages, catalogs, and refresh tasks.
      */
     private void handleReload(@NotNull CommandSender sender) {
@@ -750,7 +808,7 @@ public final class HellnahAdminCommand implements BasicCommand {
                 "<bold>HellnahCore Admin Commands:</bold><newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah createwarp|delwarp|listwarps|setwarmup") + "<newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|currency|eco|shopboost|rtp|fly|homelimit") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|reload"));
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|reload"));
     }
 
     /*
