@@ -143,7 +143,8 @@ public final class WarpManager {
                     Placeholder.unparsed("warp", rawId));
             return false;
         }
-        plugin.getTeleportManager().teleportWithWarmup(player, dest);
+        plugin.getTeleportManager().teleportWithWarmup(player, dest,
+                plugin.getTeleportManager().getWarpWarmupSeconds());
         return true;
     }
 }

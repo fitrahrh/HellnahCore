@@ -245,6 +245,49 @@ public final class TextUtil {
     }
 
     /*
+     * Converts ASCII letters to Unicode Small Caps for styled Survival Mix scoreboard text.
+     */
+    public static @NotNull String toSmallCaps(@Nullable String input) {
+        if (input == null || input.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(input.length());
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            sb.append(switch (Character.toLowerCase(c)) {
+                case 'a' -> 'ᴀ';
+                case 'b' -> 'ʙ';
+                case 'c' -> 'ᴄ';
+                case 'd' -> 'ᴅ';
+                case 'e' -> 'ᴇ';
+                case 'f' -> 'ꜰ';
+                case 'g' -> 'ɢ';
+                case 'h' -> 'ʜ';
+                case 'i' -> 'ɪ';
+                case 'j' -> 'ᴊ';
+                case 'k' -> 'ᴋ';
+                case 'l' -> 'ʟ';
+                case 'm' -> 'ᴍ';
+                case 'n' -> 'ɴ';
+                case 'o' -> 'ᴏ';
+                case 'p' -> 'ᴘ';
+                case 'q' -> 'ǫ';
+                case 'r' -> 'ʀ';
+                case 's' -> 'ꜱ';
+                case 't' -> 'ᴛ';
+                case 'u' -> 'ᴜ';
+                case 'v' -> 'ᴠ';
+                case 'w' -> 'ᴡ';
+                case 'x' -> 'x';
+                case 'y' -> 'ʏ';
+                case 'z' -> 'ᴢ';
+                default -> c;
+            });
+        }
+        return sb.toString();
+    }
+
+    /*
      * Extracts leading MiniMessage tags so wrapped continuation lines preserve base styling.
      */
     private static @NotNull String extractLeadingTags(@NotNull String raw) {

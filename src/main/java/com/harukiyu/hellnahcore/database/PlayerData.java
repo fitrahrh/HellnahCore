@@ -34,6 +34,20 @@ public final class PlayerData {
     private double lastX;
     private double lastY = 64.0;
     private double lastZ;
+    private final Set<String> sbHiddenColumns = new LinkedHashSet<>();
+    private boolean publicChatEnabled = true;
+    private boolean joinLeaveEnabled = true;
+    private boolean serverSoundsEnabled = true;
+    private boolean payAlertsEnabled = true;
+    private boolean autoAcceptTpa = false;
+    private boolean allowPayments = true;
+    private boolean antiDrop = false;
+    private boolean antiPickup = false;
+    private boolean pvpProtectGuild = true;
+    private int playerLevel = 1;
+    private long playerLevelExp = 0L;
+    private final Set<String> visitedBiomes = new LinkedHashSet<>();
+    private boolean guildParticlesEnabled = true;
 
     /*
      * Creates a default player data record for the given UUID and username.
@@ -310,5 +324,242 @@ public final class PlayerData {
         this.lastX = x;
         this.lastY = y;
         this.lastZ = z;
+    }
+
+    /*
+     * Returns whether a specific scoreboard column key is visible for this player.
+     */
+    public boolean isScoreboardColumnVisible(@NotNull String columnKey) {
+        return !sbHiddenColumns.contains(columnKey.trim().toLowerCase(Locale.ROOT));
+    }
+
+    /*
+     * Toggles visibility of a scoreboard column key and returns the new visible state.
+     */
+    public boolean toggleScoreboardColumn(@NotNull String columnKey) {
+        String key = columnKey.trim().toLowerCase(Locale.ROOT);
+        if (sbHiddenColumns.contains(key)) {
+            sbHiddenColumns.remove(key);
+            return true;
+        }
+        sbHiddenColumns.add(key);
+        return false;
+    }
+
+    /*
+     * Populates hidden scoreboard columns from a comma-separated database string.
+     */
+    public void loadScoreboardHiddenColumns(@Nullable String csv) {
+        sbHiddenColumns.clear();
+        if (csv == null || csv.isBlank()) {
+            return;
+        }
+        Arrays.stream(csv.split(","))
+                .map(s -> s.trim().toLowerCase(Locale.ROOT))
+                .filter(s -> !s.isBlank())
+                .forEach(sbHiddenColumns::add);
+    }
+
+    /*
+     * Serializes hidden scoreboard columns into a comma-separated string for SQL storage.
+     */
+    public @NotNull String serializeScoreboardHiddenColumns() {
+        return String.join(",", sbHiddenColumns);
+    }
+
+    /*
+     * Returns whether public chat messages are visible for this player.
+     */
+    public boolean isPublicChatEnabled() {
+        return publicChatEnabled;
+    }
+
+    /*
+     * Sets whether public chat messages are visible for this player.
+     */
+    public void setPublicChatEnabled(boolean publicChatEnabled) {
+        this.publicChatEnabled = publicChatEnabled;
+    }
+
+    /*
+     * Returns whether join/leave announcements are visible for this player.
+     */
+    public boolean isJoinLeaveEnabled() {
+        return joinLeaveEnabled;
+    }
+
+    /*
+     * Sets whether join/leave announcements are visible for this player.
+     */
+    public void setJoinLeaveEnabled(boolean joinLeaveEnabled) {
+        this.joinLeaveEnabled = joinLeaveEnabled;
+    }
+
+    /*
+     * Returns whether server UI and notification sounds are enabled for this player.
+     */
+    public boolean isServerSoundsEnabled() {
+        return serverSoundsEnabled;
+    }
+
+    /*
+     * Sets whether server UI and notification sounds are enabled for this player.
+     */
+    public void setServerSoundsEnabled(boolean serverSoundsEnabled) {
+        this.serverSoundsEnabled = serverSoundsEnabled;
+    }
+
+    /*
+     * Returns whether incoming payment alerts are enabled for this player.
+     */
+    public boolean isPayAlertsEnabled() {
+        return payAlertsEnabled;
+    }
+
+    /*
+     * Sets whether incoming payment alerts are enabled for this player.
+     */
+    public void setPayAlertsEnabled(boolean payAlertsEnabled) {
+        this.payAlertsEnabled = payAlertsEnabled;
+    }
+
+    /*
+     * Returns whether incoming TPA requests are automatically accepted.
+     */
+    public boolean isAutoAcceptTpa() {
+        return autoAcceptTpa;
+    }
+
+    /*
+     * Sets whether incoming TPA requests are automatically accepted.
+     */
+    public void setAutoAcceptTpa(boolean autoAcceptTpa) {
+        this.autoAcceptTpa = autoAcceptTpa;
+    }
+
+    /*
+     * Returns whether other players may send /pay transfers to this player.
+     */
+    public boolean isAllowPayments() {
+        return allowPayments;
+    }
+
+    /*
+     * Sets whether other players may send /pay transfers to this player.
+     */
+    public void setAllowPayments(boolean allowPayments) {
+        this.allowPayments = allowPayments;
+    }
+
+    /*
+     * Returns whether Anti-Drop (Q) protection is enabled for this player.
+     */
+    public boolean isAntiDrop() {
+        return antiDrop;
+    }
+
+    /*
+     * Sets whether Anti-Drop (Q) protection is enabled for this player.
+     */
+    public void setAntiDrop(boolean antiDrop) {
+        this.antiDrop = antiDrop;
+    }
+
+    /*
+     * Returns whether Anti-Pickup protection is enabled for this player.
+     */
+    public boolean isAntiPickup() {
+        return antiPickup;
+    }
+
+    /*
+     * Sets whether Anti-Pickup protection is enabled for this player.
+     */
+    public void setAntiPickup(boolean antiPickup) {
+        this.antiPickup = antiPickup;
+    }
+
+    /*
+     * Returns whether PvP damage against guildmates and allies is protected.
+     */
+    public boolean isPvpProtectGuild() {
+        return pvpProtectGuild;
+    }
+
+    /*
+     * Sets whether PvP damage against guildmates and allies is protected.
+     */
+    public void setPvpProtectGuild(boolean pvpProtectGuild) {
+        this.pvpProtectGuild = pvpProtectGuild;
+    }
+
+    /*
+     * Returns the player's current survival progression level.
+     */
+    public int getPlayerLevel() {
+        return playerLevel;
+    }
+
+    /*
+     * Sets the player's survival progression level clamped to at least 1.
+     */
+    public void setPlayerLevel(int playerLevel) {
+        this.playerLevel = Math.max(1, playerLevel);
+    }
+
+    /*
+     * Returns the player's current level experience progress toward the next level.
+     */
+    public long getPlayerLevelExp() {
+        return playerLevelExp;
+    }
+
+    /*
+     * Sets the player's current level experience progress clamped to zero or positive.
+     */
+    public void setPlayerLevelExp(long playerLevelExp) {
+        this.playerLevelExp = Math.max(0L, playerLevelExp);
+    }
+
+    /*
+     * Returns the mutable set of biome keys already discovered by this player.
+     */
+    public @NotNull Set<String> getVisitedBiomes() {
+        return visitedBiomes;
+    }
+
+    /*
+     * Populates discovered biome keys from a comma-separated database string.
+     */
+    public void loadVisitedBiomes(@Nullable String csv) {
+        visitedBiomes.clear();
+        if (csv == null || csv.isBlank()) {
+            return;
+        }
+        Arrays.stream(csv.split(","))
+                .map(s -> s.trim().toLowerCase(Locale.ROOT))
+                .filter(s -> !s.isBlank())
+                .forEach(visitedBiomes::add);
+    }
+
+    /*
+     * Serializes discovered biome keys into a comma-separated string for SQL storage.
+     */
+    public @NotNull String serializeVisitedBiomes() {
+        return String.join(",", visitedBiomes);
+    }
+
+    /*
+     * Returns whether cosmetic Guild particle auras are visible for this player.
+     */
+    public boolean isGuildParticlesEnabled() {
+        return guildParticlesEnabled;
+    }
+
+    /*
+     * Sets whether cosmetic Guild particle auras are visible for this player.
+     */
+    public void setGuildParticlesEnabled(boolean guildParticlesEnabled) {
+        this.guildParticlesEnabled = guildParticlesEnabled;
     }
 }

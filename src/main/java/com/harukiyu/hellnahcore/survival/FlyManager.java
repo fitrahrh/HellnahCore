@@ -151,6 +151,10 @@ public final class FlyManager implements Listener {
         player.setAllowFlight(true);
         String rem = unlimited ? "Unlimited" : TextUtil.formatDuration(data.getFlyTimeSeconds());
         plugin.getMessageService().sendKey(player, "fly.enabled", Placeholder.unparsed("time", rem));
+        if (!unlimited && !plugin.getCombatTagManager().isTagged(uuid)) {
+            String barRaw = plugin.getLanguageManager().getRaw("dialog.fly_actionbar", player);
+            player.sendActionBar(TextUtil.parse(barRaw, Placeholder.unparsed("time", rem)));
+        }
     }
 
     /*
@@ -210,9 +214,10 @@ public final class FlyManager implements Listener {
             long nextSec = Math.max(0L, data.getFlyTimeSeconds() - 1L);
             data.setFlyTimeSeconds(nextSec);
 
-            if (nextSec == 60L || nextSec == 10L) {
-                player.sendActionBar(TextUtil.parse("<#FFB703>Fly Time remaining: <#FFFFF0>"
-                        + TextUtil.formatDuration(nextSec) + "</#FFFFF0>"));
+            if (nextSec > 0L && !plugin.getCombatTagManager().isTagged(uuid)) {
+                String barRaw = plugin.getLanguageManager().getRaw("dialog.fly_actionbar", player);
+                player.sendActionBar(TextUtil.parse(barRaw,
+                        Placeholder.unparsed("time", TextUtil.formatDuration(nextSec))));
             }
             if (nextSec <= 0L) {
                 long shieldSec = Math.max(3L, plugin.getConfig().getLong("fly.fall-protection-seconds", 15L));

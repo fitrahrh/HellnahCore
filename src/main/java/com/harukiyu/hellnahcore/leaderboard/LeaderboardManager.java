@@ -46,7 +46,8 @@ public final class LeaderboardManager {
 
         MONEY("Top Money", Material.EMERALD),
         KILLS("Top Kills", Material.DIAMOND_SWORD),
-        DEATHS("Top Deaths", Material.SKELETON_SKULL);
+        DEATHS("Top Deaths", Material.SKELETON_SKULL),
+        LEVEL("Top Level", Material.NETHER_STAR);
 
         private final String label;
         private final Material icon;
@@ -81,6 +82,7 @@ public final class LeaderboardManager {
             return switch (key) {
                 case "kill", "kills", "player_kills" -> KILLS;
                 case "death", "deaths" -> DEATHS;
+                case "level", "levels", "lv" -> LEVEL;
                 default -> MONEY;
             };
         }
@@ -145,6 +147,10 @@ public final class LeaderboardManager {
             for (Map.Entry<String, Double> row : plugin.getEconomyManager().getLeaderboardSnapshot(primary.id()).entrySet()) {
                 list.add(new Entry(row.getKey(), primary.format(row.getValue()), row.getValue()));
             }
+        } else if (category == Category.LEVEL) {
+            for (com.harukiyu.hellnahcore.level.LevelManager.LevelEntry row : plugin.getLevelManager().getTopLevels(50)) {
+                list.add(new Entry(row.name(), "Lv. " + row.level(), row.level()));
+            }
         } else {
             Statistic stat = category == Category.KILLS ? Statistic.PLAYER_KILLS : Statistic.DEATHS;
             for (OfflinePlayer op : Bukkit.getOfflinePlayers()) {
@@ -176,7 +182,7 @@ public final class LeaderboardManager {
             StringBuilder body = new StringBuilder();
             int shown = Math.min(10, allEntries.size());
             if (shown == 0) {
-                body.append("<gray>No records available yet.</gray>");
+                body.append("<gray>").append(TextUtil.escape(plugin.getLanguageManager().getRaw("dialog.lb_empty", player))).append("</gray>");
             } else {
                 for (int i = 0; i < shown; i++) {
                     Entry e = allEntries.get(i);
@@ -190,17 +196,19 @@ public final class LeaderboardManager {
             int selfRank = findPlayerRank(allEntries, player.getName());
             if (selfRank > 0) {
                 Entry self = allEntries.get(selfRank - 1);
-                body.append("\n<gray>Your Rank: <white>#").append(selfRank).append("</white> (<#00E676>")
+                String yourRankLabel = plugin.getLanguageManager().getRaw("dialog.lb_your_rank", player);
+                body.append("\n<gray>").append(TextUtil.escape(yourRankLabel)).append(": <white>#").append(selfRank).append("</white> (<#00E676>")
                         .append(TextUtil.escape(self.formattedValue())).append("</#00E676>)</gray>");
             }
 
             List<ActionButton> buttons = new ArrayList<>();
             for (Category c : Category.values()) {
+                String catLabel = localizedCategory(player, c);
                 Component lbl = SpriteResolver.createButtonLabel(player, c.icon(),
-                        Component.text(c.label(), c == category ? NamedTextColor.YELLOW : NamedTextColor.WHITE));
+                        Component.text(catLabel, c == category ? NamedTextColor.YELLOW : NamedTextColor.WHITE));
                 buttons.add(ActionButton.builder(lbl)
                         .width(120)
-                        .tooltip(Component.text("View " + c.label() + " rankings", NamedTextColor.GRAY))
+                        .tooltip(Component.text(catLabel, NamedTextColor.GRAY))
                         .action(DialogAction.customClick((view, audience) -> {
                             if (audience instanceof Player p) {
                                 openDialog(p, c);
@@ -209,7 +217,7 @@ public final class LeaderboardManager {
                         .build());
             }
 
-            String title = plugin.getLanguageManager().getRaw("dialog.leaderboard_title", player) + " - " + category.label();
+            String title = plugin.getLanguageManager().getRaw("dialog.leaderboard_title", player) + " - " + localizedCategory(player, category);
             Dialog dialog = Dialog.create(b -> b.empty()
                     .base(DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
                             .canCloseWithEscape(true)
@@ -229,7 +237,7 @@ public final class LeaderboardManager {
         StringBuilder body = new StringBuilder();
         int shown = Math.min(10, allEntries.size());
         if (shown == 0) {
-            body.append("§7No records available yet.");
+            body.append("§7").append(plugin.getLanguageManager().getRaw("dialog.lb_empty", player));
         } else {
             for (int i = 0; i < shown; i++) {
                 Entry e = allEntries.get(i);
@@ -240,15 +248,17 @@ public final class LeaderboardManager {
         int selfRank = findPlayerRank(allEntries, player.getName());
         if (selfRank > 0) {
             Entry self = allEntries.get(selfRank - 1);
-            body.append("\n§7Your Rank: §f#").append(selfRank).append(" §7(§a").append(self.formattedValue()).append("§7)");
+            body.append("\n§7").append(plugin.getLanguageManager().getRaw("dialog.lb_your_rank", player))
+                    .append(": §f#").append(selfRank).append(" §7(§a").append(self.formattedValue()).append("§7)");
         }
 
         Category[] cats = Category.values();
         SimpleForm.Builder fb = SimpleForm.builder()
-                .title(BedrockColorUtil.sanitizeTitleText(category.label() + " Leaderboard"))
+                .title(BedrockColorUtil.sanitizeTitleText(
+                        plugin.getLanguageManager().getRaw("dialog.leaderboard_title", player) + " - " + localizedCategory(player, category)))
                 .content(BedrockColorUtil.sanitizeBodyText(body.toString()));
         for (Category c : cats) {
-            fb.button(BedrockColorUtil.sanitizeButtonText(c.label()),
+            fb.button(BedrockColorUtil.sanitizeButtonText(localizedCategory(player, c)),
                     FormImage.Type.URL, BedrockColorUtil.materialTexture(c.icon()));
         }
         fb.button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.close", player)));
@@ -262,6 +272,18 @@ public final class LeaderboardManager {
             }
         });
         BedrockFormHook.sendForm(player, fb.build());
+    }
+
+    /*
+     * Returns the localized display label for a leaderboard category.
+     */
+    private @NotNull String localizedCategory(@NotNull Player player, @NotNull Category category) {
+        return switch (category) {
+            case MONEY -> plugin.getLanguageManager().getRaw("dialog.lb_cat_money", player);
+            case KILLS -> plugin.getLanguageManager().getRaw("dialog.lb_cat_kills", player);
+            case DEATHS -> plugin.getLanguageManager().getRaw("dialog.lb_cat_deaths", player);
+            case LEVEL -> plugin.getLanguageManager().getRaw("dialog.lb_cat_level", player);
+        };
     }
 
     /*

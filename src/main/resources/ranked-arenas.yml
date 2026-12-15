@@ -1,0 +1,5 @@
+#
+# HellnahCore Ranked Arena Definitions
+# Managed live via /hellnah ranked arena|setcenter|setsize|setheight|setspawn|addspawn|setspectator|flag.
+#
+arenas: {}

@@ -1,0 +1,795 @@
+package com.harukiyu.hellnahcore.guild;
+
+import com.harukiyu.hellnahcore.HellnahCore;
+import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
+import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
+import com.harukiyu.hellnahcore.hook.BedrockFormHook;
+import com.harukiyu.hellnahcore.ui.DialogButtons;
+import com.harukiyu.hellnahcore.ui.SpriteResolver;
+import com.harukiyu.hellnahcore.util.TextUtil;
+import io.papermc.paper.dialog.Dialog;
+import io.papermc.paper.registry.data.dialog.ActionButton;
+import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.action.DialogAction;
+import io.papermc.paper.registry.data.dialog.body.DialogBody;
+import io.papermc.paper.registry.data.dialog.input.DialogInput;
+import io.papermc.paper.registry.data.dialog.type.DialogType;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.geysermc.cumulus.form.CustomForm;
+import org.geysermc.cumulus.form.SimpleForm;
+import org.geysermc.cumulus.util.FormImage;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/*
+ * Dual-platform Survival Guild UI using Paper Native Dialog API (Java)
+ * and Cumulus 7+1 Forms (Bedrock). Excludes Guild War completely.
+ */
+public final class GuildDialogMenu {
+
+    private final HellnahCore plugin;
+    private final GuildManager guildManager;
+
+    /*
+     * Creates the guild dialog UI bound to HellnahCore and GuildManager.
+     */
+    public GuildDialogMenu(@NotNull HellnahCore plugin, @NotNull GuildManager guildManager) {
+        this.plugin = plugin;
+        this.guildManager = guildManager;
+    }
+
+    /*
+     * Opens the main Guild menu (either No-Guild hub or Guild Lobby).
+     */
+    public void openMain(@NotNull Player player) {
+        Guild guild = guildManager.getPlayerGuild(player.getUniqueId());
+        if (BedrockFormHook.isBedrockPlayer(player)) {
+            if (guild == null) {
+                openBedrockNoGuild(player);
+            } else {
+                openBedrockLobby(player, guild);
+            }
+            return;
+        }
+        if (guild == null) {
+            openJavaNoGuild(player);
+        } else {
+            openJavaLobby(player, guild);
+        }
+    }
+
+    /*
+     * Opens the Java Native Dialog hub for players not currently in a guild.
+     */
+    private void openJavaNoGuild(@NotNull Player player) {
+        CurrencyDefinition cur = plugin.getEconomyManager().getPrimaryCurrency();
+        String title = plugin.getLanguageManager().getRaw("dialog.guild_title", player);
+        Component body = TextUtil.parse(plugin.getLanguageManager().getRaw("dialog.guild_no_guild_body", player),
+                Placeholder.unparsed("cost", cur.format(guildManager.getCreateCost())));
+
+        List<Guild> invites = guildManager.getPendingInvites(player.getUniqueId());
+        List<ActionButton> buttons = new ArrayList<>();
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.NETHERITE_SWORD,
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_create", player), NamedTextColor.GREEN)))
+                .width(180)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        openJavaCreateInput(p);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.PAPER,
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_invites", player) + " (" + invites.size() + ")", NamedTextColor.YELLOW)))
+                .width(180)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        openJavaInvites(p);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.COMPASS,
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_browse", player), NamedTextColor.AQUA)))
+                .width(180)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        openBrowse(p, false);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.NETHER_STAR,
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_top", player), NamedTextColor.GOLD)))
+                .width(180)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        openBrowse(p, true);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        DialogBase base = DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(body)))
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 180), 2)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens the Java Native Dialog lobby for a member's active guild.
+     */
+    private void openJavaLobby(@NotNull Player player, @NotNull Guild guild) {
+        CurrencyDefinition cur = plugin.getEconomyManager().getPrimaryCurrency();
+        String title = "[" + guild.getTag() + "] " + guild.getName();
+        Component body = TextUtil.parse(plugin.getLanguageManager().getRaw("dialog.guild_lobby_body", player),
+                Placeholder.unparsed("tier", String.valueOf(guild.getTier())),
+                Placeholder.unparsed("exp", guild.getExp() + "/" + guild.getRequiredExpForNextTier()),
+                Placeholder.unparsed("members", guild.getMemberCount() + "/" + guild.getMaxMembers()),
+                Placeholder.unparsed("online", String.valueOf(guild.getOnlineCount())),
+                Placeholder.unparsed("bank", cur.format(guild.getBalance())),
+                Placeholder.unparsed("kdr", guild.getFormattedKdr()),
+                Placeholder.unparsed("motd", guild.getMotd().isBlank() ? "-" : guild.getMotd()));
+
+        List<ActionButton> buttons = new ArrayList<>();
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.PLAYER_HEAD,
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_members", player), NamedTextColor.WHITE)))
+                .width(175)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        openJavaMembers(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.GOLD_INGOT,
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_bank", player), NamedTextColor.GOLD)))
+                .width(175)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        openJavaBank(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.RED_BED,
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_home", player), NamedTextColor.GREEN)))
+                .width(175)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        BedrockFormHook.forceCloseScreen(p);
+                        guildManager.teleportHome(p);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.NETHER_STAR,
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_cosmetics", player), NamedTextColor.LIGHT_PURPLE)))
+                .width(175)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        openCosmetics(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.WRITABLE_BOOK,
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_settings", player), NamedTextColor.WHITE)))
+                .width(175)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        openJavaGuildSettings(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.COMPASS,
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_browse", player), NamedTextColor.WHITE)))
+                .width(175)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        openBrowse(p, false);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        if (guild.isLeader(player.getUniqueId())) {
+            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.TNT,
+                            Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_disband", player), NamedTextColor.RED)))
+                    .width(175)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof Player p) {
+                            BedrockFormHook.forceCloseScreen(p);
+                            guildManager.disbandGuild(p);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        } else {
+            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.IRON_DOOR,
+                            Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_leave", player), NamedTextColor.RED)))
+                    .width(175)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof Player p) {
+                            BedrockFormHook.forceCloseScreen(p);
+                            guildManager.leaveGuild(p);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+
+        DialogBase base = DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(body)))
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 175), 2)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens the Java Create Guild TextDialogInput form.
+     */
+    private void openJavaCreateInput(@NotNull Player player) {
+        String title = plugin.getLanguageManager().getRaw("dialog.guild_btn_create", player);
+        ActionButton createBtn = ActionButton.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.confirm", player), NamedTextColor.GREEN))
+                .width(150)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        String tag = view.getText("guild_tag");
+                        String name = view.getText("guild_name");
+                        if (tag != null && name != null && guildManager.createGuild(p, tag, name)) {
+                            openMain(p);
+                        } else {
+                            openJavaNoGuild(p);
+                        }
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build();
+
+        DialogBase base = DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .inputs(List.of(
+                        DialogInput.text("guild_tag", Component.text(plugin.getLanguageManager().getRaw("dialog.guild_input_tag", player), NamedTextColor.GRAY)).maxLength(8).build(),
+                        DialogInput.text("guild_name", Component.text(plugin.getLanguageManager().getRaw("dialog.guild_input_name", player), NamedTextColor.GRAY)).maxLength(24).build()
+                ))
+                .build();
+        List<ActionButton> btns = List.of(createBtn, DialogButtons.backButton(plugin, player, 150, () -> openJavaNoGuild(player)));
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(btns, DialogButtons.closeButton(plugin, player, 150), 2)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens pending guild invitations for Java Edition.
+     */
+    private void openJavaInvites(@NotNull Player player) {
+        List<Guild> invites = guildManager.getPendingInvites(player.getUniqueId());
+        List<ActionButton> buttons = new ArrayList<>();
+        for (Guild g : invites) {
+            buttons.add(ActionButton.builder(Component.text("[" + g.getTag() + "] " + g.getName(), NamedTextColor.GREEN))
+                    .width(180)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof Player p) {
+                            guildManager.joinGuild(p, g);
+                            openMain(p);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+        buttons.add(DialogButtons.backButton(plugin, player, 180, () -> openJavaNoGuild(player)));
+        DialogBase base = DialogBase.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_invites", player), NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(TextUtil.parse(invites.isEmpty()
+                        ? plugin.getLanguageManager().getRaw("dialog.guild_no_invites", player)
+                        : plugin.getLanguageManager().getRaw("dialog.guild_invites_body", player)))))
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 180), 1)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens member roster and quick management actions for a guild.
+     */
+    private void openJavaMembers(@NotNull Player player, @NotNull Guild guild) {
+        List<GuildMember> sorted = guild.getMembersMap().values().stream()
+                .sorted(Comparator.comparingInt((GuildMember m) -> m.getRole().getLevel()).reversed())
+                .toList();
+        List<ActionButton> buttons = new ArrayList<>();
+        for (GuildMember mem : sorted) {
+            String roleName = plugin.getLanguageManager().getRaw(mem.getRole().getLangKey(), player);
+            boolean online = Bukkit.getPlayer(mem.getPlayerUuid()) != null;
+            buttons.add(ActionButton.builder(Component.text(mem.getPlayerName() + " [" + roleName + "]",
+                            online ? NamedTextColor.GREEN : NamedTextColor.GRAY))
+                    .width(180)
+                    .tooltip(Component.text("K/D: " + mem.getKills() + "/" + mem.getDeaths(), NamedTextColor.GRAY))
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof Player p) {
+                            openJavaMemberActions(p, guild, mem);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+        buttons.add(DialogButtons.backButton(plugin, player, 180, () -> openJavaLobby(player, guild)));
+
+        DialogBase base = DialogBase.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_members", player), NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(TextUtil.parse("<gray>" + guild.getMemberCount() + "/" + guild.getMaxMembers() + "</gray>"))))
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 180), 2)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens Promote / Demote / Kick controls for a selected guild member.
+     */
+    private void openJavaMemberActions(@NotNull Player player, @NotNull Guild guild, @NotNull GuildMember target) {
+        List<ActionButton> buttons = new ArrayList<>();
+        if (!target.getPlayerUuid().equals(player.getUniqueId())) {
+            buttons.add(ActionButton.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_promote", player), NamedTextColor.GREEN))
+                    .width(150)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof Player p) {
+                            guildManager.promoteMember(p, target.getPlayerUuid());
+                            openJavaMembers(p, guild);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+            buttons.add(ActionButton.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_demote", player), NamedTextColor.YELLOW))
+                    .width(150)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof Player p) {
+                            guildManager.demoteMember(p, target.getPlayerUuid());
+                            openJavaMembers(p, guild);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+            buttons.add(ActionButton.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_kick", player), NamedTextColor.RED))
+                    .width(150)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof Player p) {
+                            guildManager.kickMember(p, target.getPlayerUuid());
+                            openJavaMembers(p, guild);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+        buttons.add(DialogButtons.backButton(plugin, player, 150, () -> openJavaMembers(player, guild)));
+
+        DialogBase base = DialogBase.builder(Component.text(target.getPlayerName(), NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 150), 2)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens the Guild Bank Deposit/Withdraw/Slot Upgrade dialog for Java Edition.
+     */
+    private void openJavaBank(@NotNull Player player, @NotNull Guild guild) {
+        CurrencyDefinition cur = plugin.getEconomyManager().getPrimaryCurrency();
+        List<ActionButton> buttons = new ArrayList<>();
+        buttons.add(ActionButton.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_deposit", player), NamedTextColor.GREEN))
+                .width(150)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        double amt = parsePositive(view.getText("bank_amount"));
+                        if (amt > 0.0) {
+                            guildManager.depositMoney(p, amt);
+                        }
+                        openJavaBank(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+        buttons.add(ActionButton.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_withdraw", player), NamedTextColor.YELLOW))
+                .width(150)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        double amt = parsePositive(view.getText("bank_amount"));
+                        if (amt > 0.0) {
+                            guildManager.withdrawMoney(p, amt);
+                        }
+                        openJavaBank(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+        buttons.add(ActionButton.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_upgrade_slot", player)
+                        + " (" + cur.format(guildManager.getExtraSlotCost()) + ")", NamedTextColor.AQUA))
+                .width(150)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        guildManager.upgradeMemberSlot(p);
+                        openJavaBank(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+        buttons.add(DialogButtons.backButton(plugin, player, 150, () -> openJavaLobby(player, guild)));
+
+        DialogBase base = DialogBase.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_bank", player), NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(TextUtil.parse("<gray>" + cur.format(guild.getBalance()) + "</gray>"))))
+                .inputs(List.of(DialogInput.text("bank_amount",
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_input_amount", player), NamedTextColor.GRAY)).initial("100").maxLength(12).build()))
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 150), 2)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens Guild Settings (Set Home, Friendly Fire, Open Join, Guild Chat) for Java Edition.
+     */
+    private void openJavaGuildSettings(@NotNull Player player, @NotNull Guild guild) {
+        String onText = plugin.getLanguageManager().getRaw("dialog.state_on", player);
+        String offText = plugin.getLanguageManager().getRaw("dialog.state_off", player);
+
+        List<ActionButton> buttons = new ArrayList<>();
+        buttons.add(ActionButton.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_sethome", player), NamedTextColor.GREEN))
+                .width(180)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        guildManager.setHome(p);
+                        openJavaGuildSettings(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(TextUtil.parse("<white>" + TextUtil.escape(plugin.getLanguageManager().getRaw("dialog.guild_btn_ff", player))
+                        + ": </white>" + (guild.isFriendlyFire() ? "<#00E676>" + onText + "</#00E676>" : "<#D90429>" + offText + "</#D90429>")))
+                .width(180)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        guildManager.toggleFriendlyFire(p);
+                        openJavaGuildSettings(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(TextUtil.parse("<white>" + TextUtil.escape(plugin.getLanguageManager().getRaw("dialog.guild_btn_open_join", player))
+                        + ": </white>" + (guild.isOpenJoin() ? "<#00E676>" + onText + "</#00E676>" : "<#D90429>" + offText + "</#D90429>")))
+                .width(180)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        guildManager.toggleOpenJoin(p);
+                        openJavaGuildSettings(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        boolean gcOn = guildManager.isGuildChatToggled(player.getUniqueId());
+        buttons.add(ActionButton.builder(TextUtil.parse("<white>" + TextUtil.escape(plugin.getLanguageManager().getRaw("dialog.guild_btn_chat_toggle", player))
+                        + ": </white>" + (gcOn ? "<#00E676>" + onText + "</#00E676>" : "<#D90429>" + offText + "</#D90429>")))
+                .width(180)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        guildManager.toggleGuildChat(p);
+                        openJavaGuildSettings(p, guild);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(DialogButtons.backButton(plugin, player, 180, () -> openJavaLobby(player, guild)));
+
+        DialogBase base = DialogBase.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_settings", player), NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 180), 2)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens the guild directory / leaderboard list for both Java and Bedrock players.
+     */
+    public void openBrowse(@NotNull Player player, boolean byKdr) {
+        List<Guild> list = guildManager.getSortedGuilds(byKdr);
+        String title = plugin.getLanguageManager().getRaw(byKdr ? "dialog.guild_btn_top" : "dialog.guild_btn_browse", player);
+        if (BedrockFormHook.isBedrockPlayer(player)) {
+            SimpleForm.Builder fb = SimpleForm.builder()
+                    .title(BedrockColorUtil.sanitizeTitleText(title))
+                    .content(BedrockColorUtil.sanitizeBodyText(list.isEmpty()
+                            ? plugin.getLanguageManager().getRaw("dialog.guild_empty_list", player)
+                            : plugin.getLanguageManager().getRaw("dialog.guild_browse_body", player)));
+            for (Guild g : list.stream().limit(15).toList()) {
+                fb.button(BedrockColorUtil.sanitizeButtonText("[" + g.getTag() + "] " + g.getName() + " (T" + g.getTier() + ")"));
+            }
+            fb.button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.back", player)));
+            fb.closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player));
+            fb.validResultHandler(res -> {
+                int idx = res.clickedButtonId();
+                if (idx >= 0 && idx < Math.min(15, list.size())) {
+                    Guild chosen = list.get(idx);
+                    if (chosen.isOpenJoin() && guildManager.getPlayerGuild(player.getUniqueId()) == null) {
+                        guildManager.joinGuild(player, chosen);
+                    }
+                    openMain(player);
+                } else {
+                    openMain(player);
+                }
+            });
+            BedrockFormHook.sendForm(player, fb.build());
+            return;
+        }
+
+        List<ActionButton> buttons = new ArrayList<>();
+        for (Guild g : list.stream().limit(15).toList()) {
+            Component tip = TextUtil.parse("<white>[" + TextUtil.escape(g.getTag()) + "] " + TextUtil.escape(g.getName()) + "</white>\n"
+                    + "<gray>Tier: <white>" + g.getTier() + "</white> | Members: <white>" + g.getMemberCount() + "/" + g.getMaxMembers() + "</white>\n"
+                    + "KDR: <white>" + g.getFormattedKdr() + "</white> | Open: <white>" + (g.isOpenJoin() ? "ON" : "OFF") + "</white></gray>");
+            buttons.add(ActionButton.builder(Component.text("[" + g.getTag() + "] " + g.getName(), NamedTextColor.WHITE))
+                    .width(180)
+                    .tooltip(tip)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof Player p && g.isOpenJoin() && guildManager.getPlayerGuild(p.getUniqueId()) == null) {
+                            guildManager.joinGuild(p, g);
+                            openMain(p);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+        buttons.add(DialogButtons.backButton(plugin, player, 180, () -> openMain(player)));
+
+        DialogBase base = DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(TextUtil.parse(list.isEmpty()
+                        ? plugin.getLanguageManager().getRaw("dialog.guild_empty_list", player)
+                        : plugin.getLanguageManager().getRaw("dialog.guild_browse_body", player)))))
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 180), 2)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens the Guild Cosmetics hub (Tier 2 Color, Tier 3 Emblem, Tier 5 Aura, Tier 7 Gradient, Tier 10 Kill Effect).
+     */
+    public void openCosmetics(@NotNull Player player, @NotNull Guild guild) {
+        String title = plugin.getLanguageManager().getRaw("dialog.guild_btn_cosmetics", player);
+        String bodyRaw = plugin.getLanguageManager().getRaw("dialog.guild_cosmetics_body", player);
+        Component body = TextUtil.parse(bodyRaw,
+                Placeholder.unparsed("tier", String.valueOf(guild.getTier())),
+                Placeholder.unparsed("color", guild.getTagColor()),
+                Placeholder.unparsed("emblem", guild.getEmblem().isBlank() ? "-" : guild.getEmblem()),
+                Placeholder.unparsed("particle", guild.getParticleEffect()),
+                Placeholder.unparsed("gradient", guild.getTagGradient()),
+                Placeholder.unparsed("killeffect", guild.getKillEffect()));
+
+        List<String[]> options = List.of(
+                new String[]{"color", "GOLD", "Tag Gold (Lv.2)"},
+                new String[]{"color", "RED", "Tag Red (Lv.2)"},
+                new String[]{"color", "AQUA", "Tag Aqua (Lv.2)"},
+                new String[]{"color", "GREEN", "Tag Green (Lv.2)"},
+                new String[]{"color", "PURPLE", "Tag Purple (Lv.2)"},
+                new String[]{"emblem", "⚔", "Emblem Sword (Lv.3)"},
+                new String[]{"emblem", "✦", "Emblem Star (Lv.3)"},
+                new String[]{"emblem", "♛", "Emblem Crown (Lv.3)"},
+                new String[]{"emblem", "NONE", "Clear Emblem"},
+                new String[]{"particle", "FLAME", "Aura Flame (Lv.5)"},
+                new String[]{"particle", "ENCHANT", "Aura Enchant (Lv.5)"},
+                new String[]{"particle", "CHERRY", "Aura Cherry (Lv.5)"},
+                new String[]{"particle", "SOUL", "Aura Soul (Lv.5)"},
+                new String[]{"particle", "NONE", "Aura OFF"},
+                new String[]{"gradient", "CRIMSON", "Gradient Crimson (Lv.7)"},
+                new String[]{"gradient", "OCEAN", "Gradient Ocean (Lv.7)"},
+                new String[]{"gradient", "EMERALD", "Gradient Emerald (Lv.7)"},
+                new String[]{"gradient", "ROYAL", "Gradient Royal (Lv.7)"},
+                new String[]{"gradient", "MYTHIC", "Gradient Mythic (Lv.7)"},
+                new String[]{"killeffect", "LIGHTNING", "Kill Lightning (Lv.10)"},
+                new String[]{"killeffect", "TOTEM", "Kill Totem (Lv.10)"},
+                new String[]{"killeffect", "NONE", "Kill Effect OFF"}
+        );
+
+        if (BedrockFormHook.isBedrockPlayer(player)) {
+            SimpleForm.Builder fb = SimpleForm.builder()
+                    .title(BedrockColorUtil.sanitizeTitleText(title))
+                    .content(BedrockColorUtil.sanitizeBodyText(BedrockColorUtil.toBedrockText(body)));
+            for (String[] opt : options) {
+                fb.button(BedrockColorUtil.sanitizeButtonText(opt[2]));
+            }
+            fb.button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.back", player)));
+            fb.closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player));
+            fb.validResultHandler(res -> {
+                int idx = res.clickedButtonId();
+                if (idx >= 0 && idx < options.size()) {
+                    guildManager.setCosmetic(player, options.get(idx)[0], options.get(idx)[1]);
+                    openCosmetics(player, guild);
+                } else {
+                    openMain(player);
+                }
+            });
+            BedrockFormHook.sendForm(player, fb.build());
+            return;
+        }
+
+        List<ActionButton> buttons = new ArrayList<>();
+        for (String[] opt : options) {
+            buttons.add(ActionButton.builder(Component.text(opt[2], NamedTextColor.WHITE))
+                    .width(165)
+                    .action(DialogAction.customClick((v, a) -> {
+                        if (a instanceof Player p) {
+                            guildManager.setCosmetic(p, opt[0], opt[1]);
+                            openCosmetics(p, guild);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+        buttons.add(DialogButtons.backButton(plugin, player, 165, () -> openMain(player)));
+        DialogBase base = DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(body)))
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 165), 2)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens the Bedrock 7+1 SimpleForm hub for guildless players.
+     */
+    private void openBedrockNoGuild(@NotNull Player player) {
+        CurrencyDefinition cur = plugin.getEconomyManager().getPrimaryCurrency();
+        String title = BedrockColorUtil.sanitizeTitleText(plugin.getLanguageManager().getRaw("dialog.guild_title", player));
+        String content = BedrockColorUtil.sanitizeBodyText(plugin.getLanguageManager().getRaw("dialog.guild_no_guild_body", player)
+                .replace("<cost>", cur.format(guildManager.getCreateCost())));
+        List<Guild> invites = guildManager.getPendingInvites(player.getUniqueId());
+
+        SimpleForm form = SimpleForm.builder()
+                .title(title)
+                .content(content)
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.guild_btn_create", player)),
+                        FormImage.Type.URL, BedrockColorUtil.itemTexture("netherite_sword"))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.guild_btn_invites", player) + " (" + invites.size() + ")"),
+                        FormImage.Type.URL, BedrockColorUtil.itemTexture("paper"))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.guild_btn_browse", player)),
+                        FormImage.Type.URL, BedrockColorUtil.itemTexture("compass"))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.guild_btn_top", player)),
+                        FormImage.Type.URL, BedrockColorUtil.itemTexture("nether_star"))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.close", player)))
+                .closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player))
+                .validResultHandler(res -> {
+                    switch (res.clickedButtonId()) {
+                        case 0 -> openBedrockCreateInput(player);
+                        case 1 -> {
+                            if (!invites.isEmpty()) {
+                                guildManager.joinGuild(player, invites.getFirst());
+                                openMain(player);
+                            } else {
+                                openBedrockNoGuild(player);
+                            }
+                        }
+                        case 2 -> openBrowse(player, false);
+                        case 3 -> openBrowse(player, true);
+                        default -> BedrockFormHook.forceCloseScreen(player);
+                    }
+                })
+                .build();
+        BedrockFormHook.sendForm(player, form);
+    }
+
+    /*
+     * Opens the Bedrock CustomForm Create Guild input screen.
+     */
+    private void openBedrockCreateInput(@NotNull Player player) {
+        CustomForm form = CustomForm.builder()
+                .title(BedrockColorUtil.sanitizeTitleText(plugin.getLanguageManager().getRaw("dialog.guild_btn_create", player)))
+                .input("§f" + plugin.getLanguageManager().getRaw("dialog.guild_input_tag", player), "HN")
+                .input("§f" + plugin.getLanguageManager().getRaw("dialog.guild_input_name", player), "Hellnah")
+                .closedOrInvalidResultHandler(() -> openBedrockNoGuild(player))
+                .validResultHandler(res -> {
+                    String tag = res.asInput(0);
+                    String name = res.asInput(1);
+                    if (tag != null && name != null) {
+                        guildManager.createGuild(player, tag, name);
+                    }
+                    openMain(player);
+                })
+                .build();
+        BedrockFormHook.sendForm(player, form);
+    }
+
+    /*
+     * Opens the Bedrock 7+1 SimpleForm Guild Lobby.
+     */
+    private void openBedrockLobby(@NotNull Player player, @NotNull Guild guild) {
+        CurrencyDefinition cur = plugin.getEconomyManager().getPrimaryCurrency();
+        String title = BedrockColorUtil.sanitizeTitleText("[" + guild.getTag() + "] " + guild.getName());
+        String content = BedrockColorUtil.sanitizeBodyText(
+                "§7Tier: §f" + guild.getTier() + " (" + guild.getProgressPercent() + "%)\n"
+                        + "§7Members: §f" + guild.getMemberCount() + "/" + guild.getMaxMembers() + "\n"
+                        + "§7Bank: §a" + cur.format(guild.getBalance()) + " §7KDR: §e" + guild.getFormattedKdr());
+
+        SimpleForm form = SimpleForm.builder()
+                .title(title)
+                .content(content)
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.guild_btn_home", player)),
+                        FormImage.Type.URL, BedrockColorUtil.itemTexture("red_bed"))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.guild_btn_cosmetics", player)),
+                        FormImage.Type.URL, BedrockColorUtil.itemTexture("nether_star"))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.guild_btn_sethome", player)),
+                        FormImage.Type.URL, BedrockColorUtil.itemTexture("compass"))
+                .button(BedrockColorUtil.sanitizeToggleButtonText(
+                        plugin.getLanguageManager().getRaw("dialog.guild_btn_chat_toggle", player),
+                        guildManager.isGuildChatToggled(player.getUniqueId())))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.guild_btn_browse", player)))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw(
+                        guild.isLeader(player.getUniqueId()) ? "dialog.guild_btn_disband" : "dialog.guild_btn_leave", player)))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.close", player)))
+                .closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player))
+                .validResultHandler(res -> {
+                    switch (res.clickedButtonId()) {
+                        case 0 -> {
+                            BedrockFormHook.forceCloseScreen(player);
+                            guildManager.teleportHome(player);
+                        }
+                        case 1 -> openCosmetics(player, guild);
+                        case 2 -> {
+                            guildManager.setHome(player);
+                            openBedrockLobby(player, guild);
+                        }
+                        case 3 -> {
+                            guildManager.toggleGuildChat(player);
+                            openBedrockLobby(player, guild);
+                        }
+                        case 4 -> openBrowse(player, false);
+                        case 5 -> {
+                            BedrockFormHook.forceCloseScreen(player);
+                            if (guild.isLeader(player.getUniqueId())) {
+                                guildManager.disbandGuild(player);
+                            } else {
+                                guildManager.leaveGuild(player);
+                            }
+                        }
+                        default -> BedrockFormHook.forceCloseScreen(player);
+                    }
+                })
+                .build();
+        BedrockFormHook.sendForm(player, form);
+    }
+
+    /*
+     * Parses a positive double safely from text input.
+     */
+    private double parsePositive(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return 0.0;
+        }
+        try {
+            double val = Double.parseDouble(raw.trim());
+            return val > 0.0 ? val : 0.0;
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
+    }
+}

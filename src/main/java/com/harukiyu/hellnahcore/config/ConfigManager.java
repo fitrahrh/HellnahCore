@@ -11,13 +11,11 @@ import java.util.logging.Level;
 
 /*
  * Orchestrates loading, saving, and reloading of all strictly separated YAML configuration files.
+ * Chat, Tablist, Nametag, and Scoreboard visuals are hardcoded directly in Java.
  */
 public final class ConfigManager {
 
     private final HellnahCore plugin;
-    private ChatConfig chatConfig;
-    private TabNametagConfig tabNametagConfig;
-    private ScoreboardConfig scoreboardConfig;
     private CommandProtectionConfig commandProtectionConfig;
 
     /*
@@ -35,9 +33,6 @@ public final class ConfigManager {
         plugin.saveDefaultConfig();
         plugin.reloadConfig();
         ensureResource("command-protection.yml");
-        ensureResource("chat.yml");
-        ensureResource("tab-nametag.yml");
-        ensureResource("scoreboard.yml");
         ensureResource("autobroadcast.yml");
         ensureResource("warps.yml");
         ensureResource("spawn.yml");
@@ -48,10 +43,11 @@ public final class ConfigManager {
         ensureResource("join-leave.yml");
         ensureResource("kits.yml");
         ensureResource("changelog.yml");
+        ensureResource("levels.yml");
+        ensureResource("quests.yml");
+        ensureResource("ranked.yml");
+        ensureResource("ranked-arenas.yml");
 
-        this.chatConfig = new ChatConfig(this, new File(plugin.getDataFolder(), "chat.yml"));
-        this.tabNametagConfig = new TabNametagConfig(this, new File(plugin.getDataFolder(), "tab-nametag.yml"));
-        this.scoreboardConfig = new ScoreboardConfig(new File(plugin.getDataFolder(), "scoreboard.yml"));
         this.commandProtectionConfig = new CommandProtectionConfig(new File(plugin.getDataFolder(), "command-protection.yml"));
     }
 
@@ -90,27 +86,6 @@ public final class ConfigManager {
      */
     public @NotNull String getServerId() {
         return Objects.requireNonNullElse(plugin.getConfig().getString("server-id"), "survival");
-    }
-
-    /*
-     * Returns the typed chat.yml configuration model.
-     */
-    public @NotNull ChatConfig getChatConfig() {
-        return chatConfig;
-    }
-
-    /*
-     * Returns the typed unified tab-nametag.yml configuration model.
-     */
-    public @NotNull TabNametagConfig getTabNametagConfig() {
-        return tabNametagConfig;
-    }
-
-    /*
-     * Returns the typed scoreboard.yml configuration model.
-     */
-    public @NotNull ScoreboardConfig getScoreboardConfig() {
-        return scoreboardConfig;
     }
 
     /*

@@ -1,7 +1,8 @@
 package com.harukiyu.hellnahcore.chat;
 
 import com.harukiyu.hellnahcore.HellnahCore;
-import com.harukiyu.hellnahcore.config.ChatConfig;
+import com.harukiyu.hellnahcore.database.PlayerData;
+import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
 import com.harukiyu.hellnahcore.hook.PlaceholderAPIHook;
@@ -18,28 +19,27 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
-
 /*
- * Async public chat formatter driven exclusively by chat.yml,
- * LuckPerms group.<name>, Vault Chat, PlaceholderAPI, and Bedrock Mojangles safety.
+ * Hardcoded async public chat formatter powered directly by the 29-rank RankGroup
+ * MiniMessage hierarchy, Guild tag (before Level), Player Level badge, PlaceholderAPI,
+ * interactive Java hover/click actions, and Bedrock Mojangles safety.
  */
 public final class ChatFormatManager implements Listener {
 
     private final HellnahCore plugin;
 
     /*
-     * Constructs the public chat formatter listener.
+     * Constructs the hardcoded public chat formatter listener.
      */
     public ChatFormatManager(@NotNull HellnahCore plugin) {
         this.plugin = plugin;
     }
 
     /*
-     * Formats public player chat asynchronously and delivers per-viewer Java/Bedrock components.
+     * Formats public player chat asynchronously with Guild -> Level -> Rank -> Name order.
      */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onAsyncChat(AsyncChatEvent event) {
+    public void onAsyncChat(@NotNull AsyncChatEvent event) {
         Player sender = event.getPlayer();
         String plain = TextUtil.plain(event.message());
         if (plain.isBlank()) {
@@ -52,56 +52,45 @@ public final class ChatFormatManager implements Listener {
             return;
         }
 
-        ChatConfig cfg = plugin.getConfigManager().getChatConfig();
-        if (!cfg.isEnabled()) {
-            return;
-        }
-
         event.setCancelled(true);
         plugin.getAfkManager().recordActivity(sender);
 
-        String groupName = plugin.getPermissionService().resolveGroupName(sender);
-        String prefix = cfg.getGroupPrefix(groupName);
-        if (prefix.isEmpty()) {
-            prefix = TextUtil.convertLegacyToMiniMessage(plugin.getVaultHook().getPlayerPrefix(sender));
-        }
-        String suffix = cfg.getGroupSuffix(groupName);
-        if (suffix.isEmpty()) {
-            suffix = TextUtil.convertLegacyToMiniMessage(plugin.getVaultHook().getPlayerSuffix(sender));
-        }
+        RankGroup rank = plugin.getPermissionService().resolveHighestGroup(sender);
+        Guild senderGuild = plugin.getGuildManager().getPlayerGuild(sender.getUniqueId());
+        String guildTag = senderGuild != null ? senderGuild.formatStyledPrefix(false) : "";
+        String levelPrefix = plugin.getLevelManager().isEnabled()
+                ? plugin.getLevelManager().formatPrefix(plugin.getLevelManager().getLevel(sender.getUniqueId()))
+                : "";
 
-        RankGroup minColor = RankGroup.fromName(cfg.getColorChatMinGroup());
-        boolean allowColor = minColor != null && plugin.getPermissionService().hasAtLeast(sender, minColor);
+        boolean allowColor = rank.getTier() >= RankGroup.HELPER.getTier();
         String formattedMsg = allowColor ? TextUtil.convertLegacyToMiniMessage(plain) : TextUtil.escape(plain);
+        String msgColorOpen = rank.isStaff() ? "<#FFFFF0>" : "<gray>";
+        String msgColorClose = rank.isStaff() ? "</#FFFFF0>" : "</gray>";
 
-        String template = cfg.getGroupFormat(groupName)
-                .replace("{prefix}", prefix)
-                .replace("{suffix}", suffix)
-                .replace("{player}", TextUtil.escape(sender.getName()))
-                .replace("{displayname}", TextUtil.escape(TextUtil.plain(sender.displayName())))
-                .replace("{world}", sender.getWorld().getName());
+        String headerLine = guildTag
+                + levelPrefix
+                + rank.getPrefix() + " "
+                + rank.getNameColorTag() + TextUtil.escape(sender.getName()) + rank.getNameColorCloseTag()
+                + " <gray>▷</gray> ";
+        String resolvedHeader = PlaceholderAPIHook.setPlaceholders(sender, headerLine);
+        Component baseComp = TextUtil.parse(resolvedHeader + msgColorOpen + formattedMsg + msgColorClose);
 
-        String resolvedHeader = PlaceholderAPIHook.setPlaceholders(sender, template);
-        String finalLine = resolvedHeader.replace("{message}", formattedMsg);
-        Component baseComp = TextUtil.parse(finalLine);
-
-        Component javaComp = baseComp;
-        if (cfg.isHoverEnabled()) {
-            List<String> hoverLines = cfg.getHoverLines();
-            if (!hoverLines.isEmpty()) {
-                String joined = String.join("\n", hoverLines)
-                        .replace("{player}", TextUtil.escape(sender.getName()));
-                joined = PlaceholderAPIHook.setPlaceholders(sender, joined);
-                javaComp = javaComp.hoverEvent(HoverEvent.showText(TextUtil.parse(joined)));
-            }
-            String suggest = cfg.getClickSuggestCommand().replace("{player}", sender.getName());
-            if (!suggest.isBlank()) {
-                javaComp = javaComp.clickEvent(ClickEvent.suggestCommand(suggest));
-            }
-        }
+        String hoverRaw = "<bold><#ff2a2a>" + TextUtil.escape(sender.getName()) + "</#ff2a2a></bold>\n"
+                + "<gray>Rank: " + rank.getPrefix() + "</gray>\n"
+                + "<gray>Level: <#FFFFF0>Lv. " + plugin.getLevelManager().getLevel(sender.getUniqueId()) + "✩</#FFFFF0></gray>\n"
+                + "<gray>Kills: <#FFFFF0>%statistic_player_kills%</#FFFFF0> <dark_gray>|</dark_gray> Deaths: <#FFFFF0>%statistic_deaths%</#FFFFF0></gray>\n"
+                + "<yellow>Click to send a private message</yellow>";
+        Component javaComp = baseComp
+                .hoverEvent(HoverEvent.showText(TextUtil.parse(PlaceholderAPIHook.setPlaceholders(sender, hoverRaw))))
+                .clickEvent(ClickEvent.suggestCommand("/msg " + sender.getName() + " "));
 
         Bukkit.getConsoleSender().sendMessage(baseComp);
         for (Player viewer : Bukkit.getOnlinePlayers()) {
+            PlayerData viewerData = plugin.getPlayerDataManager().get(viewer.getUniqueId());
+            if (viewerData != null && !viewerData.isPublicChatEnabled()
+                    && !viewer.getUniqueId().equals(sender.getUniqueId())) {
+                continue;
+            }
             if (BedrockFormHook.isBedrockPlayer(viewer)) {
                 viewer.sendMessage(BedrockColorUtil.sanitizeChatComponentForBedrock(baseComp));
             } else {

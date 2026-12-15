@@ -77,10 +77,11 @@ public final class HomeDialogMenu {
         );
 
         List<ActionButton> buttons = new ArrayList<>();
+        String manageTip = plugin.getLanguageManager().getRaw("dialog.home_click_manage", player);
         for (Home home : homes) {
             buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, home.getIconMaterial(),
                             Component.text(home.getName(), NamedTextColor.WHITE)))
-                    .tooltip(Component.text(home.getWorldName() + " (" + home.getFormattedCoordinates() + ") - Click to manage", NamedTextColor.GRAY))
+                    .tooltip(Component.text(home.getWorldName() + " (" + home.getFormattedCoordinates() + ") - " + manageTip, NamedTextColor.GRAY))
                     .width(GRID_BTN_WIDTH)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
@@ -92,10 +93,12 @@ public final class HomeDialogMenu {
 
         int freeSlots = Math.max(0, max - used);
         int showNew = Math.min(freeSlots, 6);
+        String newLabel = plugin.getLanguageManager().getRaw("dialog.home_new", player);
+        String newTip = plugin.getLanguageManager().getRaw("dialog.home_new_tip", player);
         for (int i = 0; i < showNew; i++) {
             buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.WHITE_BED,
-                            Component.text("+ New", NamedTextColor.GREEN)))
-                    .tooltip(Component.text("Create a new home at your current location", NamedTextColor.GRAY))
+                            Component.text(newLabel, NamedTextColor.GREEN)))
+                    .tooltip(Component.text(newTip, NamedTextColor.GRAY))
                     .width(GRID_BTN_WIDTH)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
@@ -107,14 +110,18 @@ public final class HomeDialogMenu {
 
         int occupied = used + showNew;
         int targetTotal = Math.max(6, ((occupied + 5) / 6) * 6);
+        String lockedLabel = plugin.getLanguageManager().getRaw("dialog.locked_tag", player);
+        String lockedTip = plugin.getLanguageManager().getRaw("dialog.home_locked_tip", player);
         for (int i = occupied; i < targetTotal; i++) {
-            buttons.add(ActionButton.builder(Component.text("Locked", NamedTextColor.GRAY))
-                    .tooltip(Component.text("Unlock extra home slots via higher rank or /homelimit", NamedTextColor.GRAY))
+            buttons.add(ActionButton.builder(Component.text(lockedLabel, NamedTextColor.GRAY))
+                    .tooltip(Component.text(lockedTip, NamedTextColor.GRAY))
                     .width(GRID_BTN_WIDTH)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
-                            DialogButtons.showNotice(plugin, p, "Home Limit",
-                                    "<gray>You have reached your home limit (<white>" + max + "</white>).</gray>",
+                            DialogButtons.showNotice(plugin, p,
+                                    plugin.getLanguageManager().getRaw("dialog.home_limit_title", p),
+                                    plugin.getLanguageManager().getRaw("dialog.home_limit_body", p)
+                                            .replace("<max>", String.valueOf(max)),
                                     () -> openMain(p));
                         }
                     }, DialogButtons.CALLBACK_OPTIONS))
@@ -141,29 +148,35 @@ public final class HomeDialogMenu {
             openBedrockCreate(player);
             return;
         }
-        TextDialogInput input = DialogInput.text("home_name", Component.text("Home Name", NamedTextColor.WHITE))
+        TextDialogInput input = DialogInput.text("home_name",
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.home_input_name", player), NamedTextColor.WHITE))
                 .initial("home")
                 .maxLength(16)
                 .build();
-        ActionButton saveBtn = ActionButton.builder(Component.text("Save Home", NamedTextColor.GREEN))
+        ActionButton saveBtn = ActionButton.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_save", player), NamedTextColor.GREEN))
                 .width(140)
-                .tooltip(Component.text("Save your current location under this name", NamedTextColor.GRAY))
+                .tooltip(Component.text(plugin.getLanguageManager().getRaw("dialog.home_new_tip", player), NamedTextColor.GRAY))
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
                         String name = view.getText("home_name");
                         if (name == null || name.isBlank()) {
-                            DialogButtons.showNotice(plugin, p, "Invalid Name",
-                                    "<red>Home name cannot be blank.</red>", () -> openCreateInput(p));
+                            DialogButtons.showNotice(plugin, p,
+                                    plugin.getLanguageManager().getRaw("dialog.home_invalid_title", p),
+                                    plugin.getLanguageManager().getRaw("dialog.home_invalid_body", p),
+                                    () -> openCreateInput(p));
                             return;
                         }
                         HomeManager.SetResult res = homeManager.setHome(p, name.trim());
                         switch (res) {
                             case SUCCESS -> openMain(p);
-                            case LIMIT_REACHED -> DialogButtons.showNotice(plugin, p, "Home Limit",
-                                    "<red>Maximum home limit reached (<white>" + homeManager.getMaxHomes(p.getUniqueId()) + "</white>).</red>",
+                            case LIMIT_REACHED -> DialogButtons.showNotice(plugin, p,
+                                    plugin.getLanguageManager().getRaw("dialog.home_limit_title", p),
+                                    plugin.getLanguageManager().getRaw("dialog.home_limit_body", p)
+                                            .replace("<max>", String.valueOf(homeManager.getMaxHomes(p.getUniqueId()))),
                                     () -> openMain(p));
-                            case INVALID_NAME -> DialogButtons.showNotice(plugin, p, "Invalid Name",
-                                    "<red>Use only letters, numbers, or underscores (1-16 chars).</red>",
+                            case INVALID_NAME -> DialogButtons.showNotice(plugin, p,
+                                    plugin.getLanguageManager().getRaw("dialog.home_invalid_title", p),
+                                    plugin.getLanguageManager().getRaw("dialog.home_invalid_body", p),
                                     () -> openCreateInput(p));
                         }
                     }
@@ -171,7 +184,7 @@ public final class HomeDialogMenu {
                 .build();
         ActionButton cancelBtn = DialogButtons.backButton(plugin, player, 140, () -> openMain(player));
         Dialog dialog = Dialog.create(b -> b.empty()
-                .base(DialogBase.builder(Component.text("Create Home", NamedTextColor.WHITE))
+                .base(DialogBase.builder(Component.text(plugin.getLanguageManager().getRaw("dialog.home_create_title", player), NamedTextColor.WHITE))
                         .canCloseWithEscape(true)
                         .pause(false)
                         .afterAction(DialogBase.DialogAfterAction.NONE)
@@ -191,9 +204,9 @@ public final class HomeDialogMenu {
         );
         List<ActionButton> buttons = List.of(
                 ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.ENDER_PEARL,
-                                Component.text("Teleport", NamedTextColor.GREEN)))
+                                Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_tp", player), NamedTextColor.GREEN)))
                         .width(145)
-                        .tooltip(Component.text("Teleport to " + home.getName(), NamedTextColor.GRAY))
+                        .tooltip(Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_tp_tip", player), NamedTextColor.GRAY))
                         .action(DialogAction.customClick((view, audience) -> {
                             if (audience instanceof Player p) {
                                 BedrockFormHook.forceCloseScreen(p);
@@ -202,9 +215,9 @@ public final class HomeDialogMenu {
                         }, DialogButtons.CALLBACK_OPTIONS))
                         .build(),
                 ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.COMPASS,
-                                Component.text("Update Location", NamedTextColor.WHITE)))
+                                Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_update", player), NamedTextColor.WHITE)))
                         .width(145)
-                        .tooltip(Component.text("Move this home to your current position", NamedTextColor.GRAY))
+                        .tooltip(Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_update_tip", player), NamedTextColor.GRAY))
                         .action(DialogAction.customClick((view, audience) -> {
                             if (audience instanceof Player p) {
                                 homeManager.setHome(p, home.getName());
@@ -213,9 +226,9 @@ public final class HomeDialogMenu {
                         }, DialogButtons.CALLBACK_OPTIONS))
                         .build(),
                 ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.ITEM_FRAME,
-                                Component.text("Change Icon", NamedTextColor.WHITE)))
+                                Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_icon", player), NamedTextColor.WHITE)))
                         .width(145)
-                        .tooltip(Component.text("Pick a new vanilla sprite icon for this home", NamedTextColor.GRAY))
+                        .tooltip(Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_icon_tip", player), NamedTextColor.GRAY))
                         .action(DialogAction.customClick((view, audience) -> {
                             if (audience instanceof Player p) {
                                 openIconSelect(p, home);
@@ -223,9 +236,9 @@ public final class HomeDialogMenu {
                         }, DialogButtons.CALLBACK_OPTIONS))
                         .build(),
                 ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.NAME_TAG,
-                                Component.text("Rename", NamedTextColor.WHITE)))
+                                Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_rename", player), NamedTextColor.WHITE)))
                         .width(145)
-                        .tooltip(Component.text("Rename this home", NamedTextColor.GRAY))
+                        .tooltip(Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_rename_tip", player), NamedTextColor.GRAY))
                         .action(DialogAction.customClick((view, audience) -> {
                             if (audience instanceof Player p) {
                                 openRenameInput(p, home);
@@ -233,9 +246,9 @@ public final class HomeDialogMenu {
                         }, DialogButtons.CALLBACK_OPTIONS))
                         .build(),
                 ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.BARRIER,
-                                Component.text("Delete", NamedTextColor.RED)))
+                                Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_delete", player), NamedTextColor.RED)))
                         .width(145)
-                        .tooltip(Component.text("Permanently delete this home", NamedTextColor.GRAY))
+                        .tooltip(Component.text(plugin.getLanguageManager().getRaw("dialog.home_btn_delete_tip", player), NamedTextColor.GRAY))
                         .action(DialogAction.customClick((view, audience) -> {
                             if (audience instanceof Player p) {
                                 openConfirmDelete(p, home);
@@ -371,7 +384,7 @@ public final class HomeDialogMenu {
         }
         boolean canAdd = list.size() < max;
         if (canAdd) {
-            fb.button(BedrockColorUtil.sanitizeButtonText("New Home"),
+            fb.button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.home_create_title", player)),
                     FormImage.Type.URL, BedrockColorUtil.itemTexture("bed"));
         }
         fb.button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.close", player)));
@@ -398,9 +411,9 @@ public final class HomeDialogMenu {
         SimpleForm form = SimpleForm.builder()
                 .title(BedrockColorUtil.sanitizeTitleText(home.getName()))
                 .content(content)
-                .button(BedrockColorUtil.sanitizeButtonText("Teleport"), FormImage.Type.URL, BedrockColorUtil.itemTexture("ender_pearl"))
-                .button(BedrockColorUtil.sanitizeButtonText("Update Location"), FormImage.Type.URL, BedrockColorUtil.itemTexture("compass"))
-                .button(BedrockColorUtil.sanitizeButtonText("Delete"), FormImage.Type.URL, BedrockColorUtil.itemTexture("barrier"))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.home_btn_tp", player)), FormImage.Type.URL, BedrockColorUtil.itemTexture("ender_pearl"))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.home_btn_update", player)), FormImage.Type.URL, BedrockColorUtil.itemTexture("compass"))
+                .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.home_btn_delete", player)), FormImage.Type.URL, BedrockColorUtil.itemTexture("barrier"))
                 .button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.back", player)))
                 .closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player))
                 .validResultHandler(res -> {
@@ -429,8 +442,8 @@ public final class HomeDialogMenu {
      */
     private void openBedrockCreate(@NotNull Player player) {
         CustomForm form = CustomForm.builder()
-                .title(BedrockColorUtil.sanitizeTitleText("Create Home"))
-                .input(BedrockColorUtil.sanitizeBodyText("Home Name"), "home")
+                .title(BedrockColorUtil.sanitizeTitleText(plugin.getLanguageManager().getRaw("dialog.home_create_title", player)))
+                .input(BedrockColorUtil.sanitizeBodyText(plugin.getLanguageManager().getRaw("dialog.home_input_name", player)), "home")
                 .closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player))
                 .validResultHandler(res -> {
                     String name = res.asInput(0);

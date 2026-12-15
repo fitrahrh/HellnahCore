@@ -3,7 +3,11 @@ package com.harukiyu.hellnahcore.hook;
 import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
+import com.harukiyu.hellnahcore.guild.Guild;
+import com.harukiyu.hellnahcore.guild.GuildMember;
 import com.harukiyu.hellnahcore.language.Language;
+import com.harukiyu.hellnahcore.ranked.RankedDivision;
+import com.harukiyu.hellnahcore.ranked.RankedManager;
 import com.harukiyu.hellnahcore.rtp.RtpDimension;
 import com.harukiyu.hellnahcore.util.TextUtil;
 import me.clip.placeholderapi.PlaceholderAPI;
@@ -168,6 +172,56 @@ public final class PlaceholderAPIHook extends PlaceholderExpansion {
             case "boost_player" -> formatMult(plugin.getShopBoostManager().getPlayerMultiplier(player.getUniqueId(), "all")) + "x";
             case "boost_total" -> formatMult(plugin.getShopBoostManager().getEffectiveMultiplier(player.getUniqueId(), "all")) + "x";
             case "boost_player_time" -> plugin.getShopBoostManager().getPlayerBoostRemainingFormatted(player.getUniqueId());
+            case "guild_name" -> {
+                Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
+                yield g != null ? g.getName() : "";
+            }
+            case "guild_tag" -> {
+                Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
+                yield g != null ? g.getTag() : "";
+            }
+            case "guild_tag_formatted" -> {
+                Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
+                yield g != null ? "[" + g.getTag() + "]" : "";
+            }
+            case "guild_role" -> {
+                Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
+                GuildMember gm = g != null ? g.getMember(player.getUniqueId()) : null;
+                yield gm != null ? gm.getRole().name() : "";
+            }
+            case "guild_tier" -> {
+                Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
+                yield g != null ? String.valueOf(g.getTier()) : "0";
+            }
+            case "guild_members" -> {
+                Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
+                yield g != null ? String.valueOf(g.getMemberCount()) : "0";
+            }
+            case "guild_kdr" -> {
+                Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
+                yield g != null ? String.format(Locale.US, "%.2f", g.getKdr()) : "0.00";
+            }
+            case "level" -> String.valueOf(data.getPlayerLevel());
+            case "level_prefix" -> plugin.getLevelManager().formatBadge(data.getPlayerLevel());
+            case "level_exp" -> String.valueOf(data.getPlayerLevelExp());
+            case "level_next_exp" -> String.valueOf(plugin.getLevelManager().getRequiredExp(data.getPlayerLevel()));
+            case "level_progress" -> {
+                long req = plugin.getLevelManager().getRequiredExp(data.getPlayerLevel());
+                double pct = req <= 0L ? 100.0 : Math.min(100.0, (data.getPlayerLevelExp() * 100.0) / req);
+                yield String.format(Locale.US, "%.1f%%", pct);
+            }
+            case "ranked_rp" -> String.valueOf(plugin.getRankedManager().getPlayerStats(player.getUniqueId(), data.getUsername()).rp());
+            case "ranked_division" -> RankedDivision.fromRp(
+                    plugin.getRankedManager().getPlayerStats(player.getUniqueId(), data.getUsername()).rp()).getDisplayName();
+            case "ranked_wins" -> String.valueOf(plugin.getRankedManager().getPlayerStats(player.getUniqueId(), data.getUsername()).wins());
+            case "guild_ranked_rp" -> {
+                Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
+                yield g != null ? String.valueOf(plugin.getRankedManager().getGuildStats(g).rp()) : "0";
+            }
+            case "guild_ranked_division" -> {
+                Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
+                yield g != null ? RankedDivision.fromRp(plugin.getRankedManager().getGuildStats(g).rp()).getDisplayName() : "";
+            }
             default -> "";
         };
     }

@@ -211,8 +211,131 @@ public final class DatabaseManager {
                         PRIMARY KEY (code, player_uuid)
                     )
                 """.formatted(prefix));
+
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %sguilds (
+                        id VARCHAR(36) PRIMARY KEY,
+                        name VARCHAR(32) NOT NULL,
+                        tag VARCHAR(12) NOT NULL,
+                        leader_uuid VARCHAR(36) NOT NULL,
+                        leader_name VARCHAR(32) NOT NULL,
+                        tier INT NOT NULL DEFAULT 1,
+                        exp BIGINT NOT NULL DEFAULT 0,
+                        total_exp BIGINT NOT NULL DEFAULT 0,
+                        balance DOUBLE NOT NULL DEFAULT 0,
+                        kills BIGINT NOT NULL DEFAULT 0,
+                        deaths BIGINT NOT NULL DEFAULT 0,
+                        home_world VARCHAR(64),
+                        home_x DOUBLE NOT NULL DEFAULT 0,
+                        home_y DOUBLE NOT NULL DEFAULT 64,
+                        home_z DOUBLE NOT NULL DEFAULT 0,
+                        home_yaw FLOAT NOT NULL DEFAULT 0,
+                        home_pitch FLOAT NOT NULL DEFAULT 0,
+                        motd VARCHAR(255) NOT NULL DEFAULT '',
+                        friendly_fire BOOLEAN NOT NULL DEFAULT FALSE,
+                        open_join BOOLEAN NOT NULL DEFAULT FALSE,
+                        extra_slots INT NOT NULL DEFAULT 0,
+                        role_perms TEXT,
+                        created_at BIGINT NOT NULL
+                    )
+                """.formatted(prefix));
+
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %sguild_members (
+                        guild_id VARCHAR(36) NOT NULL,
+                        player_uuid VARCHAR(36) NOT NULL,
+                        player_name VARCHAR(32) NOT NULL,
+                        role VARCHAR(16) NOT NULL,
+                        joined_at BIGINT NOT NULL,
+                        donated_money DOUBLE NOT NULL DEFAULT 0,
+                        donated_exp BIGINT NOT NULL DEFAULT 0,
+                        kills BIGINT NOT NULL DEFAULT 0,
+                        deaths BIGINT NOT NULL DEFAULT 0,
+                        PRIMARY KEY (guild_id, player_uuid)
+                    )
+                """.formatted(prefix));
+
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %sguild_relations (
+                        guild_id VARCHAR(36) NOT NULL,
+                        target_guild_id VARCHAR(36) NOT NULL,
+                        relation_type VARCHAR(16) NOT NULL,
+                        PRIMARY KEY (guild_id, target_guild_id)
+                    )
+                """.formatted(prefix));
+
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %splayer_quests (
+                        player_uuid VARCHAR(36) NOT NULL,
+                        reset_date VARCHAR(16) NOT NULL,
+                        quest_id VARCHAR(48) NOT NULL,
+                        status VARCHAR(16) NOT NULL DEFAULT 'AVAILABLE',
+                        progress INT NOT NULL DEFAULT 0,
+                        PRIMARY KEY (player_uuid, reset_date, quest_id)
+                    )
+                """.formatted(prefix));
+
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %sranked_players (
+                        player_uuid VARCHAR(36) PRIMARY KEY,
+                        username VARCHAR(32) NOT NULL,
+                        rp INT NOT NULL DEFAULT 1000,
+                        wins INT NOT NULL DEFAULT 0,
+                        kills INT NOT NULL DEFAULT 0,
+                        deaths INT NOT NULL DEFAULT 0,
+                        matches INT NOT NULL DEFAULT 0
+                    )
+                """.formatted(prefix));
+
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %sranked_guilds (
+                        guild_id VARCHAR(36) PRIMARY KEY,
+                        guild_name VARCHAR(32) NOT NULL,
+                        guild_tag VARCHAR(12) NOT NULL,
+                        rp INT NOT NULL DEFAULT 1000,
+                        wins INT NOT NULL DEFAULT 0,
+                        kills INT NOT NULL DEFAULT 0,
+                        deaths INT NOT NULL DEFAULT 0,
+                        matches INT NOT NULL DEFAULT 0
+                    )
+                """.formatted(prefix));
+
+                migratePlayerColumns(st);
             }
         });
+    }
+
+    /*
+     * Safely migrates existing hn_players and hn_guilds tables by adding new columns.
+     */
+    private void migratePlayerColumns(@NotNull Statement st) {
+        String[] alters = {
+                "ALTER TABLE " + prefix + "players ADD COLUMN sb_hidden_columns VARCHAR(255) NOT NULL DEFAULT ''",
+                "ALTER TABLE " + prefix + "players ADD COLUMN public_chat_enabled BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE " + prefix + "players ADD COLUMN join_leave_enabled BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE " + prefix + "players ADD COLUMN server_sounds_enabled BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE " + prefix + "players ADD COLUMN pay_alerts_enabled BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE " + prefix + "players ADD COLUMN auto_accept_tpa BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE " + prefix + "players ADD COLUMN allow_payments BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE " + prefix + "players ADD COLUMN anti_drop BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE " + prefix + "players ADD COLUMN anti_pickup BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE " + prefix + "players ADD COLUMN pvp_protect_guild BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE " + prefix + "players ADD COLUMN player_level INT NOT NULL DEFAULT 1",
+                "ALTER TABLE " + prefix + "players ADD COLUMN player_level_exp BIGINT NOT NULL DEFAULT 0",
+                "ALTER TABLE " + prefix + "players ADD COLUMN visited_biomes TEXT NOT NULL DEFAULT ''",
+                "ALTER TABLE " + prefix + "players ADD COLUMN guild_particles_enabled BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE " + prefix + "guilds ADD COLUMN tag_color VARCHAR(32) NOT NULL DEFAULT 'GOLD'",
+                "ALTER TABLE " + prefix + "guilds ADD COLUMN emblem VARCHAR(16) NOT NULL DEFAULT ''",
+                "ALTER TABLE " + prefix + "guilds ADD COLUMN particle_effect VARCHAR(32) NOT NULL DEFAULT 'NONE'",
+                "ALTER TABLE " + prefix + "guilds ADD COLUMN tag_gradient VARCHAR(32) NOT NULL DEFAULT 'NONE'",
+                "ALTER TABLE " + prefix + "guilds ADD COLUMN kill_effect VARCHAR(32) NOT NULL DEFAULT 'NONE'"
+        };
+        for (String sql : alters) {
+            try {
+                st.execute(sql);
+            } catch (SQLException ignored) {
+            }
+        }
     }
 
     /*

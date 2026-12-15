@@ -1,6 +1,7 @@
 package com.harukiyu.hellnahcore.economy;
 
 import com.harukiyu.hellnahcore.HellnahCore;
+import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.message.MessageService;
 import com.harukiyu.hellnahcore.message.MessageStatus;
 import io.papermc.paper.command.brigadier.BasicCommand;
@@ -117,6 +118,12 @@ public final class EconomyCommands {
                 plugin.getMessageService().sendKey(player, "general.cannot_target_self");
                 return;
             }
+            PlayerData targetData = plugin.getPlayerDataManager().getData(target);
+            if (!targetData.isAllowPayments()) {
+                plugin.getMessageService().sendKey(player, "economy.pay_disabled_target",
+                        Placeholder.unparsed("target", target.getName()));
+                return;
+            }
             EconomyManager eco = plugin.getEconomyManager();
             CurrencyDefinition cur = args.length >= 3 ? eco.getCurrency(args[2]) : eco.getPrimaryCurrency();
             if (cur == null) {
@@ -145,12 +152,14 @@ public final class EconomyCommands {
                 return;
             }
             String formatted = cur.format(amount);
-            plugin.getMessageService().sendStatus(player, MessageStatus.SUCCESS,
-                    "Sent " + MessageService.hl(MessageStatus.SUCCESS, formatted)
-                            + " to " + MessageService.hl(MessageStatus.SUCCESS, target.getName()) + ".");
-            plugin.getMessageService().sendStatus(target, MessageStatus.SUCCESS,
-                    "Received " + MessageService.hl(MessageStatus.SUCCESS, formatted)
-                            + " from " + MessageService.hl(MessageStatus.SUCCESS, player.getName()) + ".");
+            plugin.getMessageService().sendKey(player, "economy.pay_sent",
+                    Placeholder.unparsed("amount", formatted),
+                    Placeholder.unparsed("target", target.getName()));
+            if (targetData.isPayAlertsEnabled()) {
+                plugin.getMessageService().sendKey(target, "economy.pay_received",
+                        Placeholder.unparsed("amount", formatted),
+                        Placeholder.unparsed("sender", player.getName()));
+            }
         }
 
         @Override

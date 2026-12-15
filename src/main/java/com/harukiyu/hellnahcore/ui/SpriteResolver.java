@@ -119,6 +119,27 @@ public final class SpriteResolver {
     }
 
     /*
+     * Renders a live player head ObjectComponent for Java clients on scoreboards and dialogs.
+     */
+    public static @NotNull Component renderPlayerHead(@NotNull Player player) {
+        try {
+            PlayerHeadObjectContents.Builder builder = ObjectContents.playerHead()
+                    .id(player.getUniqueId())
+                    .name(player.getName())
+                    .hat(true);
+            for (com.destroystokyo.paper.profile.ProfileProperty prop : player.getPlayerProfile().getProperties()) {
+                if ("textures".equals(prop.getName())) {
+                    builder.profileProperty(PlayerHeadObjectContents.property("textures", prop.getValue()));
+                    break;
+                }
+            }
+            return Component.object(builder.build());
+        } catch (Throwable ignored) {
+            return Component.empty();
+        }
+    }
+
+    /*
      * Builds a composite ActionButton label with a vanilla sprite followed by a space and text.
      */
     public static @NotNull Component createButtonLabel(@Nullable Player player,

@@ -2,14 +2,13 @@ package com.harukiyu.hellnahcore.command;
 
 import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastCommands;
-import com.harukiyu.hellnahcore.config.ChatConfig;
-import com.harukiyu.hellnahcore.config.TabNametagConfig;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
 import com.harukiyu.hellnahcore.home.HomeCommands;
 import com.harukiyu.hellnahcore.message.MessageService;
 import com.harukiyu.hellnahcore.message.MessageStatus;
 import com.harukiyu.hellnahcore.permission.RankGroup;
+import com.harukiyu.hellnahcore.ranked.RankedAdminHandler;
 import com.harukiyu.hellnahcore.rtp.RtpCommands;
 import com.harukiyu.hellnahcore.shop.ShopBoostCommands;
 import com.harukiyu.hellnahcore.survival.KitManager;
@@ -41,10 +40,11 @@ import java.util.UUID;
 public final class HellnahAdminCommand implements BasicCommand {
 
     private static final List<String> SUBCOMMANDS = List.of(
-            "createwarp", "delwarp", "listwarps",
-            "autobroadcast", "chat", "tab", "nametag", "setprefix",
+            "createwarp", "delwarp", "listwarps", "setwarmup",
+            "autobroadcast",
             "currency", "eco", "shopboost", "rtp", "fly",
-            "homelimit", "kit", "changelog", "redeem", "reload"
+            "homelimit", "kit", "changelog", "redeem",
+            "level", "ranked", "reload"
     );
 
     private final HellnahCore plugin;
@@ -89,11 +89,8 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "createwarp" -> handleCreateWarp(sender, tail);
             case "delwarp" -> handleDelWarp(sender, tail);
             case "listwarps" -> handleListWarps(sender);
+            case "setwarmup" -> handleSetWarmup(sender, tail);
             case "autobroadcast", "autobc" -> autoBroadcastCommands.handle(sender, tail);
-            case "chat" -> handleChatConfig(sender, tail);
-            case "tab" -> handleTabConfig(sender, tail);
-            case "nametag" -> handleNametagConfig(sender, tail);
-            case "setprefix" -> handleSetUnifiedPrefix(sender, tail);
             case "currency" -> EconomyCommands.handleCurrencyAdmin(plugin, sender, tail);
             case "eco" -> ecoCmd.handleEco(sender, tail);
             case "shopboost" -> shopBoostCommands.handle(sender, tail);
@@ -103,6 +100,8 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "kit" -> handleKitAdmin(sender, tail);
             case "changelog" -> handleChangelogAdmin(sender, tail);
             case "redeem" -> handleRedeemAdmin(sender, tail);
+            case "level" -> handleLevelAdmin(sender, tail);
+            case "ranked" -> RankedAdminHandler.handle(plugin, sender, tail);
             case "reload" -> handleReload(sender);
             default -> sendHelp(sender);
         }
@@ -126,20 +125,14 @@ public final class HellnahAdminCommand implements BasicCommand {
         return switch (sub) {
             case "delwarp" -> plugin.getWarpManager().getWarps().stream().map(ServerWarp::id)
                     .filter(id -> id.startsWith(tail[0].toLowerCase(Locale.ROOT))).toList();
+            case "setwarmup" -> tail.length <= 1
+                    ? filterPrefix(List.of("warp", "spawn", "tpa"), tail[0])
+                    : (tail.length == 2 ? List.of("0", "3", "5", "10") : List.of());
             case "autobroadcast", "autobc" -> autoBroadcastCommands.suggestArgs(sender, tail);
             case "eco" -> ecoCmd.suggestEco(sender, tail);
             case "shopboost" -> shopBoostCommands.suggestFor(sender, tail);
             case "rtp" -> RtpCommands.suggestAdmin(tail);
             case "homelimit" -> homeLimitCmd.suggestHomeLimit(sender, tail);
-            case "chat" -> tail.length <= 1
-                    ? filterPrefix(List.of("setprefix", "setsuffix", "setformat", "setdefault", "setcolorgroup", "toggle"), tail[0])
-                    : List.of();
-            case "tab" -> tail.length <= 1
-                    ? filterPrefix(List.of("setprefix", "setsuffix", "setformat", "header", "footer", "weight", "toggle"), tail[0])
-                    : List.of();
-            case "nametag" -> tail.length <= 1
-                    ? filterPrefix(List.of("setprefix", "setsuffix", "setcolor", "weight", "belowname", "toggle"), tail[0])
-                    : List.of();
             case "fly" -> tail.length <= 1
                     ? filterPrefix(List.of("give", "take", "set", "unlimited", "allowworld", "denyworld", "check"), tail[0])
                     : (tail.length == 2 ? onlineNames(tail[1]) : List.of());
@@ -155,6 +148,10 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "currency" -> tail.length <= 1
                     ? filterPrefix(List.of("create", "delete", "list", "info"), tail[0])
                     : List.of();
+            case "level" -> tail.length <= 1
+                    ? filterPrefix(List.of("set", "addexp", "takeexp", "reset", "check", "boost"), tail[0])
+                    : (tail.length == 2 && !tail[0].equalsIgnoreCase("boost") ? onlineNames(tail[1]) : List.of());
+            case "ranked" -> RankedAdminHandler.suggest(plugin, tail);
             default -> List.of();
         };
     }
@@ -224,244 +221,6 @@ public final class HellnahAdminCommand implements BasicCommand {
                     .append(MessageService.hl(MessageStatus.INFO, w.worldName()));
         }
         plugin.getMessageService().sendStatus(sender, MessageStatus.INFO, sb.toString());
-    }
-
-    /*
-     * Edits chat.yml live from in-game or console.
-     */
-    private void handleChatConfig(@NotNull CommandSender sender, @NotNull String[] args) {
-        if (args.length < 1) {
-            plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
-                    "Usage: " + MessageService.hl(MessageStatus.INFO,
-                            "/hellnah chat <setprefix|setsuffix|setformat|setdefault|setcolorgroup|toggle> ..."));
-            return;
-        }
-        ChatConfig cfg = plugin.getConfigManager().getChatConfig();
-        String sub = args[0].toLowerCase(Locale.ROOT);
-        switch (sub) {
-            case "setprefix" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                String val = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
-                cfg.setGroupPrefix(args[1], val);
-                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
-                        "Updated chat.yml prefix for " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + ".");
-            }
-            case "setsuffix" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                String val = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
-                cfg.setGroupSuffix(args[1], val);
-                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
-                        "Updated chat.yml suffix for " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + ".");
-            }
-            case "setformat" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                String val = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
-                cfg.setGroupFormat(args[1], val);
-                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
-                        "Updated chat.yml format for " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + ".");
-            }
-            case "setdefault" -> {
-                if (args.length < 2) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                cfg.setDefaultFormat(String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
-                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS, "Updated default chat format in chat.yml.");
-            }
-            case "setcolorgroup" -> {
-                if (args.length < 2) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                cfg.setColorChatMinGroup(args[1]);
-                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
-                        "Minimum color-chat group set to " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + ".");
-            }
-            case "toggle" -> {
-                boolean next = !cfg.isEnabled();
-                cfg.setEnabled(next);
-                plugin.getMessageService().sendStatus(sender, MessageStatus.CONFIRM,
-                        "Custom chat formatting: " + MessageService.hl(MessageStatus.CONFIRM, next ? "ON" : "OFF") + ".");
-            }
-            default -> plugin.getMessageService().sendKey(sender, "general.invalid_input");
-        }
-    }
-
-    /*
-     * Edits Tablist settings inside tab-nametag.yml live and immediately refreshes online players.
-     */
-    private void handleTabConfig(@NotNull CommandSender sender, @NotNull String[] args) {
-        if (args.length < 1) {
-            plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
-                    "Usage: " + MessageService.hl(MessageStatus.INFO,
-                            "/hellnah tab <setprefix|setsuffix|setformat|header|footer|weight|toggle> ..."));
-            return;
-        }
-        TabNametagConfig cfg = plugin.getConfigManager().getTabNametagConfig();
-        String sub = args[0].toLowerCase(Locale.ROOT);
-        switch (sub) {
-            case "setprefix" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                cfg.setTabPrefix(args[1], String.join(" ", Arrays.copyOfRange(args, 2, args.length)));
-            }
-            case "setsuffix" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                cfg.setTabSuffix(args[1], String.join(" ", Arrays.copyOfRange(args, 2, args.length)));
-            }
-            case "setformat" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                cfg.setTabFormat(args[1], String.join(" ", Arrays.copyOfRange(args, 2, args.length)));
-            }
-            case "header", "footer" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                List<String> lines = sub.equals("header") ? cfg.getHeaderLines() : cfg.getFooterLines();
-                String action = args[1].toLowerCase(Locale.ROOT);
-                if (action.equals("add")) {
-                    lines.add(String.join(" ", Arrays.copyOfRange(args, 2, args.length)));
-                } else if (action.equals("set") && args.length >= 4) {
-                    int idx = parseInt(args[2], -1) - 1;
-                    if (idx < 0 || idx >= lines.size()) {
-                        plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                        return;
-                    }
-                    lines.set(idx, String.join(" ", Arrays.copyOfRange(args, 3, args.length)));
-                } else if (action.equals("del")) {
-                    int idx = parseInt(args[2], -1) - 1;
-                    if (idx < 0 || idx >= lines.size()) {
-                        plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                        return;
-                    }
-                    lines.remove(idx);
-                } else {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                if (sub.equals("header")) {
-                    cfg.setHeaderLines(lines);
-                } else {
-                    cfg.setFooterLines(lines);
-                }
-            }
-            case "weight" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                cfg.setSortWeight(args[1], parseInt(args[2], 99));
-            }
-            case "toggle" -> cfg.setTablistEnabled(!cfg.isTablistEnabled());
-            default -> {
-                plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                return;
-            }
-        }
-        plugin.getTabNametagManager().refreshAll();
-        plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
-                "Updated tab-nametag.yml and refreshed Tablist for all online players.");
-    }
-
-    /*
-     * Edits overhead Nametag settings inside tab-nametag.yml live and refreshes immediately.
-     */
-    private void handleNametagConfig(@NotNull CommandSender sender, @NotNull String[] args) {
-        if (args.length < 1) {
-            plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
-                    "Usage: " + MessageService.hl(MessageStatus.INFO,
-                            "/hellnah nametag <setprefix|setsuffix|setcolor|weight|belowname|toggle> ..."));
-            return;
-        }
-        TabNametagConfig cfg = plugin.getConfigManager().getTabNametagConfig();
-        String sub = args[0].toLowerCase(Locale.ROOT);
-        switch (sub) {
-            case "setprefix" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                cfg.setNametagPrefix(args[1], String.join(" ", Arrays.copyOfRange(args, 2, args.length)));
-            }
-            case "setsuffix" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                cfg.setNametagSuffix(args[1], String.join(" ", Arrays.copyOfRange(args, 2, args.length)));
-            }
-            case "setcolor" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                cfg.setNameColor(args[1], args[2]);
-            }
-            case "weight" -> {
-                if (args.length < 3) {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-                cfg.setSortWeight(args[1], parseInt(args[2], 99));
-            }
-            case "belowname" -> {
-                if (args.length >= 2 && args[1].equalsIgnoreCase("toggle")) {
-                    cfg.setBelowNameEnabled(!cfg.isBelowNameEnabled());
-                } else if (args.length >= 2) {
-                    cfg.setBelowNameFormat(String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
-                } else {
-                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                    return;
-                }
-            }
-            case "toggle" -> cfg.setNametagEnabled(!cfg.isNametagEnabled());
-            default -> {
-                plugin.getMessageService().sendKey(sender, "general.invalid_input");
-                return;
-            }
-        }
-        plugin.getTabNametagManager().refreshAll();
-        plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
-                "Updated Nametag settings in tab-nametag.yml and refreshed online players.");
-    }
-
-    /*
-     * Synchronizes a group's prefix simultaneously across chat.yml, tablist, and overhead nametag.
-     */
-    private void handleSetUnifiedPrefix(@NotNull CommandSender sender, @NotNull String[] args) {
-        if (args.length < 2) {
-            plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
-                    "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah setprefix <group> <prefix...>"));
-            return;
-        }
-        String group = args[0].toLowerCase(Locale.ROOT);
-        String prefix = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
-        plugin.getConfigManager().getChatConfig().setGroupPrefix(group, prefix);
-        TabNametagConfig tabCfg = plugin.getConfigManager().getTabNametagConfig();
-        tabCfg.setTabPrefix(group, prefix);
-        tabCfg.setNametagPrefix(group, prefix);
-        plugin.getTabNametagManager().refreshAll();
-        plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
-                "Synchronized prefix for group " + MessageService.hl(MessageStatus.SUCCESS, group)
-                        + " across Chat, Tablist, and Nametag!");
     }
 
     /*
@@ -847,6 +606,132 @@ public final class HellnahAdminCommand implements BasicCommand {
     }
 
     /*
+     * Updates warp, spawn, or tpa warmup seconds live in-game or from Console.
+     */
+    private void handleSetWarmup(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (args.length < 2) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah setwarmup <warp|spawn|tpa> <seconds>"));
+            return;
+        }
+        String type = args[0].toLowerCase(Locale.ROOT);
+        int seconds = parseInt(args[1], -1);
+        if (seconds < 0 || seconds > 60) {
+            plugin.getMessageService().sendKey(sender, "general.invalid_input");
+            return;
+        }
+        if (!plugin.getTeleportManager().setWarmupSeconds(type, seconds)) {
+            plugin.getMessageService().sendKey(sender, "general.invalid_input");
+            return;
+        }
+        plugin.getMessageService().sendKey(sender, "teleport.warmup_updated",
+                Placeholder.unparsed("type", type),
+                Placeholder.unparsed("seconds", String.valueOf(seconds)));
+    }
+
+    /*
+     * Manages Player Level administration (/hellnah level <set|addexp|takeexp|reset|check|boost>).
+     */
+    private void handleLevelAdmin(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (args.length < 1) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING,
+                            "/hellnah level <set|addexp|takeexp|reset|check|boost> <args...>"));
+            return;
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("boost")) {
+            if (args.length < 3) {
+                plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                        "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah level boost <multiplier> <duration>"));
+                return;
+            }
+            double mult;
+            try {
+                mult = Double.parseDouble(args[1]);
+            } catch (NumberFormatException ex) {
+                plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                return;
+            }
+            long sec = TextUtil.parseDurationSeconds(args[2]);
+            if (sec <= 0L || mult < 1.0) {
+                plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                return;
+            }
+            plugin.getLevelManager().startExpBoost(mult, sec);
+            return;
+        }
+        if (args.length < 2) {
+            plugin.getMessageService().sendKey(sender, "general.invalid_input");
+            return;
+        }
+        UUID targetId = plugin.getPlayerDataManager().findUuidByName(args[1]);
+        if (targetId == null) {
+            plugin.getMessageService().sendKey(sender, "general.player_not_found",
+                    Placeholder.unparsed("player", args[1]));
+            return;
+        }
+        String targetName = plugin.getPlayerDataManager().getData(targetId).getUsername();
+        switch (sub) {
+            case "check" -> {
+                int lv = plugin.getLevelManager().getLevel(targetId);
+                long exp = plugin.getLevelManager().getExp(targetId);
+                long req = plugin.getLevelManager().getRequiredExp(lv);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                        MessageService.hl(MessageStatus.INFO, targetName) + " -> Lv." + lv + " (" + exp + "/" + req + " EXP)");
+            }
+            case "reset" -> {
+                plugin.getLevelManager().resetAdmin(targetId);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                        "Reset Player Level of " + MessageService.hl(MessageStatus.WARNING, targetName) + " to Lv. 1.");
+            }
+            case "set" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                int lv = parseInt(args[2], -1);
+                if (lv < 1) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                plugin.getLevelManager().setLevelAdmin(targetId, lv);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Set level of " + MessageService.hl(MessageStatus.SUCCESS, targetName) + " to Lv. " + lv + ".");
+            }
+            case "addexp" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                long amt = parseInt(args[2], -1);
+                if (amt <= 0L) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                plugin.getLevelManager().addExpAdmin(targetId, amt);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Added " + MessageService.hl(MessageStatus.SUCCESS, amt + " EXP") + " to " + targetName + ".");
+            }
+            case "takeexp" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                long amt = parseInt(args[2], -1);
+                if (amt <= 0L) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                plugin.getLevelManager().takeExpAdmin(targetId, amt);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                        "Deducted " + MessageService.hl(MessageStatus.WARNING, amt + " EXP") + " from " + targetName + ".");
+            }
+            default -> plugin.getMessageService().sendKey(sender, "general.invalid_input");
+        }
+    }
+
+    /*
      * Hot-reloads all HellnahCore YAML files, languages, catalogs, and refresh tasks.
      */
     private void handleReload(@NotNull CommandSender sender) {
@@ -863,10 +748,9 @@ public final class HellnahAdminCommand implements BasicCommand {
     private void sendHelp(@NotNull CommandSender sender) {
         plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
                 "<bold>HellnahCore Admin Commands:</bold><newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah createwarp|delwarp|listwarps") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|chat|tab|nametag|setprefix") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah currency|eco|shopboost|rtp|fly|homelimit") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|reload"));
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah createwarp|delwarp|listwarps|setwarmup") + "<newline>"
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|currency|eco|shopboost|rtp|fly|homelimit") + "<newline>"
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|reload"));
     }
 
     /*

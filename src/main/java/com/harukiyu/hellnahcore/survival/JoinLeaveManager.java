@@ -1,6 +1,7 @@
 package com.harukiyu.hellnahcore.survival;
 
 import com.harukiyu.hellnahcore.HellnahCore;
+import com.harukiyu.hellnahcore.database.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -106,6 +107,11 @@ public final class JoinLeaveManager implements Listener {
         }
         String rendered = raw.replace("{player}", player.getName());
         for (Player viewer : Bukkit.getOnlinePlayers()) {
+            PlayerData viewerData = plugin.getPlayerDataManager().get(viewer.getUniqueId());
+            if (viewerData != null && !viewerData.isJoinLeaveEnabled()
+                    && !viewer.getUniqueId().equals(player.getUniqueId())) {
+                continue;
+            }
             plugin.getMessageService().sendRaw(viewer, rendered);
         }
     }
@@ -126,6 +132,10 @@ public final class JoinLeaveManager implements Listener {
         String rendered = defaultLeave.replace("{player}", player.getName());
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             if (!viewer.getUniqueId().equals(player.getUniqueId())) {
+                PlayerData viewerData = plugin.getPlayerDataManager().get(viewer.getUniqueId());
+                if (viewerData != null && !viewerData.isJoinLeaveEnabled()) {
+                    continue;
+                }
                 plugin.getMessageService().sendRaw(viewer, rendered);
             }
         }

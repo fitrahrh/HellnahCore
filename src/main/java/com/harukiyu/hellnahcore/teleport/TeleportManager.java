@@ -82,6 +82,16 @@ public final class TeleportManager implements Listener {
                     Placeholder.unparsed("target", target.getName()));
             return;
         }
+        if (targetData.isAutoAcceptTpa()) {
+            plugin.getMessageService().sendKey(sender, "teleport.tpa_accepted");
+            plugin.getMessageService().sendKey(target, "teleport.tpa_accepted");
+            if (type == RequestType.NORMAL) {
+                teleportWithWarmup(sender, target.getLocation());
+            } else {
+                teleportWithWarmup(target, sender.getLocation());
+            }
+            return;
+        }
 
         int timeoutSec = Math.max(10, plugin.getConfig().getInt("teleport.tpa-timeout-seconds", 60));
         TeleportRequest req = new TeleportRequest(sender.getUniqueId(), type);
@@ -194,9 +204,56 @@ public final class TeleportManager implements Listener {
     }
 
     /*
-     * Executes an async teleport with configurable warmup delay, combat-tag guard, and movement cancellation.
+     * Returns the configured default TPA/Home warmup delay in seconds.
+     */
+    public int getTpaWarmupSeconds() {
+        return Math.max(0, plugin.getConfig().getInt("teleport.warmup-seconds", 3));
+    }
+
+    /*
+     * Returns the configured /warp warmup delay in seconds (default 5s).
+     */
+    public int getWarpWarmupSeconds() {
+        return Math.max(0, plugin.getConfig().getInt("teleport.warp-warmup-seconds", 5));
+    }
+
+    /*
+     * Returns the configured /spawn warmup delay in seconds (default 5s).
+     */
+    public int getSpawnWarmupSeconds() {
+        return Math.max(0, plugin.getConfig().getInt("teleport.spawn-warmup-seconds", 5));
+    }
+
+    /*
+     * Updates a warmup duration live in config.yml for warp, spawn, or tpa.
+     */
+    public boolean setWarmupSeconds(@NotNull String type, int seconds) {
+        int clamped = Math.max(0, Math.min(60, seconds));
+        String key = switch (type.toLowerCase(java.util.Locale.ROOT)) {
+            case "warp" -> "teleport.warp-warmup-seconds";
+            case "spawn" -> "teleport.spawn-warmup-seconds";
+            case "tpa", "default", "home" -> "teleport.warmup-seconds";
+            default -> null;
+        };
+        if (key == null) {
+            return false;
+        }
+        plugin.getConfig().set(key, clamped);
+        plugin.saveConfig();
+        return true;
+    }
+
+    /*
+     * Executes an async teleport with default warmup delay, combat-tag guard, and movement cancellation.
      */
     public void teleportWithWarmup(@NotNull Player player, @NotNull Location destination) {
+        teleportWithWarmup(player, destination, getTpaWarmupSeconds());
+    }
+
+    /*
+     * Executes an async teleport with an explicit warmup delay, combat-tag guard, and movement cancellation.
+     */
+    public void teleportWithWarmup(@NotNull Player player, @NotNull Location destination, int warmupSeconds) {
         if (destination.getWorld() == null) {
             return;
         }
@@ -204,7 +261,7 @@ public final class TeleportManager implements Listener {
             return;
         }
 
-        int warmup = Math.max(0, plugin.getConfig().getInt("teleport.warmup-seconds", 3));
+        int warmup = Math.max(0, warmupSeconds);
         RankGroup bypassGroup = RankGroup.fromName(plugin.getConfig().getString("teleport.warmup-bypass-group", "helper"));
         boolean bypass = bypassGroup != null && plugin.getPermissionService().hasAtLeast(player, bypassGroup);
 
@@ -259,7 +316,10 @@ public final class TeleportManager implements Listener {
         player.teleportAsync(destination).thenAccept(ok -> {
             if (Boolean.TRUE.equals(ok) && player.isOnline()) {
                 plugin.getMessageService().sendKey(player, "teleport.success");
-                player.playSound(destination, Sound.ENTITY_ENDERMAN_TELEPORT, 0.7f, 1.0f);
+                PlayerData pd = plugin.getPlayerDataManager().get(player.getUniqueId());
+                if (pd == null || pd.isServerSoundsEnabled()) {
+                    player.playSound(destination, Sound.ENTITY_ENDERMAN_TELEPORT, 0.7f, 1.0f);
+                }
             }
         });
     }

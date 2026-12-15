@@ -1,0 +1,2256 @@
+#
+# HellnahCore Daily Quest Catalog (150 Bilingual Survival Quests)
+# Quest button names are always displayed in English; quest detail descriptions
+# automatically follow the player language (en_US / id_ID). Zero NPC required.
+#
+quests:
+  quest_001:
+    name: "Breakfast Shop"
+    description-en: "Mine or gather 16x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 16x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 16
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_002:
+    name: "Kitchen Firewood"
+    description-en: "Chop 20x Oak Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 20x Oak Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "OAK_LOG"
+    target-count: 20
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "OAK_LOG:12"
+      - "TORCH:16"
+  quest_003:
+    name: "Harbor Fish Soup"
+    description-en: "Catch 5x Cod while fishing."
+    description-id: "Pancing 5x Cod di perairan menggunakan Fishing Rod."
+    icon: "FISHING_ROD"
+    objective-type: "FISH_ITEM"
+    target-key: "COD"
+    target-count: 5
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COOKED_SALMON:6"
+      - "PRISMARINE_SHARD:2"
+  quest_004:
+    name: "The Secret Spice of Alchemy"
+    description-en: "Mine or gather 10x Mushroom (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 10x Mushroom alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "MUSHROOM"
+    target-count: 10
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_005:
+    name: "Bread for the Guard"
+    description-en: "Mine or gather 24x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 24x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 24
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_006:
+    name: "Toby Wooden Toy"
+    description-en: "Chop 10x Birch Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 10x Birch Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "BIRCH_LOG"
+    target-count: 10
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_007:
+    name: "Garden Sweet Apples"
+    description-en: "Mine or gather 5x Apple (must be natural blocks, no Silk Touch)."
+    description-id: "Hancurkan Leaves alami (tanpa Shears/Silk Touch) hingga menjatuhkan 5x Apple."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "APPLE"
+    target-count: 5
+    reward-money: 100.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_008:
+    name: "Sister Clara Herbal Tea"
+    description-en: "Mine or gather 12x Dandelion (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 12x Dandelion alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "DANDELION"
+    target-count: 12
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_009:
+    name: "Clinical Emergency Bandages"
+    description-en: "Shear 6x sheep using shears."
+    description-id: "Gunakan Shears untuk mencukur Wool dari Sheep sebanyak 6 kali."
+    icon: "SHEARS"
+    objective-type: "SHEAR_SHEEP"
+    target-key: "SHEEP"
+    target-count: 6
+    reward-money: 100.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_010:
+    name: "Library Ink"
+    description-en: "Defeat 4x Squid in survival."
+    description-id: "Cari dan kalahkan 4x Squid."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SQUID"
+    target-count: 4
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COOKED_BEEF:6"
+      - "EMERALD:1"
+  quest_011:
+    name: "Municipal Archives Papers"
+    description-en: "Mine or gather 27x Sugar Cane (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 27x Sugar Cane alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "SUGAR_CANE"
+    target-count: 27
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_012:
+    name: "City Street Lanterns"
+    description-en: "Mine or gather 16x Coal Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 16x Coal Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "COAL_ORE"
+    target-count: 16
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_013:
+    name: "Pier Grilled Fish"
+    description-en: "Catch 6x Salmon while fishing."
+    description-id: "Pancing 6x Salmon di perairan menggunakan Fishing Rod."
+    icon: "FISHING_ROD"
+    objective-type: "FISH_ITEM"
+    target-key: "SALMON"
+    target-count: 6
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_014:
+    name: "Fresh Milk in the Morning"
+    description-en: "Craft 1x Bucket using a crafting table."
+    description-id: "Buat (Craft) 1x Bucket melalui Crafting Table."
+    icon: "CRAFTING_TABLE"
+    objective-type: "CRAFT_ITEM"
+    target-key: "BUCKET"
+    target-count: 1
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_015:
+    name: "Citizen Birthday Cake"
+    description-en: "Mine or gather 9x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 9x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 9
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_016:
+    name: "Iron Furnace Coal"
+    description-en: "Mine or gather 24x Coal Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 24x Coal Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "COAL_ORE"
+    target-count: 24
+    reward-money: 100.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_017:
+    name: "Iron Ore Supply"
+    description-en: "Mine or gather 15x Iron Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 15x Iron Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "IRON_ORE"
+    target-count: 15
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_018:
+    name: "Lantern Copper Cable"
+    description-en: "Mine or gather 20x Copper Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 20x Copper Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "COPPER_ORE"
+    target-count: 20
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_019:
+    name: "City Gate Repair"
+    description-en: "Chop 24x Spruce Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 24x Spruce Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "SPRUCE_LOG"
+    target-count: 24
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_020:
+    name: "Stone Road Foundation"
+    description-en: "Mine or gather 32x Dirt (must be natural blocks, no Silk Touch)."
+    description-id: "Gali 32x Dirt alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "DIRT"
+    target-count: 32
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_021:
+    name: "Clinic Window Glass"
+    description-en: "Mine or gather 24x Sand (must be natural blocks, no Silk Touch)."
+    description-id: "Gali 24x Sand alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "SAND"
+    target-count: 24
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COOKED_BEEF:6"
+      - "EMERALD:1"
+  quest_022:
+    name: "Fireplace Bricks"
+    description-en: "Mine or gather 20x Clay (must be natural blocks, no Silk Touch)."
+    description-id: "Gali 20x Clay alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "CLAY"
+    target-count: 20
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COOKED_BEEF:6"
+      - "EMERALD:1"
+  quest_023:
+    name: "Warrior Practice Sword"
+    description-en: "Mine or gather 20x Stone (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 20x Stone menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "STONE"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_024:
+    name: "Tunnel Support"
+    description-en: "Chop 24x Oak Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 24x Oak Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "OAK_LOG"
+    target-count: 24
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "OAK_LOG:12"
+      - "TORCH:16"
+  quest_025:
+    name: "Collector's Gold Glitter"
+    description-en: "Mine or gather 12x Gold Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 12x Gold Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "GOLD_ORE"
+    target-count: 12
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_026:
+    name: "Librarian Redstone Energy"
+    description-en: "Mine or gather 24x Redstone Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 24x Redstone Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "REDSTONE_ORE"
+    target-count: 24
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_027:
+    name: "Lapis Lazuli Gem"
+    description-en: "Mine or gather 20x Lapis Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 20x Lapis Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "LAPIS_ORE"
+    target-count: 20
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_028:
+    name: "Wooden Dock Repair"
+    description-en: "Chop 20x Spruce Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 20x Spruce Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "SPRUCE_LOG"
+    target-count: 20
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "OAK_LOG:12"
+      - "TORCH:16"
+  quest_029:
+    name: "New Excavation Shovel"
+    description-en: "Mine or gather 10x Iron Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 10x Iron Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "IRON_ORE"
+    target-count: 10
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_030:
+    name: "Sharp Grinding Stone"
+    description-en: "Mine or gather 3x Flint (must be natural blocks, no Silk Touch)."
+    description-id: "Gali Gravel alami (tanpa Silk Touch) hingga menjatuhkan 3x Flint."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "FLINT"
+    target-count: 3
+    reward-money: 100.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_031:
+    name: "Zombie Night Patrol"
+    description-en: "Defeat 15x Zombie in survival."
+    description-id: "Cari dan kalahkan 15x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 15
+    reward-money: 100.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_032:
+    name: "Forest Shadow Archer"
+    description-en: "Defeat 12x Skeleton in survival."
+    description-id: "Cari dan kalahkan 12x Skeleton."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SKELETON"
+    target-count: 12
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_033:
+    name: "The Gunpowder Threat"
+    description-en: "Defeat 10x Creeper in survival."
+    description-id: "Cari dan kalahkan 10x Creeper."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "CREEPER"
+    target-count: 10
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_034:
+    name: "Forest Spider's Nest"
+    description-en: "Defeat 12x Spider in survival."
+    description-id: "Cari dan kalahkan 12x Spider."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SPIDER"
+    target-count: 12
+    reward-money: 100.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_035:
+    name: "Wound Healing Potion"
+    description-en: "Craft 3x Glass Bottle using a crafting table."
+    description-id: "Buat (Craft) 3x Glass Bottle melalui Crafting Table."
+    icon: "CRAFTING_TABLE"
+    objective-type: "CRAFT_ITEM"
+    target-key: "GLASS_BOTTLE"
+    target-count: 3
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_036:
+    name: "Field Bone Fertilizer"
+    description-en: "Defeat 10x Skeleton in survival."
+    description-id: "Cari dan kalahkan 10x Skeleton."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SKELETON"
+    target-count: 10
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_037:
+    name: "Strong Fishing Line"
+    description-en: "Defeat 10x Spider in survival."
+    description-id: "Cari dan kalahkan 10x Spider."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SPIDER"
+    target-count: 10
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_038:
+    name: "Arrow Feathers"
+    description-en: "Mine or gather 4x Flint (must be natural blocks, no Silk Touch)."
+    description-id: "Gali Gravel alami (tanpa Silk Touch) hingga menjatuhkan 4x Flint."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "FLINT"
+    target-count: 4
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_039:
+    name: "Antidote to Forest Poison"
+    description-en: "Defeat 8x Spider in survival."
+    description-id: "Cari dan kalahkan 8x Spider."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SPIDER"
+    target-count: 8
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_040:
+    name: "Mine Protective Skin"
+    description-en: "Defeat 8x Cow in survival."
+    description-id: "Cari dan kalahkan 8x Cow."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "COW"
+    target-count: 8
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "OAK_LOG:12"
+      - "TORCH:16"
+  quest_041:
+    name: "Drowned Dock Disturbance"
+    description-en: "Defeat 10x Drowned in survival."
+    description-id: "Cari dan kalahkan 10x Drowned."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "DROWNED"
+    target-count: 10
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_042:
+    name: "Swamp Slime Sample"
+    description-en: "Defeat 6x Slime in survival."
+    description-id: "Cari dan kalahkan 6x Slime."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SLIME"
+    target-count: 6
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_043:
+    name: "Whispers of Another Dimension"
+    description-en: "Defeat 5x Enderman in survival."
+    description-id: "Cari dan kalahkan 5x Enderman."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ENDERMAN"
+    target-count: 5
+    reward-money: 100.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_044:
+    name: "Fire from the Nether"
+    description-en: "Mine or gather 24x Netherrack (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 24x Netherrack menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "NETHERRACK"
+    target-count: 24
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_045:
+    name: "Night Market Security"
+    description-en: "Defeat 12x Zombie in survival."
+    description-id: "Cari dan kalahkan 12x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 12
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "GOLDEN_APPLE:1"
+      - "ARROW:16"
+  quest_046:
+    name: "Superior Animal Feed"
+    description-en: "Mine or gather 20x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 20x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_047:
+    name: "Northern Border Map"
+    description-en: "Craft 1x Compass using a crafting table."
+    description-id: "Buat (Craft) 1x Compass melalui Crafting Table."
+    icon: "CRAFTING_TABLE"
+    objective-type: "CRAFT_ITEM"
+    target-key: "COMPASS"
+    target-count: 1
+    reward-money: 100.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COOKED_BEEF:6"
+      - "EMERALD:1"
+  quest_048:
+    name: "Wood Export Cargo"
+    description-en: "Chop 32x Oak Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 32x Oak Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "OAK_LOG"
+    target-count: 32
+    reward-money: 100.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "OAK_LOG:12"
+      - "TORCH:16"
+  quest_049:
+    name: "Soil Fossil Collection"
+    description-en: "Mine or gather 40x Dirt (must be natural blocks, no Silk Touch)."
+    description-id: "Gali 40x Dirt alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "DIRT"
+    target-count: 40
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COOKED_BEEF:6"
+      - "EMERALD:1"
+  quest_050:
+    name: "Aquarium Ornamental Fish"
+    description-en: "Catch 3x Salmon while fishing."
+    description-id: "Pancing 3x Salmon di perairan menggunakan Fishing Rod."
+    icon: "FISHING_ROD"
+    objective-type: "FISH_ITEM"
+    target-key: "SALMON"
+    target-count: 3
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COOKED_SALMON:6"
+      - "PRISMARINE_SHARD:2"
+  quest_051:
+    name: "Seasonal Pumpkin Harvest"
+    description-en: "Mine or gather 16x Pumpkin (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 16x Pumpkin alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "PUMPKIN"
+    target-count: 16
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_052:
+    name: "Permata Bank Investment"
+    description-en: "Mine or gather 10x Gold Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 10x Gold Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "GOLD_ORE"
+    target-count: 10
+    reward-money: 125.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_053:
+    name: "City Garden Flowers"
+    description-en: "Mine or gather 15x Dandelion (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 15x Dandelion alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "DANDELION"
+    target-count: 15
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "LAPIS_LAZULI:6"
+      - "AMETHYST_SHARD:2"
+  quest_054:
+    name: "Provisions for Long Voyages"
+    description-en: "Mine or gather 20x Potatoes (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 20x Potatoes yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "POTATOES"
+    target-count: 20
+    reward-money: 150.0
+    reward-level-exp: 110
+    reward-guild-exp: 190
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "GOLDEN_CARROT:3"
+      - "BONE_MEAL:8"
+  quest_055:
+    name: "Secrets of Natural Stones"
+    description-en: "Mine or gather 16x Andesite (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 16x Andesite menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "ANDESITE"
+    target-count: 16
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COOKED_BEEF:6"
+      - "EMERALD:1"
+  quest_056:
+    name: "Portal Crater Temperature"
+    description-en: "Smelt 12x Iron Ingot in a furnace and collect the output."
+    description-id: "Lebur atau masak hingga menghasilkan 12x Iron Ingot menggunakan Furnace."
+    icon: "FURNACE"
+    objective-type: "SMELT_ITEM"
+    target-key: "IRON_INGOT"
+    target-count: 12
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:4"
+      - "IRON_INGOT:4"
+      - "COAL:8"
+  quest_057:
+    name: "Grand Harvest Festival"
+    description-en: "Mine or gather 120x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 120x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 120
+    reward-money: 350.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:4"
+      - "GOLDEN_CARROT:8"
+  quest_058:
+    name: "Deep Mining Expedition"
+    description-en: "Mine or gather 100x Iron Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 100x Iron Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "IRON_ORE"
+    target-count: 100
+    reward-money: 500.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "IRON_INGOT:12"
+      - "GOLD_INGOT:6"
+  quest_059:
+    name: "Ocean Trade Fleet"
+    description-en: "Chop 150x Oak Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 150x Oak Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "OAK_LOG"
+    target-count: 150
+    reward-money: 500.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:3"
+      - "COOKED_SALMON:12"
+  quest_060:
+    name: "Northern Defense Fortress"
+    description-en: "Defeat 60x Zombie in survival."
+    description-id: "Cari dan kalahkan 60x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 60
+    reward-money: 300.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "GOLDEN_APPLE:2"
+      - "DIAMOND:1"
+  quest_061:
+    name: "Mysterious Plague Clinic"
+    description-en: "Harvest 32x fully grown Sweet Berries crops."
+    description-id: "Klik kanan semak matang untuk memetik 32x Sweet Berries."
+    icon: "WHEAT"
+    objective-type: "HARVEST_BLOCK"
+    target-key: "SWEET_BERRIES"
+    target-count: 32
+    reward-money: 300.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:4"
+      - "GOLDEN_CARROT:8"
+  quest_062:
+    name: "Market Warehouse Construction"
+    description-en: "Mine or gather 120x Dirt (must be natural blocks, no Silk Touch)."
+    description-id: "Gali 120x Dirt alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "DIRT"
+    target-count: 120
+    reward-money: 500.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:3"
+      - "GOLD_INGOT:4"
+  quest_063:
+    name: "Ancient Manuscript Puzzles"
+    description-en: "Craft 15x Book using a crafting table."
+    description-id: "Buat (Craft) 15x Book melalui Crafting Table."
+    icon: "CRAFTING_TABLE"
+    objective-type: "CRAFT_ITEM"
+    target-key: "BOOK"
+    target-count: 15
+    reward-money: 300.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "IRON_INGOT:12"
+      - "GOLD_INGOT:6"
+  quest_064:
+    name: "Clarity Prosperous Farms"
+    description-en: "Mine or gather 100x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 100x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 100
+    reward-money: 400.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:4"
+      - "GOLDEN_CARROT:8"
+  quest_065:
+    name: "Elite Troop Weapons"
+    description-en: "Mine or gather 80x Iron Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 80x Iron Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "IRON_ORE"
+    target-count: 80
+    reward-money: 500.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "IRON_INGOT:12"
+      - "GOLD_INGOT:6"
+  quest_066:
+    name: "Antiques Exhibition"
+    description-en: "Mine or gather 150x Dirt (must be natural blocks, no Silk Touch)."
+    description-id: "Gali 150x Dirt alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "DIRT"
+    target-count: 150
+    reward-money: 450.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "IRON_INGOT:12"
+      - "GOLD_INGOT:6"
+  quest_067:
+    name: "The Mystery of the Forbidden Forest"
+    description-en: "Chop 120x Dark Oak Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 120x Dark Oak Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "DARK_OAK_LOG"
+    target-count: 120
+    reward-money: 350.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "GOLDEN_APPLE:2"
+      - "DIAMOND:1"
+  quest_068:
+    name: "Catch Legendary Fish"
+    description-en: "Catch 60x Cod while fishing."
+    description-id: "Pancing 60x Cod di perairan menggunakan Fishing Rod."
+    icon: "FISHING_ROD"
+    objective-type: "FISH_ITEM"
+    target-key: "COD"
+    target-count: 60
+    reward-money: 450.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:3"
+      - "COOKED_SALMON:12"
+  quest_069:
+    name: "Nether Crater Expedition"
+    description-en: "Mine or gather 100x Netherrack (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 100x Netherrack menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "NETHERRACK"
+    target-count: 100
+    reward-money: 350.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:16"
+      - "BLAZE_ROD:2"
+      - "ENDER_PEARL:3"
+  quest_070:
+    name: "City Bridge Renovation"
+    description-en: "Mine or gather 100x Sand (must be natural blocks, no Silk Touch)."
+    description-id: "Gali 100x Sand alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "SAND"
+    target-count: 100
+    reward-money: 450.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:3"
+      - "GOLD_INGOT:4"
+  quest_071:
+    name: "Sterling Noble Banquet"
+    description-en: "Catch 30x Salmon while fishing."
+    description-id: "Pancing 30x Salmon di perairan menggunakan Fishing Rod."
+    icon: "FISHING_ROD"
+    objective-type: "FISH_ITEM"
+    target-key: "SALMON"
+    target-count: 30
+    reward-money: 400.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:3"
+      - "COOKED_SALMON:12"
+  quest_072:
+    name: "Alchemical Crystal Extraction"
+    description-en: "Mine or gather 64x Redstone Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 64x Redstone Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "REDSTONE_ORE"
+    target-count: 64
+    reward-money: 400.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "IRON_INGOT:12"
+      - "GOLD_INGOT:6"
+  quest_073:
+    name: "Clarity World Atlas"
+    description-en: "Explore and walk 1000 blocks across the world."
+    description-id: "Berjalanlah sejauh 1.000 blok menjelajahi dunia survival."
+    icon: "LEATHER_BOOTS"
+    objective-type: "WALK_DISTANCE"
+    target-key: ""
+    target-count: 1000
+    reward-money: 300.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:3"
+      - "GOLD_INGOT:4"
+  quest_074:
+    name: "Cave Monster Hunting"
+    description-en: "Defeat 50x Zombie in survival."
+    description-id: "Cari dan kalahkan 50x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 50
+    reward-money: 450.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "IRON_INGOT:12"
+      - "GOLD_INGOT:6"
+  quest_075:
+    name: "Emergency Food Storage"
+    description-en: "Mine or gather 150x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 150x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 150
+    reward-money: 350.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:4"
+      - "GOLDEN_CARROT:8"
+  quest_076:
+    name: "The Adventures of Little Toby"
+    description-en: "Defeat 30x Zombie in survival."
+    description-id: "Cari dan kalahkan 30x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 30
+    reward-money: 300.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "GOLDEN_APPLE:2"
+      - "DIAMOND:1"
+  quest_077:
+    name: "Mining Logistics Convoy"
+    description-en: "Mine or gather 120x Coal Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 120x Coal Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "COAL_ORE"
+    target-count: 120
+    reward-money: 500.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "IRON_INGOT:12"
+      - "GOLD_INGOT:6"
+  quest_078:
+    name: "Warrior Endurance Elixir"
+    description-en: "Mine or gather 40x Sugar Cane (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 40x Sugar Cane alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "SUGAR_CANE"
+    target-count: 40
+    reward-money: 300.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "GOLDEN_APPLE:2"
+      - "DIAMOND:1"
+  quest_079:
+    name: "Old Library Restoration"
+    description-en: "Chop 100x Oak Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 100x Oak Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "OAK_LOG"
+    target-count: 100
+    reward-money: 350.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:3"
+      - "GOLD_INGOT:4"
+  quest_080:
+    name: "Sea Route Security"
+    description-en: "Defeat 50x Drowned in survival."
+    description-id: "Cari dan kalahkan 50x Drowned."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "DROWNED"
+    target-count: 50
+    reward-money: 500.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "GOLDEN_APPLE:2"
+      - "DIAMOND:1"
+  quest_081:
+    name: "High Quality Steel Forgings"
+    description-en: "Mine or gather 90x Iron Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 90x Iron Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "IRON_ORE"
+    target-count: 90
+    reward-money: 450.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "IRON_INGOT:12"
+      - "GOLD_INGOT:6"
+  quest_082:
+    name: "Harbor Party Supply"
+    description-en: "Mine or gather 80x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 80x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 80
+    reward-money: 400.0
+    reward-level-exp: 135
+    reward-guild-exp: 235
+    reward-items:
+      - "EXPERIENCE_BOTTLE:12"
+      - "EMERALD:4"
+      - "GOLDEN_CARROT:8"
+  quest_083:
+    name: "Trusted Trading Partner"
+    description-en: "Smelt 48x Gold Ingot in a furnace and collect the output."
+    description-id: "Lebur atau masak hingga menghasilkan 48x Gold Ingot menggunakan Furnace."
+    icon: "FURNACE"
+    objective-type: "SMELT_ITEM"
+    target-key: "GOLD_INGOT"
+    target-count: 48
+    reward-money: 450.0
+    reward-level-exp: 160
+    reward-guild-exp: 280
+    reward-items:
+      - "EXPERIENCE_BOTTLE:14"
+      - "IRON_INGOT:12"
+      - "GOLD_INGOT:6"
+  quest_084:
+    name: "Clarity City Development Masterpiece"
+    description-en: "Chop 500x Oak Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 500x Oak Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "OAK_LOG"
+    target-count: 500
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "DIAMOND:8"
+      - "NETHERITE_SCRAP:1"
+  quest_085:
+    name: "Crusade Against Darkness"
+    description-en: "Defeat 150x Zombie in survival."
+    description-id: "Cari dan kalahkan 150x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 150
+    reward-money: 1000.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "DIAMOND:6"
+      - "ENCHANTED_GOLDEN_APPLE:1"
+  quest_086:
+    name: "New Ocean & Continent Expedition"
+    description-en: "Explore and walk 2500 blocks across the world."
+    description-id: "Berjalanlah sejauh 2.500 blok menjelajahi dunia survival."
+    icon: "LEATHER_BOOTS"
+    objective-type: "WALK_DISTANCE"
+    target-key: ""
+    target-count: 2500
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "GOLDEN_APPLE:6"
+      - "DIAMOND:6"
+  quest_087:
+    name: "Secrets of the Earth's Core & Eternal Gems"
+    description-en: "Mine or gather 400x Coal Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 400x Coal Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "COAL_ORE"
+    target-count: 400
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "DIAMOND:8"
+      - "NETHERITE_SCRAP:1"
+  quest_088:
+    name: "Agricultural Revolution & National Granary"
+    description-en: "Mine or gather 500x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 500x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 500
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:40"
+      - "EMERALD:12"
+      - "DIAMOND:5"
+  quest_089:
+    name: "Guardian of Inter-Dimensional Balance"
+    description-en: "Mine or gather 400x Netherrack (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 400x Netherrack menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "NETHERRACK"
+    target-count: 400
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "DIAMOND:6"
+      - "ENCHANTED_GOLDEN_APPLE:1"
+  quest_090:
+    name: "Legendary Blacksmith's Masterpiece"
+    description-en: "Mine or gather 350x Iron Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 350x Iron Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "IRON_ORE"
+    target-count: 350
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "DIAMOND:8"
+      - "NETHERITE_SCRAP:1"
+  quest_091:
+    name: "Clarity's Grand Encyclopedia of the World"
+    description-en: "Mine or gather 400x Sugar Cane (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 400x Sugar Cane alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "SUGAR_CANE"
+    target-count: 400
+    reward-money: 1000.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:40"
+      - "EMERALD:12"
+      - "DIAMOND:5"
+  quest_092:
+    name: "Medical Miracle & Cure for All Diseases"
+    description-en: "Mine or gather 300x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 300x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 300
+    reward-money: 1000.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "GOLDEN_APPLE:6"
+      - "DIAMOND:6"
+  quest_093:
+    name: "Royal Crown Collection"
+    description-en: "Mine or gather 250x Gold Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 250x Gold Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "GOLD_ORE"
+    target-count: 250
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "DIAMOND:8"
+      - "NETHERITE_SCRAP:1"
+  quest_094:
+    name: "Forestry & Nature Conservation Giant"
+    description-en: "Chop 600x Oak Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 600x Oak Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "OAK_LOG"
+    target-count: 600
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:40"
+      - "EMERALD:12"
+      - "DIAMOND:5"
+  quest_095:
+    name: "Ancient Underground City Excavations"
+    description-en: "Mine or gather 800x Dirt (must be natural blocks, no Silk Touch)."
+    description-id: "Gali 800x Dirt alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "DIRT"
+    target-count: 800
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "DIAMOND:8"
+      - "NETHERITE_SCRAP:1"
+  quest_096:
+    name: "The Grand Culinary Party of All Time"
+    description-en: "Mine or gather 400x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 400x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 400
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:40"
+      - "EMERALD:12"
+      - "DIAMOND:5"
+  quest_097:
+    name: "Legendary Monster Hunter"
+    description-en: "Defeat 200x Zombie in survival."
+    description-id: "Cari dan kalahkan 200x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 200
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "DIAMOND:6"
+      - "ENCHANTED_GOLDEN_APPLE:1"
+  quest_098:
+    name: "World Maritime Trade Network"
+    description-en: "Chop 400x Oak Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 400x Oak Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "OAK_LOG"
+    target-count: 400
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:40"
+      - "EMERALD:12"
+      - "DIAMOND:5"
+  quest_099:
+    name: "Toby the Adventurer's Big Dream"
+    description-en: "Mine or gather 400x Stone (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 400x Stone menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "STONE"
+    target-count: 400
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "GOLDEN_APPLE:6"
+      - "DIAMOND:6"
+  quest_100:
+    name: "Synthesis of the Alchemical Philosopher's Stone"
+    description-en: "Mine or gather 300x Redstone Ore (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 300x Redstone Ore (varian Deepslate juga dihitung) menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "REDSTONE_ORE"
+    target-count: 300
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "DIAMOND:6"
+      - "ENCHANTED_GOLDEN_APPLE:1"
+  quest_101:
+    name: "Master of All Professions (Grand Artisan)"
+    description-en: "Chop 300x Oak Log in the wild (must be natural blocks, no Silk Touch)."
+    description-id: "Tebang 300x Oak Log di alam (harus blok natural)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "OAK_LOG"
+    target-count: 300
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "DIAMOND:8"
+      - "NETHERITE_SCRAP:1"
+  quest_102:
+    name: "Clarity City's Eternal Glory"
+    description-en: "Defeat 300x Zombie in survival."
+    description-id: "Cari dan kalahkan 300x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 300
+    reward-money: 1500.0
+    reward-level-exp: 210
+    reward-guild-exp: 370
+    reward-items:
+      - "EXPERIENCE_BOTTLE:48"
+      - "GOLDEN_APPLE:6"
+      - "DIAMOND:6"
+  quest_103:
+    name: "Morning Zombie Cleanup"
+    description-en: "Defeat 10x Zombie in survival."
+    description-id: "Cari dan kalahkan 10x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 10
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_104:
+    name: "Undead Hunter"
+    description-en: "Defeat 20x Zombie in survival."
+    description-id: "Cari dan kalahkan 20x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_105:
+    name: "Break the Bow of the Night"
+    description-en: "Defeat 15x Skeleton in survival."
+    description-id: "Cari dan kalahkan 15x Skeleton."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SKELETON"
+    target-count: 15
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_106:
+    name: "Skeleton Cleaning"
+    description-en: "Defeat 20x Skeleton in survival."
+    description-id: "Cari dan kalahkan 20x Skeleton."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SKELETON"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_107:
+    name: "Dark Forest Lair"
+    description-en: "Defeat 15x Spider in survival."
+    description-id: "Cari dan kalahkan 15x Spider."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SPIDER"
+    target-count: 15
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_108:
+    name: "Eight Foot Menace"
+    description-en: "Defeat 12x Cave Spider in survival."
+    description-id: "Cari dan kalahkan 12x Cave Spider."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "CAVE_SPIDER"
+    target-count: 12
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_109:
+    name: "Explosion Tamer"
+    description-en: "Defeat 8x Creeper in survival."
+    description-id: "Cari dan kalahkan 8x Creeper."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "CREEPER"
+    target-count: 8
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_110:
+    name: "Munitions Patrol"
+    description-en: "Defeat 12x Creeper in survival."
+    description-id: "Cari dan kalahkan 12x Creeper."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "CREEPER"
+    target-count: 12
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_111:
+    name: "Creeper Free Zone"
+    description-en: "Defeat 15x Creeper in survival."
+    description-id: "Cari dan kalahkan 15x Creeper."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "CREEPER"
+    target-count: 15
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_112:
+    name: "Dimensional Gaze"
+    description-en: "Defeat 8x Enderman in survival."
+    description-id: "Cari dan kalahkan 8x Enderman."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ENDERMAN"
+    target-count: 8
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_113:
+    name: "Swamp Monster"
+    description-en: "Defeat 10x Slime in survival."
+    description-id: "Cari dan kalahkan 10x Slime."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "SLIME"
+    target-count: 10
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_114:
+    name: "Night Witch"
+    description-en: "Defeat 3x Witch in survival."
+    description-id: "Cari dan kalahkan 3x Witch."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "WITCH"
+    target-count: 3
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_115:
+    name: "Dangerous Desert"
+    description-en: "Defeat 12x Husk in survival."
+    description-id: "Cari dan kalahkan 12x Husk."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "HUSK"
+    target-count: 12
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_116:
+    name: "Ice Archer"
+    description-en: "Defeat 10x Stray in survival."
+    description-id: "Cari dan kalahkan 10x Stray."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "STRAY"
+    target-count: 10
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_117:
+    name: "Proof of Rotten Meat"
+    description-en: "Defeat 16x Zombie in survival."
+    description-id: "Cari dan kalahkan 16x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 16
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_118:
+    name: "Light Nether Hunting"
+    description-en: "Defeat 10x Zombified Piglin in survival."
+    description-id: "Cari dan kalahkan 10x Zombified Piglin."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIFIED_PIGLIN"
+    target-count: 10
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_119:
+    name: "Fire Hunter"
+    description-en: "Defeat 8x Blaze in survival."
+    description-id: "Cari dan kalahkan 8x Blaze."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "BLAZE"
+    target-count: 8
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_120:
+    name: "Camp Night Patrol"
+    description-en: "Defeat 25x Zombie in survival."
+    description-id: "Cari dan kalahkan 25x Zombie."
+    icon: "IRON_SWORD"
+    objective-type: "KILL_MOB"
+    target-key: "ZOMBIE"
+    target-count: 25
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "ARROW:12"
+      - "COOKED_BEEF:4"
+  quest_121:
+    name: "Grain Granary"
+    description-en: "Mine or gather 32x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 32x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 32
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_122:
+    name: "Great Wheat Harvest"
+    description-en: "Mine or gather 48x Wheat (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 48x Wheat yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "WHEAT"
+    target-count: 48
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_123:
+    name: "Pull Fresh Carrots"
+    description-en: "Mine or gather 20x Carrots (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 20x Carrots yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "CARROTS"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_124:
+    name: "Carrot Basket"
+    description-en: "Mine or gather 32x Carrots (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 32x Carrots yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "CARROTS"
+    target-count: 32
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_125:
+    name: "Market Carrot Stock"
+    description-en: "Mine or gather 48x Carrots (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 48x Carrots yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "CARROTS"
+    target-count: 48
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_126:
+    name: "Potato Sack"
+    description-en: "Mine or gather 32x Potatoes (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 32x Potatoes yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "POTATOES"
+    target-count: 32
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_127:
+    name: "Superior Potato Harvest"
+    description-en: "Mine or gather 48x Potatoes (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 48x Potatoes yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "POTATOES"
+    target-count: 48
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_128:
+    name: "Harvest Red Potatoes"
+    description-en: "Mine or gather 20x Beetroots (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 20x Beetroots yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "BEETROOTS"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_129:
+    name: "Beetroot Basket"
+    description-en: "Mine or gather 32x Beetroots (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 32x Beetroots yang sudah tumbuh matang penuh di ladang (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "BEETROOTS"
+    target-count: 32
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_130:
+    name: "Riverbank Sugar Cane"
+    description-en: "Mine or gather 24x Sugar Cane (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 24x Sugar Cane alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "SUGAR_CANE"
+    target-count: 24
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_131:
+    name: "Cut Fresh Watermelon"
+    description-en: "Mine or gather 24x Melon (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 24x Melon alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "MELON"
+    target-count: 24
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_132:
+    name: "Harvest Sweet Watermelon"
+    description-en: "Mine or gather 40x Melon (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 40x Melon alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "MELON"
+    target-count: 40
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_133:
+    name: "Transport Yellow Pumpkins"
+    description-en: "Mine or gather 12x Pumpkin (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 12x Pumpkin alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "PUMPKIN"
+    target-count: 12
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_134:
+    name: "Pumpkin Field"
+    description-en: "Mine or gather 20x Pumpkin (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 20x Pumpkin alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "PUMPKIN"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_135:
+    name: "Pick Cocoa Beans"
+    description-en: "Mine or gather 16x Cocoa (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 16x Cocoa alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "COCOA"
+    target-count: 16
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_136:
+    name: "Pick Forest Berries"
+    description-en: "Harvest 20x fully grown Sweet Berries crops."
+    description-id: "Klik kanan semak matang untuk memetik 20x Sweet Berries."
+    icon: "WHEAT"
+    objective-type: "HARVEST_BLOCK"
+    target-key: "SWEET_BERRIES"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_137:
+    name: "Desert Cactus"
+    description-en: "Mine or gather 20x Cactus (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 20x Cactus alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "CACTUS"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_138:
+    name: "Forest Bamboo"
+    description-en: "Mine or gather 32x Bamboo (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 32x Bamboo alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "BAMBOO"
+    target-count: 32
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_139:
+    name: "Damp Mold"
+    description-en: "Mine or gather 12x Mushroom (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 12x Mushroom alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "MUSHROOM"
+    target-count: 12
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_140:
+    name: "Plant New Seeds"
+    description-en: "Plant 25x Wheat Seeds on farmland or soil."
+    description-id: "Tanam 25x Wheat Seeds di tanah atau lahan yang sesuai."
+    icon: "OAK_SAPLING"
+    objective-type: "PLANT_BLOCK"
+    target-key: "WHEAT_SEEDS"
+    target-count: 25
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_141:
+    name: "Farm Reforestation"
+    description-en: "Plant 30x Carrots on farmland or soil."
+    description-id: "Tanam 30x Carrots di tanah atau lahan yang sesuai."
+    icon: "OAK_SAPLING"
+    objective-type: "PLANT_BLOCK"
+    target-key: "CARROTS"
+    target-count: 30
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_142:
+    name: "Plant Fertilizer"
+    description-en: "Craft 16x Bone Meal using a crafting table."
+    description-id: "Buat (Craft) 16x Bone Meal melalui Crafting Table."
+    icon: "CRAFTING_TABLE"
+    objective-type: "CRAFT_ITEM"
+    target-key: "BONE_MEAL"
+    target-count: 16
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_143:
+    name: "Tie Wheat Straw"
+    description-en: "Craft 6x Hay Block using a crafting table."
+    description-id: "Buat (Craft) 6x Hay Block melalui Crafting Table."
+    icon: "CRAFTING_TABLE"
+    objective-type: "CRAFT_ITEM"
+    target-key: "HAY_BLOCK"
+    target-count: 6
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_144:
+    name: "Pure Granulated Sugar"
+    description-en: "Craft 20x Sugar using a crafting table."
+    description-id: "Buat (Craft) 20x Sugar melalui Crafting Table."
+    icon: "CRAFTING_TABLE"
+    objective-type: "CRAFT_ITEM"
+    target-key: "SUGAR"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_145:
+    name: "Farmer's Bread"
+    description-en: "Craft 8x Bread using a crafting table."
+    description-id: "Buat (Craft) 8x Bread melalui Crafting Table."
+    icon: "CRAFTING_TABLE"
+    objective-type: "CRAFT_ITEM"
+    target-key: "BREAD"
+    target-count: 8
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_146:
+    name: "Warm Farm Soup"
+    description-en: "Craft 3x Mushroom Stew using a crafting table."
+    description-id: "Buat (Craft) 3x Mushroom Stew melalui Crafting Table."
+    icon: "CRAFTING_TABLE"
+    objective-type: "CRAFT_ITEM"
+    target-key: "MUSHROOM_STEW"
+    target-count: 3
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_147:
+    name: "Harvest Nether Wart"
+    description-en: "Mine or gather 20x Nether Wart (must be natural blocks, no Silk Touch)."
+    description-id: "Panen 20x Nether Wart alami di dunia (tanpa Silk Touch)."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "NETHER_WART"
+    target-count: 20
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:2"
+      - "BONE_MEAL:8"
+      - "GOLDEN_CARROT:2"
+  quest_148:
+    name: "Broken Bedrock"
+    description-en: "Mine or gather 32x Stone (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 32x Stone menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "STONE"
+    target-count: 32
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COAL:8"
+      - "TORCH:12"
+  quest_149:
+    name: "Quarry Stone Basket"
+    description-en: "Mine or gather 64x Stone (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 64x Stone menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "STONE"
+    target-count: 64
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COAL:8"
+      - "TORCH:12"
+  quest_150:
+    name: "Deepslate Coating"
+    description-en: "Mine or gather 40x Deepslate (must be natural blocks, no Silk Touch)."
+    description-id: "Tambang 40x Deepslate menggunakan Pickaxe tanpa Silk Touch."
+    icon: "IRON_PICKAXE"
+    objective-type: "BREAK_BLOCK"
+    target-key: "DEEPSLATE"
+    target-count: 40
+    reward-money: 75.0
+    reward-level-exp: 85
+    reward-guild-exp: 145
+    reward-items:
+      - "EXPERIENCE_BOTTLE:3"
+      - "COAL:8"
+      - "TORCH:12"

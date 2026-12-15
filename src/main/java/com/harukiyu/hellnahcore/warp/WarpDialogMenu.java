@@ -64,9 +64,10 @@ public final class WarpDialogMenu {
             String tooltipRaw = PlaceholderAPIHook.setPlaceholders(player, warp.tooltip().replace("\\n", "\n"));
             Component label = SpriteResolver.createButtonLabel(player, warp.icon(),
                     TextUtil.parse(TextUtil.convertLegacyToMiniMessage(btnText)).colorIfAbsent(NamedTextColor.WHITE));
+            String clickTp = plugin.getLanguageManager().getRaw("dialog.warp_click_tp", player);
             String fullTip = "<#FFD166>" + TextUtil.escape(TextUtil.plain(TextUtil.parse(btnText))) + "</#FFD166>"
                     + (tooltipRaw.isBlank() ? "" : "\n<gray>" + TextUtil.convertLegacyToMiniMessage(tooltipRaw) + "</gray>")
-                    + "\n<green>Click to teleport</green>";
+                    + "\n<green>" + TextUtil.escape(clickTp) + "</green>";
             sizedButtons.add(ActionButton.builder(label)
                     .width(colWidth)
                     .tooltip(TextUtil.parse(fullTip))

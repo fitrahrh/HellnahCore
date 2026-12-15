@@ -1,0 +1,64 @@
+#
+# HellnahCore Player Level System Configuration
+# Controls [Lv. X✩] chat/nametag progression, 5 EXP sources, anti-exploit limits, and milestone rewards.
+#
+enabled: true
+max-level: 200
+
+#
+# Experience curve formula: base-exp * (level ^ exponent).
+#
+curve:
+  base-exp: 250
+  exponent: 1.45
+
+#
+# Anti-exploit rate limits and cooldowns.
+#
+anti-exploit:
+  mob-exp-cap-per-minute: 400
+  pvp-same-victim-cooldown-seconds: 600
+  ignore-silk-touch-mining: true
+
+#
+# Experience rewards across all 5 gameplay sources.
+#
+sources:
+  mob-kill:
+    enabled: true
+    normal: 8
+    mini-elite: 75
+    boss: 500
+    mini-elite-types:
+      - "EVOKER"
+      - "RAVAGER"
+      - "ELDER_GUARDIAN"
+      - "PIGLIN_BRUTE"
+      - "WARDEN"
+      - "BLAZE"
+      - "WITHER_SKELETON"
+      - "BREEZE"
+      - "SHULKER"
+    boss-types:
+      - "WITHER"
+      - "ENDER_DRAGON"
+  farming:
+    enabled: true
+    mature-crop-exp: 4
+    natural-ore-exp: 10
+  exploration:
+    enabled: true
+    new-biome-exp: 60
+    advancement-exp: 80
+  pvp-kill:
+    enabled: true
+    exp: 65
+
+#
+# Automatic rewards granted upon leveling up.
+#
+rewards:
+  money-per-level: 250.0
+  milestone-every-5-money: 1500.0
+  milestone-every-10-extra-home: 1
+  milestone-every-10-fly-seconds: 600
