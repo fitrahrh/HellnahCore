@@ -69,22 +69,27 @@ public final class ChatFormatManager implements Listener {
         String msgColorOpen = actualRank.isStaff() ? "<#FFFFF0>" : "<gray>";
         String msgColorClose = actualRank.isStaff() ? "</#FFFFF0>" : "</gray>";
 
-        String headerLine = guildTag
-                + levelPrefix
+        String restHeader = levelPrefix
                 + displayRank.getPrefix() + " "
                 + displayRank.getNameColorTag() + TextUtil.escape(sender.getName()) + displayRank.getNameColorCloseTag()
                 + " <gray>▷</gray> ";
-        String resolvedHeader = PlaceholderAPIHook.setPlaceholders(sender, headerLine);
-        Component baseComp = TextUtil.parse(resolvedHeader + msgColorOpen + formattedMsg + msgColorClose);
+        Component guildComp = guildTag.isEmpty()
+                ? Component.empty()
+                : TextUtil.parse(PlaceholderAPIHook.setPlaceholders(sender, guildTag));
+        String resolvedRest = PlaceholderAPIHook.setPlaceholders(sender, restHeader);
+        Component restComp = TextUtil.parse(resolvedRest + msgColorOpen + formattedMsg + msgColorClose);
+        Component baseComp = guildComp.append(restComp);
 
         String hoverRaw = "<bold><#ff2a2a>" + TextUtil.escape(sender.getName()) + "</#ff2a2a></bold>\n"
                 + "<gray>Rank: " + displayRank.getPrefix() + "</gray>\n"
                 + "<gray>Level: <#FFFFF0>Lv. " + plugin.getLevelManager().getLevel(sender.getUniqueId()) + "✩</#FFFFF0></gray>\n"
                 + "<gray>Kills: <#FFFFF0>%statistic_player_kills%</#FFFFF0> <dark_gray>|</dark_gray> Deaths: <#FFFFF0>%statistic_deaths%</#FFFFF0></gray>\n"
                 + "<yellow>Click to send a private message</yellow>";
-        Component javaComp = TextUtil.toSmallCapsComponent(baseComp
-                .hoverEvent(HoverEvent.showText(TextUtil.parse(PlaceholderAPIHook.setPlaceholders(sender, hoverRaw))))
-                .clickEvent(ClickEvent.suggestCommand("/msg " + sender.getName() + " ")));
+        Component javaHover = TextUtil.toSmallCapsComponent(
+                TextUtil.parse(PlaceholderAPIHook.setPlaceholders(sender, hoverRaw)));
+        Component javaComp = guildComp.append(TextUtil.toSmallCapsComponent(restComp))
+                .hoverEvent(HoverEvent.showText(javaHover))
+                .clickEvent(ClickEvent.suggestCommand("/msg " + sender.getName() + " "));
         Component bedrockComp = BedrockColorUtil.sanitizeChatComponentForBedrock(baseComp);
 
         Bukkit.getConsoleSender().sendMessage(TextUtil.fromSmallCapsComponent(baseComp));
