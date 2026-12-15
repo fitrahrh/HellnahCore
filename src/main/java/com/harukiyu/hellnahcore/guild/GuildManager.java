@@ -698,17 +698,38 @@ public final class GuildManager {
     }
 
     /*
-     * Updates a guild cosmetic option if the guild has unlocked the required Tier.
+     * Result payload returned by Guild Benefit updates for inline dialog feedback.
+     */
+    public record CosmeticResult(boolean success, @NotNull String feedbackMiniMessage) {
+    }
+
+    /*
+     * Updates a guild benefit option and sends status feedback to chat.
      */
     public boolean setCosmetic(@NotNull Player player, @NotNull String kind, @NotNull String value) {
+        return setCosmetic(player, kind, value, true).success();
+    }
+
+    /*
+     * Updates a guild benefit option if the guild has unlocked the required Level,
+     * optionally returning inline MiniMessage feedback for dialogs without spamming chat.
+     */
+    public @NotNull CosmeticResult setCosmetic(@NotNull Player player,
+                                               @NotNull String kind,
+                                               @NotNull String value,
+                                               boolean sendToChat) {
         Guild guild = getPlayerGuild(player.getUniqueId());
         if (guild == null) {
-            plugin.getMessageService().sendKey(player, "guild.not_in_guild");
-            return false;
+            if (sendToChat) {
+                plugin.getMessageService().sendKey(player, "guild.not_in_guild");
+            }
+            return new CosmeticResult(false, plugin.getLanguageManager().getRaw("dialog.guild_benefit_no_guild", player));
         }
         if (!guild.hasPermission(player.getUniqueId(), GuildPermission.MANAGE_SETTINGS)) {
-            plugin.getMessageService().sendKey(player, "guild.no_role_permission");
-            return false;
+            if (sendToChat) {
+                plugin.getMessageService().sendKey(player, "guild.no_role_permission");
+            }
+            return new CosmeticResult(false, plugin.getLanguageManager().getRaw("dialog.guild_benefit_no_perm", player));
         }
         int requiredTier = switch (kind.toLowerCase(Locale.ROOT)) {
             case "color" -> 2;
@@ -719,9 +740,14 @@ public final class GuildManager {
             default -> 999;
         };
         if (guild.getTier() < requiredTier) {
-            plugin.getMessageService().sendKey(player, "guild.cosmetic_locked",
-                    Placeholder.unparsed("tier", String.valueOf(requiredTier)));
-            return false;
+            if (sendToChat) {
+                plugin.getMessageService().sendKey(player, "guild.cosmetic_locked",
+                        Placeholder.unparsed("tier", String.valueOf(requiredTier)));
+            }
+            String msg = plugin.getLanguageManager().getRaw("dialog.guild_benefit_locked_fb", player)
+                    .replace("<req>", String.valueOf(requiredTier))
+                    .replace("<tier>", String.valueOf(guild.getTier()));
+            return new CosmeticResult(false, msg);
         }
         switch (kind.toLowerCase(Locale.ROOT)) {
             case "color" -> {
@@ -733,16 +759,20 @@ public final class GuildManager {
             case "gradient" -> guild.setTagGradient(value);
             case "killeffect" -> guild.setKillEffect(value);
             default -> {
-                return false;
+                return new CosmeticResult(false, "");
             }
         }
         saveGuildAsync(guild);
         for (Player online : guild.getOnlineMembers()) {
             plugin.getTabNametagManager().updatePlayer(online);
         }
-        plugin.getMessageService().sendKey(player, "guild.cosmetic_updated",
-                Placeholder.unparsed("value", value));
-        return true;
+        if (sendToChat) {
+            plugin.getMessageService().sendKey(player, "guild.cosmetic_updated",
+                    Placeholder.unparsed("value", value));
+        }
+        String okMsg = plugin.getLanguageManager().getRaw("dialog.guild_benefit_equipped_fb", player)
+                .replace("<value>", value);
+        return new CosmeticResult(true, okMsg);
     }
 
     /*

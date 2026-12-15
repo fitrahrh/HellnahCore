@@ -176,26 +176,10 @@ public final class LevelManager {
     }
 
     /*
-     * Formats the evolving MiniMessage level prefix (e.g. [Lv. 1✩]) with trailing space.
+     * Formats the compact star-and-level MiniMessage prefix (e.g. [1✩]) in warm cream-yellow with trailing space.
      */
     public @NotNull String formatPrefix(int level) {
-        String core = "[Lv. " + level + "✩]";
-        if (level >= 100) {
-            return "<gradient:#ff2a2a:#FFD166>" + core + "</gradient> ";
-        }
-        if (level >= 75) {
-            return "<#ff2a2a>" + core + "</#ff2a2a> ";
-        }
-        if (level >= 50) {
-            return "<#FFD166>" + core + "</#FFD166> ";
-        }
-        if (level >= 25) {
-            return "<#48CAE4>" + core + "</#48CAE4> ";
-        }
-        if (level >= 10) {
-            return "<#00E676>" + core + "</#00E676> ";
-        }
-        return "<gray>" + core + "</gray> ";
+        return "<#FFF6CC>[" + level + "✩]</#FFF6CC> ";
     }
 
     /*

@@ -4,6 +4,7 @@ import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
 import com.harukiyu.hellnahcore.ui.DialogButtons;
+import com.harukiyu.hellnahcore.ui.SpriteResolver;
 import com.harukiyu.hellnahcore.util.TextUtil;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
@@ -14,6 +15,7 @@ import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.SimpleForm;
 import org.geysermc.cumulus.util.FormImage;
@@ -57,51 +59,25 @@ public final class DailyRewardDialogMenu {
     }
 
     /*
-     * Opens the 5-column Java Native Dialog monthly attendance calendar.
+     * Opens the 5-column Java Native Dialog monthly attendance calendar
+     * with a single Streak Milestone button that opens a dedicated milestone sub-dialog.
      */
     private void openJavaMain(@NotNull Player player) {
         LocalDate today = manager.getToday();
         int totalDays = manager.getDaysInCurrentMonth();
-        int todayDom = today.getDayOfMonth();
         PlayerDailyData data = manager.getPlayerData(player.getUniqueId());
         int streak = manager.getEffectiveStreak(player.getUniqueId());
-        boolean indonesian = isIndonesian(player);
-        Locale locale = indonesian ? Locale.forLanguageTag("id-ID") : Locale.ENGLISH;
+        Locale locale = isIndonesian(player) ? Locale.forLanguageTag("id-ID") : Locale.ENGLISH;
         String monthLabel = today.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale));
 
         String titleText = lm("dialog.daily_title", player).replace("<month>", monthLabel);
-        DailyRewardDefinition todayReward = manager.getDayReward(todayDom);
-        String todaySummary = manager.formatSummaryLines(player, todayReward).replace("\n", " | ");
 
         Component bodyComp = TextUtil.parse(lm("dialog.daily_body", player),
                 Placeholder.unparsed("claimed", String.valueOf(data.getClaimedDays().size())),
                 Placeholder.unparsed("total", String.valueOf(totalDays)),
-                Placeholder.unparsed("streak", String.valueOf(streak)),
-                Placeholder.unparsed("day", String.valueOf(todayDom)),
-                Placeholder.parsed("today_gift", todaySummary));
+                Placeholder.unparsed("streak", String.valueOf(streak)));
 
-        List<ActionButton> buttons = new ArrayList<>(DailyRewardManager.MILESTONE_DAYS.size() + totalDays);
-
-        for (int milestone : DailyRewardManager.MILESTONE_DAYS) {
-            DailyRewardManager.MilestoneState state = manager.getMilestoneState(player.getUniqueId(), milestone);
-            String unit = lm("dialog.daily_milestone_unit", player);
-            String labelRaw = switch (state) {
-                case CLAIMED -> "<white>" + milestone + " " + unit + "</white> <#00E676>✔</#00E676>";
-                case READY -> "<#55FF55>" + milestone + " " + unit + "</#55FF55>";
-                case LOCKED -> "<gray>" + milestone + " " + unit + "</gray>";
-            };
-            Component tooltip = buildMilestoneTooltip(player, milestone, streak, state);
-            buttons.add(ActionButton.builder(TextUtil.parse(labelRaw))
-                    .width(BUTTON_WIDTH)
-                    .tooltip(tooltip)
-                    .action(DialogAction.customClick((v, a) -> {
-                        if (a instanceof Player p) {
-                            manager.claimMilestone(p, milestone);
-                            openJavaMain(p);
-                        }
-                    }, DialogButtons.CALLBACK_OPTIONS))
-                    .build());
-        }
+        List<ActionButton> buttons = new ArrayList<>(totalDays + 1);
 
         for (int day = 1; day <= totalDays; day++) {
             int targetDay = day;
@@ -109,7 +85,7 @@ public final class DailyRewardDialogMenu {
             String labelRaw = switch (state) {
                 case CLAIMED -> "<white>Day " + targetDay + "</white> <#00E676>✔</#00E676>";
                 case TODAY -> "<#55FF55>Day " + targetDay + "</#55FF55>";
-                case MISSED -> "<white>Day " + targetDay + "</white> <#ff2a2a>✖</#ff2a2a>";
+                case MISSED -> "<gray><strikethrough>Day " + targetDay + "</strikethrough></gray>";
                 case UPCOMING -> "<gray>Day " + targetDay + "</gray>";
             };
             Component tooltip = buildDayTooltip(player, today, targetDay, state, locale);
@@ -125,6 +101,20 @@ public final class DailyRewardDialogMenu {
                     .build());
         }
 
+        Component msBtnLabel = SpriteResolver.createButtonLabel(player, Material.NETHER_STAR,
+                Component.text(lm("dialog.daily_btn_milestones", player), NamedTextColor.WHITE));
+        Component msBtnTip = TextUtil.parse(lm("dialog.daily_btn_milestones_tip", player),
+                Placeholder.unparsed("streak", String.valueOf(streak)));
+        buttons.add(ActionButton.builder(msBtnLabel)
+                .width(130)
+                .tooltip(msBtnTip)
+                .action(DialogAction.customClick((v, a) -> {
+                    if (a instanceof Player p) {
+                        openJavaMilestones(p);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
         DialogBase base = DialogBase.builder(Component.text(titleText, NamedTextColor.WHITE))
                 .canCloseWithEscape(true)
                 .pause(false)
@@ -133,6 +123,53 @@ public final class DailyRewardDialogMenu {
                 .build();
         Dialog dialog = Dialog.create(b -> b.empty().base(base)
                 .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 180), 5)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens the dedicated Java Native Dialog sub-menu for 5/10/15/20/25 consecutive streak milestones.
+     */
+    private void openJavaMilestones(@NotNull Player player) {
+        int streak = manager.getEffectiveStreak(player.getUniqueId());
+        String titleText = lm("dialog.daily_btn_milestones", player);
+        Component bodyComp = TextUtil.parse(lm("dialog.daily_milestone_body", player),
+                Placeholder.unparsed("streak", String.valueOf(streak)));
+
+        List<ActionButton> buttons = new ArrayList<>(DailyRewardManager.MILESTONE_DAYS.size() + 1);
+        String unit = lm("dialog.daily_milestone_unit", player);
+
+        for (int milestone : DailyRewardManager.MILESTONE_DAYS) {
+            DailyRewardManager.MilestoneState state = manager.getMilestoneState(player.getUniqueId(), milestone);
+            DailyRewardDefinition def = manager.getMilestoneReward(milestone);
+            String textRaw = switch (state) {
+                case CLAIMED -> "<white>" + milestone + " " + unit + "</white> <#00E676>✔</#00E676>";
+                case READY -> "<#55FF55>" + milestone + " " + unit + "</#55FF55>";
+                case LOCKED -> "<gray>" + milestone + " " + unit + "</gray>";
+            };
+            Component label = SpriteResolver.createButtonLabel(player, def.icon(), TextUtil.parse(textRaw));
+            Component tooltip = buildMilestoneTooltip(player, milestone, streak, state);
+            buttons.add(ActionButton.builder(label)
+                    .width(160)
+                    .tooltip(tooltip)
+                    .action(DialogAction.customClick((v, a) -> {
+                        if (a instanceof Player p) {
+                            manager.claimMilestone(p, milestone);
+                            openJavaMilestones(p);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+
+        buttons.add(DialogButtons.backButton(plugin, player, 160, () -> openJavaMain(player)));
+
+        DialogBase base = DialogBase.builder(Component.text(titleText, NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(bodyComp)))
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 160), 2)));
         player.showDialog(dialog);
     }
 
@@ -151,15 +188,11 @@ public final class DailyRewardDialogMenu {
         String title = BedrockColorUtil.sanitizeTitleText(
                 lm("dialog.daily_title", player).replace("<month>", monthLabel));
         DailyRewardDefinition todayReward = manager.getDayReward(todayDom);
-        String todaySummary = BedrockColorUtil.toBedrockText(
-                TextUtil.parse(manager.formatSummaryLines(player, todayReward).replace("\n", ", ")));
 
         String contentRaw = lm("dialog.daily_body", player)
                 .replace("<claimed>", String.valueOf(data.getClaimedDays().size()))
                 .replace("<total>", String.valueOf(totalDays))
-                .replace("<streak>", String.valueOf(streak))
-                .replace("<day>", String.valueOf(todayDom))
-                .replace("<today_gift>", todaySummary);
+                .replace("<streak>", String.valueOf(streak));
 
         SimpleForm.Builder fb = SimpleForm.builder()
                 .title(title)

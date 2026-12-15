@@ -263,7 +263,7 @@ public final class ScoreboardManager implements Listener {
             if (bedrock) {
                 claimLandBlock.add(formatLine(true, " <gray>Claim:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>"));
             } else {
-                Component sprite = SpriteResolver.renderItemSprite(player, Material.GOLDEN_SHOVEL);
+                Component sprite = SpriteResolver.renderItemSprite(player, Material.OAK_SIGN);
                 Component text = TextUtil.parse(SHADOW_OPEN + "<gray>ᴄʟᴀɪᴍ:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>" + SHADOW_CLOSE);
                 claimLandBlock.add(Component.space().append(sprite).append(Component.space()).append(text));
             }

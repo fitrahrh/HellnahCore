@@ -61,7 +61,7 @@ public final class BedrockColorUtil {
     private static final Pattern REMAINING_TAGS_PATTERN =
             Pattern.compile("<[^>]+>");
     private static final Pattern DECORATIVE_UI_SYMBOLS_PATTERN =
-            Pattern.compile("[◀▶◄►▷◁▲▼■◆◇★✰⚐⚑⭐✦✧✪✔✖✕«»⬅➡←→☆◈❖•●○▪✅❌❤♛♕⚡⚔☠✠➶☀❄☽✿❀♪♣♠☣☕│♦⛁]");
+            Pattern.compile("[◀▶◄►▷◁▲▼■◆◇★✩✰⚐⚑⭐✦✧✪✔✖✕«»⬅➡←→☆◈❖•●○▪✅❌❤♛♕⚡⚔☠✠➶☀❄☽✿❀♪♣♠☣☕│♦⛁]");
     private static final Pattern MULTI_SPACE_PATTERN =
             Pattern.compile("[ \\t]{2,}");
 
@@ -74,6 +74,7 @@ public final class BedrockColorUtil {
             Map.entry("◀", "«"),
             Map.entry("⚐", "*"),
             Map.entry("⚑", "*"),
+            Map.entry("✩", "*"),
             Map.entry("✰", "*"),
             Map.entry("★", "*"),
             Map.entry("⭐", "*"),
@@ -100,7 +101,7 @@ public final class BedrockColorUtil {
     );
 
     private static final TextReplacementConfig BEDROCK_CHAT_REPLACER = TextReplacementConfig.builder()
-            .match("[▷◁►▶◄◀⚐⚑✰★⭐✦✧✪❖◆♦⛁❤♛♕⚡🌐●○✔✖•♂♀✉]")
+            .match("[▷◁►▶◄◀⚐⚑✩✰★⭐✦✧✪❖◆♦⛁❤♛♕⚡🌐●○✔✖•♂♀✉]")
             .replacement((matchResult, builder) ->
                     builder.content(BEDROCK_CHAT_GLYPH_MAP.getOrDefault(matchResult.group(), "")))
             .build();
@@ -253,6 +254,7 @@ public final class BedrockColorUtil {
                 .replace("✔", "+")
                 .replace("✖", "x")
                 .replace("★", "*")
+                .replace("✩", "*")
                 .replace("✰", "*")
                 .replace("⚐", "*")
                 .replace("⚑", "*")

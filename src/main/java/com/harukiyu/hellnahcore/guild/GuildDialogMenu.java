@@ -19,11 +19,13 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.CustomForm;
 import org.geysermc.cumulus.form.SimpleForm;
 import org.geysermc.cumulus.util.FormImage;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -206,7 +208,7 @@ public final class GuildDialogMenu {
                 .build());
 
         if (guild.isLeader(player.getUniqueId())) {
-            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.TNT,
+            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.BARRIER,
                             Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_disband", player), NamedTextColor.WHITE)))
                     .width(175)
                     .action(DialogAction.customClick((view, audience) -> {
@@ -573,11 +575,34 @@ public final class GuildDialogMenu {
     }
 
     /*
-     * Opens the Guild Cosmetics hub (Tier 2 Color, Tier 3 Emblem, Tier 5 Aura, Tier 7 Gradient, Tier 10 Kill Effect).
+     * Descriptor for an individual Guild Benefit option displayed in the Benefits dialog.
+     */
+    private record BenefitOption(@NotNull String kind,
+                                 @NotNull String value,
+                                 @NotNull String displayName,
+                                 @NotNull String previewMiniMessage,
+                                 @NotNull String categoryKey,
+                                 int requiredLevel,
+                                 @NotNull Material icon) {
+    }
+
+    /*
+     * Opens the Guild Benefits hub without an initial inline feedback banner.
      */
     public void openCosmetics(@NotNull Player player, @NotNull Guild guild) {
+        openCosmetics(player, guild, null);
+    }
+
+    /*
+     * Opens the Guild Benefits hub (Lv.2 Tag Colors, Lv.3 Emblems, Lv.5 Auras, Lv.7 Gradients, Lv.10 Kill Effects)
+     * with sprite icons, live color previews, level tooltips, and inline dialog feedback.
+     */
+    public void openCosmetics(@NotNull Player player, @NotNull Guild guild, @Nullable String feedbackMiniMessage) {
         String title = plugin.getLanguageManager().getRaw("dialog.guild_btn_cosmetics", player);
         String bodyRaw = plugin.getLanguageManager().getRaw("dialog.guild_cosmetics_body", player);
+        if (feedbackMiniMessage != null && !feedbackMiniMessage.isBlank()) {
+            bodyRaw = feedbackMiniMessage + "\n\n" + bodyRaw;
+        }
         Component body = TextUtil.parse(bodyRaw,
                 Placeholder.unparsed("tier", String.valueOf(guild.getTier())),
                 Placeholder.unparsed("color", guild.getTagColor()),
@@ -586,45 +611,54 @@ public final class GuildDialogMenu {
                 Placeholder.unparsed("gradient", guild.getTagGradient()),
                 Placeholder.unparsed("killeffect", guild.getKillEffect()));
 
-        List<String[]> options = List.of(
-                new String[]{"color", "GOLD", "Tag Gold (Lv.2)"},
-                new String[]{"color", "RED", "Tag Red (Lv.2)"},
-                new String[]{"color", "AQUA", "Tag Aqua (Lv.2)"},
-                new String[]{"color", "GREEN", "Tag Green (Lv.2)"},
-                new String[]{"color", "PURPLE", "Tag Purple (Lv.2)"},
-                new String[]{"emblem", "⚔", "Emblem Sword (Lv.3)"},
-                new String[]{"emblem", "✦", "Emblem Star (Lv.3)"},
-                new String[]{"emblem", "♛", "Emblem Crown (Lv.3)"},
-                new String[]{"emblem", "NONE", "Clear Emblem"},
-                new String[]{"particle", "FLAME", "Aura Flame (Lv.5)"},
-                new String[]{"particle", "ENCHANT", "Aura Enchant (Lv.5)"},
-                new String[]{"particle", "CHERRY", "Aura Cherry (Lv.5)"},
-                new String[]{"particle", "SOUL", "Aura Soul (Lv.5)"},
-                new String[]{"particle", "NONE", "Aura OFF"},
-                new String[]{"gradient", "CRIMSON", "Gradient Crimson (Lv.7)"},
-                new String[]{"gradient", "OCEAN", "Gradient Ocean (Lv.7)"},
-                new String[]{"gradient", "EMERALD", "Gradient Emerald (Lv.7)"},
-                new String[]{"gradient", "ROYAL", "Gradient Royal (Lv.7)"},
-                new String[]{"gradient", "MYTHIC", "Gradient Mythic (Lv.7)"},
-                new String[]{"killeffect", "LIGHTNING", "Kill Lightning (Lv.10)"},
-                new String[]{"killeffect", "TOTEM", "Kill Totem (Lv.10)"},
-                new String[]{"killeffect", "NONE", "Kill Effect OFF"}
+        List<BenefitOption> options = List.of(
+                new BenefitOption("color", "GOLD", "Gold Tag", "<#FFD166>Gold Tag</#FFD166>", "dialog.guild_cat_color", 2, Material.YELLOW_DYE),
+                new BenefitOption("color", "RED", "Crimson Tag", "<#ff2a2a>Crimson Tag</#ff2a2a>", "dialog.guild_cat_color", 2, Material.RED_DYE),
+                new BenefitOption("color", "AQUA", "Aqua Tag", "<#48CAE4>Aqua Tag</#48CAE4>", "dialog.guild_cat_color", 2, Material.LIGHT_BLUE_DYE),
+                new BenefitOption("color", "GREEN", "Emerald Tag", "<#00E676>Emerald Tag</#00E676>", "dialog.guild_cat_color", 2, Material.LIME_DYE),
+                new BenefitOption("color", "PURPLE", "Amethyst Tag", "<#C77DFF>Amethyst Tag</#C77DFF>", "dialog.guild_cat_color", 2, Material.PURPLE_DYE),
+                new BenefitOption("emblem", "⚔", "Sword Emblem", "<white>⚔ Sword Emblem</white>", "dialog.guild_cat_emblem", 3, Material.IRON_SWORD),
+                new BenefitOption("emblem", "✦", "Star Emblem", "<white>✦ Star Emblem</white>", "dialog.guild_cat_emblem", 3, Material.NETHER_STAR),
+                new BenefitOption("emblem", "♛", "Crown Emblem", "<white>♛ Crown Emblem</white>", "dialog.guild_cat_emblem", 3, Material.GOLDEN_HELMET),
+                new BenefitOption("emblem", "NONE", "Reset Emblem", "<white>Reset Emblem</white>", "dialog.guild_cat_emblem", 3, Material.BARRIER),
+                new BenefitOption("particle", "FLAME", "Flame Aura", "<#FF8C42>Flame Aura</#FF8C42>", "dialog.guild_cat_aura", 5, Material.BLAZE_POWDER),
+                new BenefitOption("particle", "ENCHANT", "Arcane Aura", "<#A8DADC>Arcane Aura</#A8DADC>", "dialog.guild_cat_aura", 5, Material.ENCHANTED_BOOK),
+                new BenefitOption("particle", "CHERRY", "Sakura Aura", "<#FF99C8>Sakura Aura</#FF99C8>", "dialog.guild_cat_aura", 5, Material.PINK_DYE),
+                new BenefitOption("particle", "SOUL", "Soul Aura", "<#48CAE4>Soul Aura</#48CAE4>", "dialog.guild_cat_aura", 5, Material.SOUL_LANTERN),
+                new BenefitOption("particle", "NONE", "Disable Aura", "<white>Disable Aura</white>", "dialog.guild_cat_aura", 5, Material.BARRIER),
+                new BenefitOption("gradient", "CRIMSON", "Crimson Flare", "<gradient:#ff2a2a:#ff8c42>Crimson Flare</gradient>", "dialog.guild_cat_gradient", 7, Material.MAGMA_CREAM),
+                new BenefitOption("gradient", "OCEAN", "Ocean Wave", "<gradient:#00b4d8:#90e0ef>Ocean Wave</gradient>", "dialog.guild_cat_gradient", 7, Material.HEART_OF_THE_SEA),
+                new BenefitOption("gradient", "EMERALD", "Emerald Pulse", "<gradient:#00e676:#a8ff78>Emerald Pulse</gradient>", "dialog.guild_cat_gradient", 7, Material.EMERALD),
+                new BenefitOption("gradient", "ROYAL", "Royal Prism", "<gradient:#7b2cbf:#f72585>Royal Prism</gradient>", "dialog.guild_cat_gradient", 7, Material.AMETHYST_SHARD),
+                new BenefitOption("gradient", "MYTHIC", "Mythic Dawn", "<gradient:#ff2a2a:#ffd166>Mythic Dawn</gradient>", "dialog.guild_cat_gradient", 7, Material.FIRE_CHARGE),
+                new BenefitOption("killeffect", "LIGHTNING", "Lightning Strike", "<#FFD166>Lightning Strike</#FFD166>", "dialog.guild_cat_kill", 10, Material.TRIDENT),
+                new BenefitOption("killeffect", "TOTEM", "Totem Burst", "<#00E676>Totem Burst</#00E676>", "dialog.guild_cat_kill", 10, Material.TOTEM_OF_UNDYING),
+                new BenefitOption("killeffect", "NONE", "Disable Kill FX", "<white>Disable Kill FX</white>", "dialog.guild_cat_kill", 10, Material.BARRIER)
         );
 
         if (BedrockFormHook.isBedrockPlayer(player)) {
             SimpleForm.Builder fb = SimpleForm.builder()
                     .title(BedrockColorUtil.sanitizeTitleText(title))
                     .content(BedrockColorUtil.sanitizeBodyText(BedrockColorUtil.toBedrockText(body)));
-            for (String[] opt : options) {
-                fb.button(BedrockColorUtil.sanitizeButtonText(opt[2]));
+            for (BenefitOption opt : options) {
+                boolean unlocked = guild.getTier() >= opt.requiredLevel();
+                boolean active = isBenefitActive(guild, opt);
+                String tag = active ? " (ON)" : (unlocked ? "" : " (Lv." + opt.requiredLevel() + ")");
+                fb.button(BedrockColorUtil.sanitizeButtonText(opt.displayName() + tag),
+                        FormImage.Type.URL, BedrockColorUtil.materialTexture(opt.icon()));
             }
             fb.button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.back", player)));
             fb.closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player));
             fb.validResultHandler(res -> {
                 int idx = res.clickedButtonId();
                 if (idx >= 0 && idx < options.size()) {
-                    guildManager.setCosmetic(player, options.get(idx)[0], options.get(idx)[1]);
-                    openCosmetics(player, guild);
+                    BenefitOption chosen = options.get(idx);
+                    GuildManager.CosmeticResult result = guildManager.setCosmetic(player, chosen.kind(), chosen.value(), false);
+                    playBenefitSound(player, result.success());
+                    String fbMsg = result.success()
+                            ? plugin.getLanguageManager().getRaw("dialog.guild_benefit_equipped_fb", player).replace("<value>", chosen.displayName())
+                            : result.feedbackMiniMessage();
+                    openCosmetics(player, guild, fbMsg);
                 } else {
                     openMain(player);
                 }
@@ -634,18 +668,43 @@ public final class GuildDialogMenu {
         }
 
         List<ActionButton> buttons = new ArrayList<>();
-        for (String[] opt : options) {
-            buttons.add(ActionButton.builder(Component.text(opt[2], NamedTextColor.WHITE))
-                    .width(165)
+        for (BenefitOption opt : options) {
+            boolean unlocked = guild.getTier() >= opt.requiredLevel();
+            boolean active = isBenefitActive(guild, opt);
+            String textRaw = unlocked
+                    ? (active ? opt.previewMiniMessage() + " <#00E676>✔</#00E676>" : opt.previewMiniMessage())
+                    : "<gray>" + TextUtil.escape(opt.displayName()) + "</gray>";
+            Component label = SpriteResolver.createButtonLabel(player, opt.icon(), TextUtil.parse(textRaw));
+
+            String catName = plugin.getLanguageManager().getRaw(opt.categoryKey(), player);
+            String reqColor = unlocked ? "<#00E676>" : "<#ff2a2a>";
+            String statusText = active
+                    ? "<#00E676>" + TextUtil.escape(plugin.getLanguageManager().getRaw("dialog.guild_benefit_status_active", player)) + "</#00E676>"
+                    : (unlocked
+                    ? "<#55FF55>" + TextUtil.escape(plugin.getLanguageManager().getRaw("dialog.guild_benefit_status_unlocked", player)) + "</#55FF55>"
+                    : "<#ff2a2a>" + TextUtil.escape(plugin.getLanguageManager().getRaw("dialog.guild_benefit_status_locked", player)) + "</#ff2a2a>");
+            Component tip = TextUtil.parse(plugin.getLanguageManager().getRaw("dialog.guild_benefit_tooltip", player),
+                    Placeholder.unparsed("name", opt.displayName()),
+                    Placeholder.unparsed("category", catName),
+                    Placeholder.parsed("req", reqColor + "Guild Lv. " + opt.requiredLevel() + "</" + reqColor.substring(1)),
+                    Placeholder.parsed("status", statusText));
+
+            buttons.add(ActionButton.builder(label)
+                    .width(170)
+                    .tooltip(tip)
                     .action(DialogAction.customClick((v, a) -> {
                         if (a instanceof Player p) {
-                            guildManager.setCosmetic(p, opt[0], opt[1]);
-                            openCosmetics(p, guild);
+                            GuildManager.CosmeticResult result = guildManager.setCosmetic(p, opt.kind(), opt.value(), false);
+                            playBenefitSound(p, result.success());
+                            String fbMsg = result.success()
+                                    ? plugin.getLanguageManager().getRaw("dialog.guild_benefit_equipped_fb", p).replace("<value>", opt.displayName())
+                                    : result.feedbackMiniMessage();
+                            openCosmetics(p, guild, fbMsg);
                         }
                     }, DialogButtons.CALLBACK_OPTIONS))
                     .build());
         }
-        buttons.add(DialogButtons.backButton(plugin, player, 165, () -> openMain(player)));
+        buttons.add(DialogButtons.backButton(plugin, player, 170, () -> openMain(player)));
         DialogBase base = DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
                 .canCloseWithEscape(true)
                 .pause(false)
@@ -653,8 +712,36 @@ public final class GuildDialogMenu {
                 .body(List.of(DialogBody.plainMessage(body)))
                 .build();
         Dialog dialog = Dialog.create(b -> b.empty().base(base)
-                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 165), 2)));
+                .type(DialogType.multiAction(buttons, DialogButtons.closeButton(plugin, player, 170), 2)));
         player.showDialog(dialog);
+    }
+
+    /*
+     * Checks whether a specific Guild Benefit option is currently active on the guild.
+     */
+    private boolean isBenefitActive(@NotNull Guild guild, @NotNull BenefitOption opt) {
+        if ("NONE".equalsIgnoreCase(opt.value())) {
+            return false;
+        }
+        return switch (opt.kind()) {
+            case "color" -> "NONE".equalsIgnoreCase(guild.getTagGradient()) && guild.getTagColor().equalsIgnoreCase(opt.value());
+            case "emblem" -> guild.getEmblem().equals(opt.value());
+            case "particle" -> guild.getParticleEffect().equalsIgnoreCase(opt.value());
+            case "gradient" -> guild.getTagGradient().equalsIgnoreCase(opt.value());
+            case "killeffect" -> guild.getKillEffect().equalsIgnoreCase(opt.value());
+            default -> false;
+        };
+    }
+
+    /*
+     * Plays a subtle UI feedback chime for Guild Benefit clicks.
+     */
+    private void playBenefitSound(@NotNull Player player, boolean success) {
+        if (plugin.getPlayerDataManager().getOrCreate(player).isServerSoundsEnabled()) {
+            player.playSound(player.getLocation(),
+                    success ? Sound.ENTITY_EXPERIENCE_ORB_PICKUP : Sound.ENTITY_VILLAGER_NO,
+                    0.6f, success ? 1.3f : 1.0f);
+        }
     }
 
     /*
