@@ -20,10 +20,24 @@ sound:
 
 #
 # Scheduled broadcast entries stored by unique ID.
+# Auto-broadcast lines are sent as-is without any automatic system prefix.
 #
 messages:
-  welcome:
-    - "<#A8DADC>Selamat datang di <#FFFFF0>Hellnah Survival<#A8DADC>!"
-    - "<#A8DADC>Gunakan <#FFFFF0>/home<#A8DADC>, <#FFFFF0>/warp<#A8DADC>, dan <#FFFFF0>/shop<#A8DADC> untuk memulai petualanganmu."
+  community:
+    - "<#FFAA00>ᴊᴏɪɴ ᴋᴏᴍᴜɴɪᴛᴀꜱ ↓</#FFAA00>"
+    - ""
+    - " <#FFAA00>▌</#FFAA00> <#FFAA00>ᴊᴏɪɴ ᴋᴏᴍᴜɴɪᴛᴀꜱ ʀᴇꜱᴍɪ ʜᴇʟʟɴᴀʜ</#FFAA00>"
+    - " <#FFAA00>▌</#FFAA00> <#AAAAAA>ᴅᴀᴘᴀᴛᴋᴀɴ ɪɴꜰᴏʀᴍᴀꜱɪ & ᴜᴘᴅᴀᴛᴇ ᴛᴇʀʙᴀʀᴜ</#AAAAAA>"
+    - " <#FFAA00>▌</#FFAA00> <#AAAAAA>ᴋᴇᴛɪᴋ /ᴄᴏᴍᴍᴜɴɪᴛʏ</#AAAAAA>"
+  survival:
+    - "<#FF2A2A>ɪɴꜰᴏ ꜱᴜʀᴠɪᴠᴀʟ ↓</#FF2A2A>"
+    - ""
+    - " <#FF2A2A>▌</#FF2A2A> <#FF2A2A>ꜱᴇʟᴀᴍᴀᴛ ᴅᴀᴛᴀɴɢ ᴅɪ ʜᴇʟʟɴᴀʜ ꜱᴜʀᴠɪᴠᴀʟ</#FF2A2A>"
+    - " <#FF2A2A>▌</#FF2A2A> <#AAAAAA>ɢᴜɴᴀᴋᴀɴ /ʜᴏᴍᴇ, /ᴡᴀʀᴘ, /ꜱʜᴏᴘ, ᴅᴀɴ /ǫᴜᴇꜱᴛ</#AAAAAA>"
+    - " <#FF2A2A>▌</#FF2A2A> <#AAAAAA>ᴋᴇᴛɪᴋ /ꜱᴇᴛᴛɪɴɢꜱ ᴜɴᴛᴜᴋ ᴍᴇɴɢᴀᴛᴜʀ ᴘʀᴇꜰᴇʀᴇɴꜱɪ</#AAAAAA>"
   website:
-    - "<#A8DADC>Kunjungi website resmi kami di <#FFFFF0>www.hellnah.id<#A8DADC>!"
+    - "<#55FFFF>ᴡᴇʙꜱɪᴛᴇ & ꜱᴛᴏʀᴇ ↓</#55FFFF>"
+    - ""
+    - " <#55FFFF>▌</#55FFFF> <#55FFFF>ᴋᴜɴᴊᴜɴɢɪ ᴡᴇʙꜱɪᴛᴇ ʀᴇꜱᴍɪ ʜᴇʟʟɴᴀʜ</#55FFFF>"
+    - " <#55FFFF>▌</#55FFFF> <#AAAAAA>ɪɴꜰᴏʀᴍᴀꜱɪ ꜱᴇʀᴠᴇʀ, ʀᴜʟᴇꜱ, ᴅᴀɴ ꜱᴛᴏʀᴇ</#AAAAAA>"
+    - " <#55FFFF>▌</#55FFFF> <#AAAAAA>ᴡᴡᴡ.ʜᴇʟʟɴᴀʜ.ɪᴅ</#AAAAAA>"

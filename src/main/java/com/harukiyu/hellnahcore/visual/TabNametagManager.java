@@ -123,17 +123,18 @@ public final class TabNametagManager implements Listener {
     }
 
     /*
-     * Updates a player's formatted TAB list entry with Guild Tag + Hardcoded Rank Prefix + Name Color.
+     * Updates a player's formatted TAB list entry with Rank Prefix + Name Color + Guild Suffix.
      */
     private void updateTabListName(@NotNull Player target) {
-        RankGroup rank = plugin.getPermissionService().resolveHighestGroup(target);
+        RankGroup rank = plugin.getPermissionService().resolveDisplayGroup(
+                target, plugin.getPlayerDataManager().get(target.getUniqueId()));
         Guild guild = plugin.getGuildManager().getPlayerGuild(target.getUniqueId());
-        String guildTag = guild != null ? guild.formatStyledPrefix(false) : "";
+        String guildSuffix = guild != null ? guild.formatStyledSuffix(false) : "";
         String afkTag = plugin.getAfkManager().isAfk(target.getUniqueId()) ? " <gray>[AFK]</gray>" : "";
 
-        String line = guildTag
-                + rank.getPrefix() + " "
+        String line = rank.getPrefix() + " "
                 + rank.getNameColorTag() + TextUtil.escape(target.getName()) + rank.getNameColorCloseTag()
+                + guildSuffix
                 + afkTag;
         target.playerListName(TextUtil.parse(PlaceholderAPIHook.setPlaceholders(target, line)));
     }
@@ -150,7 +151,8 @@ public final class TabNametagManager implements Listener {
         boolean bedrock = BedrockFormHook.isBedrockPlayer(viewer);
 
         for (Player target : Bukkit.getOnlinePlayers()) {
-            RankGroup rank = plugin.getPermissionService().resolveHighestGroup(target);
+            RankGroup rank = plugin.getPermissionService().resolveDisplayGroup(
+                    target, plugin.getPlayerDataManager().get(target.getUniqueId()));
             int weight = rank.getSortWeight();
             String teamName = String.format("hnt_%02d_%s", weight, sanitizeTeamKey(target.getName()));
             if (teamName.length() > 16) {
@@ -170,12 +172,17 @@ public final class TabNametagManager implements Listener {
                 team.addEntry(target.getName());
             }
 
+            Guild guild = plugin.getGuildManager().getPlayerGuild(target.getUniqueId());
             Component prefixComp = TextUtil.parse(rank.getPrefix() + " ");
+            Component suffixComp = guild != null
+                    ? TextUtil.parse(guild.formatStyledSuffix(bedrock))
+                    : Component.empty();
             if (bedrock) {
                 prefixComp = BedrockColorUtil.sanitizeChatComponentForBedrock(prefixComp);
+                suffixComp = BedrockColorUtil.sanitizeChatComponentForBedrock(suffixComp);
             }
             team.prefix(prefixComp);
-            team.suffix(Component.empty());
+            team.suffix(suffixComp);
             team.color(rank.getTeamColor());
         }
 
@@ -183,7 +190,7 @@ public final class TabNametagManager implements Listener {
     }
 
     /*
-     * Renders the overhead BelowName line displaying each player's Guild Tag and Level cleanly.
+     * Renders the overhead BelowName line displaying each player's Level cleanly.
      */
     private void syncBelowNameForViewer(@NotNull Scoreboard board, boolean bedrock) {
         Objective obj = board.getObjective("hn_belowname");
@@ -192,14 +199,11 @@ public final class TabNametagManager implements Listener {
             obj.setDisplaySlot(DisplaySlot.BELOW_NAME);
         }
         for (Player target : Bukkit.getOnlinePlayers()) {
-            Guild guild = plugin.getGuildManager().getPlayerGuild(target.getUniqueId());
-            String guildTag = guild != null ? guild.formatStyledPrefix(bedrock) : "";
             int lvl = plugin.getLevelManager().getLevel(target.getUniqueId());
             String lvlBadge = plugin.getLevelManager().isEnabled()
                     ? plugin.getLevelManager().formatBadge(lvl)
                     : "";
-            String raw = (guildTag + lvlBadge).trim();
-            Component lineComp = TextUtil.parse(raw);
+            Component lineComp = TextUtil.parse(lvlBadge.trim());
             if (bedrock) {
                 lineComp = BedrockColorUtil.sanitizeChatComponentForBedrock(lineComp);
             }

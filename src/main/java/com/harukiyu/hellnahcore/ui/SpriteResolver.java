@@ -6,6 +6,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.object.PlayerHeadObjectContents;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -17,6 +18,7 @@ import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /*
  * Resolves vanilla Minecraft item and block textures into Adventure Sprite ObjectComponents
@@ -136,6 +138,26 @@ public final class SpriteResolver {
             return Component.object(builder.build());
         } catch (Throwable ignored) {
             return Component.empty();
+        }
+    }
+
+    /*
+     * Renders a player head ObjectComponent for either an online or offline member UUID and username.
+     */
+    public static @NotNull Component renderPlayerHead(@NotNull UUID uuid, @NotNull String name) {
+        Player online = Bukkit.getPlayer(uuid);
+        if (online != null) {
+            return renderPlayerHead(online);
+        }
+        try {
+            return Component.object(ObjectContents.playerHead()
+                    .id(uuid)
+                    .name(name)
+                    .hat(true)
+                    .build());
+        } catch (Throwable ignored) {
+            Component fallback = HEAD_COMPONENTS.get(Material.PLAYER_HEAD);
+            return fallback != null ? fallback : Component.empty();
         }
     }
 

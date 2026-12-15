@@ -221,28 +221,34 @@ public final class ScoreboardManager implements Listener {
         }
         lines.addAll(statsBlock);
 
-        List<Component> worldBlock = new ArrayList<>();
+        boolean hasGuildLine = false;
         if (data.isScoreboardColumnVisible(COL_GUILD)) {
             Guild guild = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
             String noneLabel = plugin.getLanguageManager().getRaw("scoreboard.value_none", player);
             String guildVal = guild != null
-                    ? "<#FFB703>[" + TextUtil.escape(guild.getTag()) + "]</#FFB703> <#FFFFF0>" + TextUtil.escape(guild.getName()) + "</#FFFFF0>"
+                    ? "<#FFB703>" + TextUtil.escape(guild.getTag()) + "</#FFB703>"
                     : "<gray>" + TextUtil.escape(bedrock ? noneLabel : TextUtil.toSmallCaps(noneLabel)) + "</gray>";
             String icon = bedrock ? "<#FFB703>*</#FFB703>" : "<#FFB703>⚐</#FFB703>";
             String label = bedrock ? "Guild:" : "ɢᴜɪʟᴅ:";
-            worldBlock.add(formatLine(bedrock, " " + icon + " <gray>" + label + "</gray> " + guildVal));
+            if (!statsBlock.isEmpty() || hasPlayerBlock) {
+                lines.add(Component.empty());
+            }
+            lines.add(formatLine(bedrock, " " + icon + " <gray>" + label + "</gray> " + guildVal));
+            hasGuildLine = true;
         }
+
+        List<Component> claimLandBlock = new ArrayList<>();
         if (data.isScoreboardColumnVisible(COL_CLAIM)) {
             String claimVal = PlaceholderAPIHook.setPlaceholders(player, "%griefprevention_remainingclaims_formatted%");
             if (claimVal.equals("%griefprevention_remainingclaims_formatted%") || claimVal.isBlank()) {
                 claimVal = "0";
             }
             if (bedrock) {
-                worldBlock.add(formatLine(true, " <gray>Claim:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>"));
+                claimLandBlock.add(formatLine(true, " <gray>Claim:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>"));
             } else {
-                Component sprite = SpriteResolver.renderItemSprite(player, Material.GOLDEN_SHOVEL);
+                Component sprite = SpriteResolver.renderItemSprite(player, Material.DIRT);
                 Component text = TextUtil.parse(SHADOW_OPEN + "<gray>ᴄʟᴀɪᴍ:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>" + SHADOW_CLOSE);
-                worldBlock.add(Component.space().append(sprite).append(Component.space()).append(text));
+                claimLandBlock.add(Component.space().append(sprite).append(Component.space()).append(text));
             }
         }
         if (data.isScoreboardColumnVisible(COL_LANDS)) {
@@ -253,18 +259,18 @@ public final class ScoreboardManager implements Listener {
                 owner = bedrock ? wild : TextUtil.toSmallCaps(wild);
             }
             if (bedrock) {
-                worldBlock.add(formatLine(true, " <gray>Lands:</gray> <#FFFFF0>" + TextUtil.escape(owner) + "</#FFFFF0>"));
+                claimLandBlock.add(formatLine(true, " <gray>Lands:</gray> <#FFFFF0>" + TextUtil.escape(owner) + "</#FFFFF0>"));
             } else {
                 Component sprite = SpriteResolver.renderItemSprite(player, Material.GRASS_BLOCK);
                 Component text = TextUtil.parse(SHADOW_OPEN + "<gray>ʟᴀɴᴅꜱ:</gray> <#FFFFF0>" + TextUtil.escape(owner) + "</#FFFFF0>" + SHADOW_CLOSE);
-                worldBlock.add(Component.space().append(sprite).append(Component.space()).append(text));
+                claimLandBlock.add(Component.space().append(sprite).append(Component.space()).append(text));
             }
         }
 
-        if ((!statsBlock.isEmpty() || hasPlayerBlock) && !worldBlock.isEmpty()) {
+        if ((hasGuildLine || !statsBlock.isEmpty() || hasPlayerBlock) && !claimLandBlock.isEmpty()) {
             lines.add(Component.empty());
         }
-        lines.addAll(worldBlock);
+        lines.addAll(claimLandBlock);
 
         if (data.isScoreboardColumnVisible(COL_FOOTER)) {
             if (lines.size() > 1) {
@@ -288,10 +294,11 @@ public final class ScoreboardManager implements Listener {
     }
 
     /*
-     * Resolves a player's hardcoded MiniMessage rank prefix directly from the 29-rank RankGroup hierarchy.
+     * Resolves a player's effective cosmetic MiniMessage rank prefix from the 29-rank RankGroup hierarchy.
      */
     private @NotNull String resolveDisplayPrefix(@NotNull Player player, boolean bedrock) {
-        String prefix = plugin.getPermissionService().resolveHighestGroup(player).getPrefix();
+        String prefix = plugin.getPermissionService().resolveDisplayGroup(
+                player, plugin.getPlayerDataManager().get(player.getUniqueId())).getPrefix();
         return PlaceholderAPIHook.setPlaceholders(player, prefix);
     }
 }

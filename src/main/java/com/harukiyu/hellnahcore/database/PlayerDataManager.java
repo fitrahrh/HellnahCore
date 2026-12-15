@@ -258,6 +258,7 @@ public final class PlayerDataManager implements Listener {
         data.setPlayerLevelExp(rs.getLong("player_level_exp"));
         data.loadVisitedBiomes(rs.getString("visited_biomes"));
         data.setGuildParticlesEnabled(rs.getBoolean("guild_particles_enabled"));
+        data.setSelectedDisplayPrefix(rs.getString("selected_display_prefix"));
         return data;
     }
 
@@ -274,8 +275,8 @@ public final class PlayerDataManager implements Listener {
                     last_seen, last_world, last_x, last_y, last_z,
                     sb_hidden_columns, public_chat_enabled, join_leave_enabled, server_sounds_enabled,
                     pay_alerts_enabled, auto_accept_tpa, allow_payments, anti_drop, anti_pickup, pvp_protect_guild,
-                    player_level, player_level_exp, visited_biomes, guild_particles_enabled
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    player_level, player_level_exp, visited_biomes, guild_particles_enabled, selected_display_prefix
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE
                     username=VALUES(username), language_code=VALUES(language_code),
                     scoreboard_enabled=VALUES(scoreboard_enabled), tpa_enabled=VALUES(tpa_enabled),
@@ -292,7 +293,8 @@ public final class PlayerDataManager implements Listener {
                     allow_payments=VALUES(allow_payments), anti_drop=VALUES(anti_drop),
                     anti_pickup=VALUES(anti_pickup), pvp_protect_guild=VALUES(pvp_protect_guild),
                     player_level=VALUES(player_level), player_level_exp=VALUES(player_level_exp),
-                    visited_biomes=VALUES(visited_biomes), guild_particles_enabled=VALUES(guild_particles_enabled)
+                    visited_biomes=VALUES(visited_biomes), guild_particles_enabled=VALUES(guild_particles_enabled),
+                    selected_display_prefix=VALUES(selected_display_prefix)
                 """.formatted(db.getPrefix())
                 : """
                 INSERT OR REPLACE INTO %splayers (
@@ -302,8 +304,8 @@ public final class PlayerDataManager implements Listener {
                     last_seen, last_world, last_x, last_y, last_z,
                     sb_hidden_columns, public_chat_enabled, join_leave_enabled, server_sounds_enabled,
                     pay_alerts_enabled, auto_accept_tpa, allow_payments, anti_drop, anti_pickup, pvp_protect_guild,
-                    player_level, player_level_exp, visited_biomes, guild_particles_enabled
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    player_level, player_level_exp, visited_biomes, guild_particles_enabled, selected_display_prefix
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """.formatted(db.getPrefix());
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -341,6 +343,7 @@ public final class PlayerDataManager implements Listener {
             ps.setLong(32, d.getPlayerLevelExp());
             ps.setString(33, d.serializeVisitedBiomes());
             ps.setBoolean(34, d.isGuildParticlesEnabled());
+            ps.setString(35, d.getSelectedDisplayPrefix());
             ps.executeUpdate();
         }
     }

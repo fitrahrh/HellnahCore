@@ -778,11 +778,12 @@ public final class Guild {
     }
 
     /*
-     * Formats the Guild chat/tab/belowname prefix using unlocked cosmetic colors, emblems, and gradients.
+     * Formats the Guild badge using the flag symbol (or unlocked Tier 3 emblem),
+     * cosmetic tag color, and Tier 7 gradient without leading or trailing spaces.
      */
-    public @NotNull String formatStyledPrefix(boolean bedrock) {
-        String sym = (!bedrock && tier >= 3 && !emblem.isBlank()) ? emblem + " " : "";
-        String inner = "[" + sym + tag + "]";
+    public @NotNull String formatStyledBadge(boolean bedrock) {
+        String sym = bedrock ? "*" : ((tier >= 3 && !emblem.isBlank()) ? emblem : "⚐");
+        String inner = sym + " " + tag;
         if (tier >= 7 && !"NONE".equalsIgnoreCase(tagGradient)) {
             String grad = switch (tagGradient.toUpperCase(Locale.ROOT)) {
                 case "CRIMSON" -> "<gradient:#ff2a2a:#ff8c42>";
@@ -792,7 +793,7 @@ public final class Guild {
                 case "MYTHIC" -> "<gradient:#ff2a2a:#ffd166>";
                 default -> "<gradient:#ff9f1c:#ffbf69>";
             };
-            return grad + inner + "</gradient> ";
+            return grad + inner + "</gradient>";
         }
         String col = tier >= 2 ? switch (tagColor.toUpperCase(Locale.ROOT)) {
             case "RED" -> "<#ff2a2a>";
@@ -802,7 +803,21 @@ public final class Guild {
             case "WHITE" -> "<#FFFFF0>";
             default -> "<#FFD166>";
         } : "<#FFD166>";
-        return col + inner + "</" + col.substring(1) + " ";
+        return col + inner + "</" + col.substring(1);
+    }
+
+    /*
+     * Formats the Guild chat prefix with a trailing space (flag symbol + tag).
+     */
+    public @NotNull String formatStyledPrefix(boolean bedrock) {
+        return formatStyledBadge(bedrock) + " ";
+    }
+
+    /*
+     * Formats the Guild tablist and overhead nametag suffix with a leading space.
+     */
+    public @NotNull String formatStyledSuffix(boolean bedrock) {
+        return " " + formatStyledBadge(bedrock);
     }
 
     /*

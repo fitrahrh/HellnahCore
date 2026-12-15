@@ -48,6 +48,7 @@ public final class PlayerData {
     private long playerLevelExp = 0L;
     private final Set<String> visitedBiomes = new LinkedHashSet<>();
     private boolean guildParticlesEnabled = true;
+    private String selectedDisplayPrefix = "auto";
 
     /*
      * Creates a default player data record for the given UUID and username.
@@ -561,5 +562,21 @@ public final class PlayerData {
      */
     public void setGuildParticlesEnabled(boolean guildParticlesEnabled) {
         this.guildParticlesEnabled = guildParticlesEnabled;
+    }
+
+    /*
+     * Returns the selected cosmetic rank prefix group ID ("auto" uses the player's highest actual rank).
+     */
+    public @NotNull String getSelectedDisplayPrefix() {
+        return selectedDisplayPrefix;
+    }
+
+    /*
+     * Updates the selected cosmetic rank prefix group ID, defaulting to "auto" when blank.
+     */
+    public void setSelectedDisplayPrefix(@Nullable String selectedDisplayPrefix) {
+        this.selectedDisplayPrefix = (selectedDisplayPrefix == null || selectedDisplayPrefix.isBlank())
+                ? "auto"
+                : selectedDisplayPrefix.trim().toLowerCase(Locale.ROOT);
     }
 }

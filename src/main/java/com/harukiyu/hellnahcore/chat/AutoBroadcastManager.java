@@ -1,8 +1,6 @@
 package com.harukiyu.hellnahcore.chat;
 
 import com.harukiyu.hellnahcore.HellnahCore;
-import com.harukiyu.hellnahcore.hook.BedrockFormHook;
-import com.harukiyu.hellnahcore.message.MessageService;
 import com.harukiyu.hellnahcore.util.TextUtil;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kyori.adventure.text.Component;
@@ -132,19 +130,19 @@ public final class AutoBroadcastManager {
     }
 
     /*
-     * Delivers a specific auto-broadcast entry with Java (285px) and Bedrock (195px) safe wrapping.
+     * Delivers a specific auto-broadcast entry directly without prepending any system prefix.
      */
     public void broadcastEntry(@NotNull AutoBroadcastEntry entry) {
         Sound sound = resolveSound();
         for (Player player : Bukkit.getOnlinePlayers()) {
-            boolean bedrock = BedrockFormHook.isBedrockPlayer(player);
             player.sendMessage(Component.empty());
             for (String rawLine : entry.getLines()) {
-                String converted = TextUtil.convertLegacyToMiniMessage(rawLine);
-                for (String wrapped : TextUtil.wrapTextForPlatform(converted, bedrock)) {
-                    String prefixed = wrapped.contains("HELLNAH") ? wrapped : (MessageService.PREFIX + wrapped);
-                    plugin.getMessageService().sendRaw(player, prefixed);
+                if (rawLine == null || rawLine.isBlank()) {
+                    player.sendMessage(Component.empty());
+                    continue;
                 }
+                String converted = TextUtil.convertLegacyToMiniMessage(rawLine);
+                plugin.getMessageService().sendRaw(player, converted);
             }
             player.sendMessage(Component.empty());
             if (soundEnabled && sound != null) {
@@ -265,17 +263,15 @@ public final class AutoBroadcastManager {
     }
 
     /*
-     * Splits raw user input on literal \n or <newline> markers into individual lines.
+     * Splits raw user input on literal \n or <newline> markers while preserving blank spacer lines and indentation.
      */
     private static @NotNull List<String> splitMessageLines(@NotNull String raw) {
         String normalized = raw.replace("\\n", "\n").replace("<newline>", "\n");
         List<String> out = new ArrayList<>();
-        for (String part : normalized.split("\n")) {
-            if (!part.isBlank()) {
-                out.add(part.trim());
-            }
+        for (String part : normalized.split("\n", -1)) {
+            out.add(part.isBlank() ? "" : part.stripTrailing());
         }
-        return out.isEmpty() ? List.of(raw.trim()) : out;
+        return out.isEmpty() ? List.of(raw.stripTrailing()) : out;
     }
 
     /*

@@ -4,7 +4,6 @@ import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
 import com.harukiyu.hellnahcore.hook.PlaceholderAPIHook;
-import com.harukiyu.hellnahcore.message.MessageService;
 import com.harukiyu.hellnahcore.util.TextUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
@@ -30,11 +29,10 @@ public final class BroadcastManager {
     }
 
     /*
-     * Broadcasts a Hellnah-prefixed formatted chat announcement to all players and console.
+     * Broadcasts a raw formatted chat message without any default prefix to all players and console.
      */
     public void broadcastChat(@NotNull String rawMessage) {
-        String converted = TextUtil.convertLegacyToMiniMessage(rawMessage);
-        String line = MessageService.PREFIX + "<#FFB703><bold>[ANNOUNCEMENT]</bold></#FFB703> <#FFFFF0>" + converted + "</#FFFFF0>";
+        String line = TextUtil.convertLegacyToMiniMessage(rawMessage);
         boolean sound = plugin.getConfig().getBoolean("broadcast.chat-sound-enabled", true);
 
         for (Player player : Bukkit.getOnlinePlayers()) {

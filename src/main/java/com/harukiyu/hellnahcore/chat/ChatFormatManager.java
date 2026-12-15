@@ -55,28 +55,30 @@ public final class ChatFormatManager implements Listener {
         event.setCancelled(true);
         plugin.getAfkManager().recordActivity(sender);
 
-        RankGroup rank = plugin.getPermissionService().resolveHighestGroup(sender);
+        RankGroup actualRank = plugin.getPermissionService().resolveHighestGroup(sender);
+        RankGroup displayRank = plugin.getPermissionService().resolveDisplayGroup(
+                sender, plugin.getPlayerDataManager().get(sender.getUniqueId()));
         Guild senderGuild = plugin.getGuildManager().getPlayerGuild(sender.getUniqueId());
         String guildTag = senderGuild != null ? senderGuild.formatStyledPrefix(false) : "";
         String levelPrefix = plugin.getLevelManager().isEnabled()
                 ? plugin.getLevelManager().formatPrefix(plugin.getLevelManager().getLevel(sender.getUniqueId()))
                 : "";
 
-        boolean allowColor = rank.getTier() >= RankGroup.HELPER.getTier();
+        boolean allowColor = actualRank.getTier() >= RankGroup.HELPER.getTier();
         String formattedMsg = allowColor ? TextUtil.convertLegacyToMiniMessage(plain) : TextUtil.escape(plain);
-        String msgColorOpen = rank.isStaff() ? "<#FFFFF0>" : "<gray>";
-        String msgColorClose = rank.isStaff() ? "</#FFFFF0>" : "</gray>";
+        String msgColorOpen = actualRank.isStaff() ? "<#FFFFF0>" : "<gray>";
+        String msgColorClose = actualRank.isStaff() ? "</#FFFFF0>" : "</gray>";
 
         String headerLine = guildTag
                 + levelPrefix
-                + rank.getPrefix() + " "
-                + rank.getNameColorTag() + TextUtil.escape(sender.getName()) + rank.getNameColorCloseTag()
+                + displayRank.getPrefix() + " "
+                + displayRank.getNameColorTag() + TextUtil.escape(sender.getName()) + displayRank.getNameColorCloseTag()
                 + " <gray>▷</gray> ";
         String resolvedHeader = PlaceholderAPIHook.setPlaceholders(sender, headerLine);
         Component baseComp = TextUtil.parse(resolvedHeader + msgColorOpen + formattedMsg + msgColorClose);
 
         String hoverRaw = "<bold><#ff2a2a>" + TextUtil.escape(sender.getName()) + "</#ff2a2a></bold>\n"
-                + "<gray>Rank: " + rank.getPrefix() + "</gray>\n"
+                + "<gray>Rank: " + displayRank.getPrefix() + "</gray>\n"
                 + "<gray>Level: <#FFFFF0>Lv. " + plugin.getLevelManager().getLevel(sender.getUniqueId()) + "✩</#FFFFF0></gray>\n"
                 + "<gray>Kills: <#FFFFF0>%statistic_player_kills%</#FFFFF0> <dark_gray>|</dark_gray> Deaths: <#FFFFF0>%statistic_deaths%</#FFFFF0></gray>\n"
                 + "<yellow>Click to send a private message</yellow>";

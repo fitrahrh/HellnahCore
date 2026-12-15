@@ -4,6 +4,7 @@ import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
+import com.harukiyu.hellnahcore.permission.RankGroup;
 import com.harukiyu.hellnahcore.ui.DialogButtons;
 import com.harukiyu.hellnahcore.ui.SpriteResolver;
 import com.harukiyu.hellnahcore.util.TextUtil;
@@ -15,6 +16,7 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -81,6 +83,8 @@ public final class SettingsDialogMenu {
                 () -> openCategory(player, "notif")));
         buttons.add(catBtn(player, Material.FILLED_MAP, "dialog.settings_cat_sb", "dialog.settings_cat_sb_tip",
                 () -> plugin.getScoreboardDialogMenu().open(player, () -> openMain(player))));
+        buttons.add(catBtn(player, Material.GOLD_INGOT, "dialog.settings_cat_prefix", "dialog.settings_cat_prefix_tip",
+                () -> openPrefixMenu(player)));
         buttons.add(catBtn(player, Material.BOOK, "dialog.settings_cat_lang", "dialog.settings_cat_lang_tip",
                 () -> plugin.getLanguageDialogMenu().open(player)));
 
@@ -108,6 +112,7 @@ public final class SettingsDialogMenu {
                 .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.settings_cat_pvp", player)))
                 .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.settings_cat_notif", player)))
                 .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.settings_cat_sb", player)))
+                .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.settings_cat_prefix", player)))
                 .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.settings_cat_lang", player)))
                 .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.close", player)))
                 .closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player))
@@ -119,7 +124,8 @@ public final class SettingsDialogMenu {
                         case 3 -> openCategory(player, "pvp");
                         case 4 -> openCategory(player, "notif");
                         case 5 -> plugin.getScoreboardDialogMenu().open(player, () -> openMain(player));
-                        case 6 -> plugin.getLanguageDialogMenu().open(player);
+                        case 6 -> openPrefixMenu(player);
+                        case 7 -> plugin.getLanguageDialogMenu().open(player);
                         default -> BedrockFormHook.forceCloseScreen(player);
                     }
                 });
@@ -311,6 +317,183 @@ public final class SettingsDialogMenu {
             }
         });
         BedrockFormHook.sendForm(player, fb.build());
+    }
+
+    /*
+     * Opens the cosmetic Rank Prefix switcher menu for Java or Bedrock players.
+     */
+    public void openPrefixMenu(@NotNull Player player) {
+        if (BedrockFormHook.isBedrockPlayer(player)) {
+            openPrefixMenuBedrock(player);
+        } else {
+            openPrefixMenuJava(player);
+        }
+    }
+
+    /*
+     * Opens the Java Native Dialog Rank Prefix switcher allowing players to select unlocked rank prefixes
+     * without changing actual LuckPerms permissions.
+     */
+    private void openPrefixMenuJava(@NotNull Player player) {
+        PlayerData data = plugin.getPlayerDataManager().getOrCreate(player);
+        RankGroup actualRank = plugin.getPermissionService().resolveHighestGroup(player);
+        String activeId = plugin.getPermissionService().getEffectiveDisplayPrefixId(player, data);
+        String autoLabel = lm("dialog.settings_prefix_auto", player);
+        String activeWord = lm("dialog.settings_prefix_active", player);
+        String unlockedWord = lm("dialog.settings_prefix_unlocked", player);
+        String lockedWord = lm("dialog.settings_prefix_locked", player);
+
+        String currentLabel;
+        if ("auto".equalsIgnoreCase(activeId)) {
+            currentLabel = autoLabel;
+        } else {
+            RankGroup activeGroup = RankGroup.fromName(activeId);
+            currentLabel = activeGroup != null ? activeGroup.getDisplayName() : actualRank.getDisplayName();
+        }
+
+        Component body = TextUtil.parse(lm("dialog.settings_prefix_body", player),
+                Placeholder.unparsed("current", currentLabel),
+                Placeholder.unparsed("rank", actualRank.getDisplayName()));
+
+        List<ActionButton> buttons = new ArrayList<>();
+        boolean autoActive = "auto".equalsIgnoreCase(activeId);
+        Component autoBtnLabel = TextUtil.parse((autoActive ? "<#00E676>●</#00E676> " : "")
+                + "<white>" + TextUtil.escape(autoLabel) + "</white>");
+        String autoPreview = actualRank.getPrefix() + " " + actualRank.getNameColorTag()
+                + TextUtil.escape(player.getName()) + actualRank.getNameColorCloseTag();
+        Component autoTooltip = TextUtil.parse(lm("dialog.settings_prefix_tooltip", player),
+                Placeholder.parsed("preview", autoPreview),
+                Placeholder.unparsed("status", autoActive ? activeWord : unlockedWord));
+
+        buttons.add(ActionButton.builder(autoBtnLabel)
+                .width(135)
+                .tooltip(autoTooltip)
+                .action(DialogAction.customClick((v, a) -> {
+                    if (a instanceof Player p) {
+                        applyDisplayPrefix(p, "auto");
+                        openPrefixMenuJava(p);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        for (RankGroup rank : RankGroup.values()) {
+            boolean unlocked = plugin.getPermissionService().isDisplayPrefixUnlocked(player, rank);
+            boolean active = rank.getGroupName().equalsIgnoreCase(activeId);
+
+            String rawLabel = unlocked
+                    ? rank.getPrefix()
+                    : "<gray>" + TextUtil.escape(rank.getDisplayName()) + " (" + TextUtil.escape(lockedWord) + ")</gray>";
+            Component label = TextUtil.parse((active ? "<#00E676>●</#00E676> " : "") + rawLabel);
+            String preview = rank.getPrefix() + " " + rank.getNameColorTag()
+                    + TextUtil.escape(player.getName()) + rank.getNameColorCloseTag();
+            String stateWord = active ? activeWord : (unlocked ? unlockedWord : lockedWord);
+            Component tooltip = TextUtil.parse(lm("dialog.settings_prefix_tooltip", player),
+                    Placeholder.parsed("preview", preview),
+                    Placeholder.unparsed("status", stateWord));
+
+            buttons.add(ActionButton.builder(label)
+                    .width(135)
+                    .tooltip(tooltip)
+                    .action(DialogAction.customClick((v, a) -> {
+                        if (a instanceof Player p) {
+                            if (!plugin.getPermissionService().isDisplayPrefixUnlocked(p, rank)) {
+                                plugin.getMessageService().sendKey(p, "settings.prefix_locked",
+                                        Placeholder.unparsed("rank", rank.getDisplayName()));
+                                openPrefixMenuJava(p);
+                                return;
+                            }
+                            applyDisplayPrefix(p, rank.getGroupName());
+                            openPrefixMenuJava(p);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+
+        buttons.add(DialogButtons.backButton(plugin, player, 135, () -> openMain(player)));
+
+        DialogBase base = DialogBase.builder(Component.text(lm("dialog.settings_prefix_title", player), NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(body)))
+                .build();
+        ActionButton close = DialogButtons.closeButton(plugin, player, 135);
+        Dialog dialog = Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons, close, 3)));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens the Bedrock 7+1 compliant SimpleForm Rank Prefix switcher.
+     */
+    private void openPrefixMenuBedrock(@NotNull Player player) {
+        PlayerData data = plugin.getPlayerDataManager().getOrCreate(player);
+        RankGroup actualRank = plugin.getPermissionService().resolveHighestGroup(player);
+        String activeId = plugin.getPermissionService().getEffectiveDisplayPrefixId(player, data);
+        String autoLabel = lm("dialog.settings_prefix_auto", player);
+        String activeWord = lm("dialog.settings_prefix_active", player);
+        String lockedWord = lm("dialog.settings_prefix_locked", player);
+
+        String currentLabel;
+        if ("auto".equalsIgnoreCase(activeId)) {
+            currentLabel = autoLabel;
+        } else {
+            RankGroup activeGroup = RankGroup.fromName(activeId);
+            currentLabel = activeGroup != null ? activeGroup.getDisplayName() : actualRank.getDisplayName();
+        }
+
+        String rawBody = lm("dialog.settings_prefix_body", player)
+                .replace("<current>", currentLabel)
+                .replace("<rank>", actualRank.getDisplayName());
+
+        RankGroup[] ranks = RankGroup.values();
+        SimpleForm.Builder fb = SimpleForm.builder()
+                .title(BedrockColorUtil.sanitizeTitleText(lm("dialog.settings_prefix_title", player)))
+                .content(BedrockColorUtil.sanitizeBodyText(rawBody));
+
+        boolean autoActive = "auto".equalsIgnoreCase(activeId);
+        fb.button(BedrockColorUtil.sanitizeButtonText(autoLabel + (autoActive ? " (" + activeWord + ")" : "")));
+        for (RankGroup rank : ranks) {
+            boolean unlocked = plugin.getPermissionService().isDisplayPrefixUnlocked(player, rank);
+            boolean active = rank.getGroupName().equalsIgnoreCase(activeId);
+            String status = active ? " (" + activeWord + ")" : (unlocked ? "" : " (" + lockedWord + ")");
+            fb.button(BedrockColorUtil.sanitizeButtonText(rank.getDisplayName() + status));
+        }
+        fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.back", player)));
+        fb.closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player));
+        fb.validResultHandler(res -> {
+            int idx = res.clickedButtonId();
+            if (idx == 0) {
+                applyDisplayPrefix(player, "auto");
+                openPrefixMenuBedrock(player);
+                return;
+            }
+            int rankIdx = idx - 1;
+            if (rankIdx >= 0 && rankIdx < ranks.length) {
+                RankGroup chosen = ranks[rankIdx];
+                if (!plugin.getPermissionService().isDisplayPrefixUnlocked(player, chosen)) {
+                    plugin.getMessageService().sendKey(player, "settings.prefix_locked",
+                            Placeholder.unparsed("rank", chosen.getDisplayName()));
+                    openPrefixMenuBedrock(player);
+                    return;
+                }
+                applyDisplayPrefix(player, chosen.getGroupName());
+                openPrefixMenuBedrock(player);
+            } else {
+                openMain(player);
+            }
+        });
+        BedrockFormHook.sendForm(player, fb.build());
+    }
+
+    /*
+     * Saves the player's chosen cosmetic display prefix and immediately refreshes Tab, Nametag, and Scoreboard.
+     */
+    private void applyDisplayPrefix(@NotNull Player player, @NotNull String prefixId) {
+        PlayerData data = plugin.getPlayerDataManager().getOrCreate(player);
+        data.setSelectedDisplayPrefix(prefixId);
+        saveAndChime(player, data);
+        plugin.getTabNametagManager().updatePlayer(player);
+        plugin.getScoreboardManager().updatePlayer(player);
     }
 
     /*

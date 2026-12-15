@@ -78,7 +78,7 @@ public final class GuildDialogMenu {
         List<Guild> invites = guildManager.getPendingInvites(player.getUniqueId());
         List<ActionButton> buttons = new ArrayList<>();
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.NETHERITE_SWORD,
-                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_create", player), NamedTextColor.GREEN)))
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_create", player), NamedTextColor.WHITE)))
                 .width(180)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
@@ -88,7 +88,7 @@ public final class GuildDialogMenu {
                 .build());
 
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.PAPER,
-                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_invites", player) + " (" + invites.size() + ")", NamedTextColor.YELLOW)))
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_invites", player) + " (" + invites.size() + ")", NamedTextColor.WHITE)))
                 .width(180)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
@@ -98,7 +98,7 @@ public final class GuildDialogMenu {
                 .build());
 
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.COMPASS,
-                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_browse", player), NamedTextColor.AQUA)))
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_browse", player), NamedTextColor.WHITE)))
                 .width(180)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
@@ -108,7 +108,7 @@ public final class GuildDialogMenu {
                 .build());
 
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.NETHER_STAR,
-                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_top", player), NamedTextColor.GOLD)))
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_top", player), NamedTextColor.WHITE)))
                 .width(180)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
@@ -133,7 +133,7 @@ public final class GuildDialogMenu {
      */
     private void openJavaLobby(@NotNull Player player, @NotNull Guild guild) {
         CurrencyDefinition cur = plugin.getEconomyManager().getPrimaryCurrency();
-        String title = "[" + guild.getTag() + "] " + guild.getName();
+        String title = guild.getTag();
         Component body = TextUtil.parse(plugin.getLanguageManager().getRaw("dialog.guild_lobby_body", player),
                 Placeholder.unparsed("tier", String.valueOf(guild.getTier())),
                 Placeholder.unparsed("exp", guild.getExp() + "/" + guild.getRequiredExpForNextTier()),
@@ -155,7 +155,7 @@ public final class GuildDialogMenu {
                 .build());
 
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.GOLD_INGOT,
-                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_bank", player), NamedTextColor.GOLD)))
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_bank", player), NamedTextColor.WHITE)))
                 .width(175)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
@@ -165,7 +165,7 @@ public final class GuildDialogMenu {
                 .build());
 
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.RED_BED,
-                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_home", player), NamedTextColor.GREEN)))
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_home", player), NamedTextColor.WHITE)))
                 .width(175)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
@@ -176,7 +176,7 @@ public final class GuildDialogMenu {
                 .build());
 
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.NETHER_STAR,
-                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_cosmetics", player), NamedTextColor.LIGHT_PURPLE)))
+                        Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_cosmetics", player), NamedTextColor.WHITE)))
                 .width(175)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
@@ -207,7 +207,7 @@ public final class GuildDialogMenu {
 
         if (guild.isLeader(player.getUniqueId())) {
             buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.TNT,
-                            Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_disband", player), NamedTextColor.RED)))
+                            Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_disband", player), NamedTextColor.WHITE)))
                     .width(175)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
@@ -218,7 +218,7 @@ public final class GuildDialogMenu {
                     .build());
         } else {
             buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.IRON_DOOR,
-                            Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_leave", player), NamedTextColor.RED)))
+                            Component.text(plugin.getLanguageManager().getRaw("dialog.guild_btn_leave", player), NamedTextColor.WHITE)))
                     .width(175)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
@@ -282,7 +282,7 @@ public final class GuildDialogMenu {
         List<Guild> invites = guildManager.getPendingInvites(player.getUniqueId());
         List<ActionButton> buttons = new ArrayList<>();
         for (Guild g : invites) {
-            buttons.add(ActionButton.builder(Component.text("[" + g.getTag() + "] " + g.getName(), NamedTextColor.GREEN))
+            buttons.add(ActionButton.builder(Component.text(g.getTag(), NamedTextColor.WHITE))
                     .width(180)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
@@ -317,8 +317,10 @@ public final class GuildDialogMenu {
         for (GuildMember mem : sorted) {
             String roleName = plugin.getLanguageManager().getRaw(mem.getRole().getLangKey(), player);
             boolean online = Bukkit.getPlayer(mem.getPlayerUuid()) != null;
-            buttons.add(ActionButton.builder(Component.text(mem.getPlayerName() + " [" + roleName + "]",
-                            online ? NamedTextColor.GREEN : NamedTextColor.GRAY))
+            Component headSprite = SpriteResolver.renderPlayerHead(mem.getPlayerUuid(), mem.getPlayerName());
+            Component nameComp = Component.text(mem.getPlayerName() + " [" + roleName + "]",
+                    online ? NamedTextColor.GREEN : NamedTextColor.GRAY);
+            buttons.add(ActionButton.builder(headSprite.append(Component.space()).append(nameComp))
                     .width(180)
                     .tooltip(Component.text("K/D: " + mem.getKills() + "/" + mem.getDeaths(), NamedTextColor.GRAY))
                     .action(DialogAction.customClick((view, audience) -> {
@@ -519,7 +521,7 @@ public final class GuildDialogMenu {
                             ? plugin.getLanguageManager().getRaw("dialog.guild_empty_list", player)
                             : plugin.getLanguageManager().getRaw("dialog.guild_browse_body", player)));
             for (Guild g : list.stream().limit(15).toList()) {
-                fb.button(BedrockColorUtil.sanitizeButtonText("[" + g.getTag() + "] " + g.getName() + " (T" + g.getTier() + ")"));
+                fb.button(BedrockColorUtil.sanitizeButtonText(g.getTag() + " (Lv." + g.getTier() + ")"));
             }
             fb.button(BedrockColorUtil.sanitizeButtonText(plugin.getLanguageManager().getRaw("dialog.back", player)));
             fb.closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player));
@@ -541,10 +543,10 @@ public final class GuildDialogMenu {
 
         List<ActionButton> buttons = new ArrayList<>();
         for (Guild g : list.stream().limit(15).toList()) {
-            Component tip = TextUtil.parse("<white>[" + TextUtil.escape(g.getTag()) + "] " + TextUtil.escape(g.getName()) + "</white>\n"
+            Component tip = TextUtil.parse("<white>" + TextUtil.escape(g.getTag()) + "</white>\n"
                     + "<gray>Tier: <white>" + g.getTier() + "</white> | Members: <white>" + g.getMemberCount() + "/" + g.getMaxMembers() + "</white>\n"
                     + "KDR: <white>" + g.getFormattedKdr() + "</white> | Open: <white>" + (g.isOpenJoin() ? "ON" : "OFF") + "</white></gray>");
-            buttons.add(ActionButton.builder(Component.text("[" + g.getTag() + "] " + g.getName(), NamedTextColor.WHITE))
+            buttons.add(ActionButton.builder(Component.text(g.getTag(), NamedTextColor.WHITE))
                     .width(180)
                     .tooltip(tip)
                     .action(DialogAction.customClick((view, audience) -> {
@@ -724,7 +726,7 @@ public final class GuildDialogMenu {
      */
     private void openBedrockLobby(@NotNull Player player, @NotNull Guild guild) {
         CurrencyDefinition cur = plugin.getEconomyManager().getPrimaryCurrency();
-        String title = BedrockColorUtil.sanitizeTitleText("[" + guild.getTag() + "] " + guild.getName());
+        String title = BedrockColorUtil.sanitizeTitleText(guild.getTag());
         String content = BedrockColorUtil.sanitizeBodyText(
                 "§7Tier: §f" + guild.getTier() + " (" + guild.getProgressPercent() + "%)\n"
                         + "§7Members: §f" + guild.getMemberCount() + "/" + guild.getMaxMembers() + "\n"
