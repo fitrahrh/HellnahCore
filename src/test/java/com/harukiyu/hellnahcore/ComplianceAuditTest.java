@@ -135,6 +135,16 @@ public final class ComplianceAuditTest {
         assertEquals(0L, TextUtil.parseDurationSeconds("0"));
         assertEquals(-1L, TextUtil.parseDurationSeconds("invalid"));
         assertEquals("ꜱᴜʀᴠɪᴠᴀʟ ᴍɪx", TextUtil.toSmallCaps("Survival Mix"));
+        assertEquals("OWNER", TextUtil.fromSmallCaps("ᴏᴡɴᴇʀ"));
+        assertTrue(RankGroup.OWNER.getBedrockPrefix().contains("OWNER"));
+        net.kyori.adventure.text.Component clickable = net.kyori.adventure.text.Component.text("Harukiyu: Hello")
+                .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand("/msg Harukiyu "));
+        net.kyori.adventure.text.Component converted = TextUtil.toSmallCapsComponent(clickable);
+        assertEquals("ʜᴀʀᴜᴋɪʏᴜ: ʜᴇʟʟᴏ", TextUtil.plain(converted));
+        assertEquals(net.kyori.adventure.text.event.ClickEvent.suggestCommand("/msg Harukiyu "), converted.clickEvent());
+        assertEquals("OWNER Harukiyu » Hello", TextUtil.plain(
+                BedrockColorUtil.sanitizeChatComponentForBedrock(
+                        net.kyori.adventure.text.Component.text("ᴏᴡɴᴇʀ Harukiyu ▷ Hello"))));
     }
 
     /*

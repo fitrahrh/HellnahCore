@@ -82,11 +82,12 @@ public final class ChatFormatManager implements Listener {
                 + "<gray>Level: <#FFFFF0>Lv. " + plugin.getLevelManager().getLevel(sender.getUniqueId()) + "✩</#FFFFF0></gray>\n"
                 + "<gray>Kills: <#FFFFF0>%statistic_player_kills%</#FFFFF0> <dark_gray>|</dark_gray> Deaths: <#FFFFF0>%statistic_deaths%</#FFFFF0></gray>\n"
                 + "<yellow>Click to send a private message</yellow>";
-        Component javaComp = baseComp
+        Component javaComp = TextUtil.toSmallCapsComponent(baseComp
                 .hoverEvent(HoverEvent.showText(TextUtil.parse(PlaceholderAPIHook.setPlaceholders(sender, hoverRaw))))
-                .clickEvent(ClickEvent.suggestCommand("/msg " + sender.getName() + " "));
+                .clickEvent(ClickEvent.suggestCommand("/msg " + sender.getName() + " ")));
+        Component bedrockComp = BedrockColorUtil.sanitizeChatComponentForBedrock(baseComp);
 
-        Bukkit.getConsoleSender().sendMessage(baseComp);
+        Bukkit.getConsoleSender().sendMessage(TextUtil.fromSmallCapsComponent(baseComp));
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             PlayerData viewerData = plugin.getPlayerDataManager().get(viewer.getUniqueId());
             if (viewerData != null && !viewerData.isPublicChatEnabled()
@@ -94,7 +95,7 @@ public final class ChatFormatManager implements Listener {
                 continue;
             }
             if (BedrockFormHook.isBedrockPlayer(viewer)) {
-                viewer.sendMessage(BedrockColorUtil.sanitizeChatComponentForBedrock(baseComp));
+                viewer.sendMessage(bedrockComp);
             } else {
                 viewer.sendMessage(javaComp);
             }

@@ -87,7 +87,8 @@ public final class MessageService {
     }
 
     /*
-     * Parses placeholders and MiniMessage then delivers with Bedrock Mojangles safety when needed.
+     * Parses placeholders and MiniMessage then delivers Small Caps to Java clients
+     * and Mojangles-safe normal text to Bedrock clients and console.
      */
     public void sendRaw(@NotNull CommandSender sender,
                         @NotNull String rawMiniMessage,
@@ -95,8 +96,14 @@ public final class MessageService {
         Player player = sender instanceof Player p ? p : null;
         String parsed = PlaceholderAPIHook.setPlaceholders(player, rawMiniMessage);
         Component component = TextUtil.parse(parsed, resolvers);
-        if (player != null && BedrockFormHook.isBedrockPlayer(player)) {
-            component = BedrockColorUtil.sanitizeChatComponentForBedrock(component);
+        if (player != null) {
+            if (BedrockFormHook.isBedrockPlayer(player)) {
+                component = BedrockColorUtil.sanitizeChatComponentForBedrock(component);
+            } else {
+                component = TextUtil.toSmallCapsComponent(component);
+            }
+        } else {
+            component = TextUtil.fromSmallCapsComponent(component);
         }
         sender.sendMessage(component);
     }

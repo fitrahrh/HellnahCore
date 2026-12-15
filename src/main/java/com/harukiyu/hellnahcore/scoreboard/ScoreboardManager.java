@@ -7,6 +7,7 @@ import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
 import com.harukiyu.hellnahcore.hook.PlaceholderAPIHook;
+import com.harukiyu.hellnahcore.permission.RankGroup;
 import com.harukiyu.hellnahcore.ui.SpriteResolver;
 import com.harukiyu.hellnahcore.util.TextUtil;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
@@ -228,29 +229,17 @@ public final class ScoreboardManager implements Listener {
             String guildVal = guild != null
                     ? "<#FFB703>" + TextUtil.escape(guild.getTag()) + "</#FFB703>"
                     : "<gray>" + TextUtil.escape(bedrock ? noneLabel : TextUtil.toSmallCaps(noneLabel)) + "</gray>";
-            String icon = bedrock ? "<#FFB703>*</#FFB703>" : "<#FFB703>⚐</#FFB703>";
-            String label = bedrock ? "Guild:" : "ɢᴜɪʟᴅ:";
+            String lineRaw = bedrock
+                    ? " <gray>Guild:</gray> " + guildVal
+                    : " <#FFB703>⚐</#FFB703> <gray>ɢᴜɪʟᴅ:</gray> " + guildVal;
             if (!statsBlock.isEmpty() || hasPlayerBlock) {
                 lines.add(Component.empty());
             }
-            lines.add(formatLine(bedrock, " " + icon + " <gray>" + label + "</gray> " + guildVal));
+            lines.add(formatLine(bedrock, lineRaw));
             hasGuildLine = true;
         }
 
         List<Component> claimLandBlock = new ArrayList<>();
-        if (data.isScoreboardColumnVisible(COL_CLAIM)) {
-            String claimVal = PlaceholderAPIHook.setPlaceholders(player, "%griefprevention_remainingclaims_formatted%");
-            if (claimVal.equals("%griefprevention_remainingclaims_formatted%") || claimVal.isBlank()) {
-                claimVal = "0";
-            }
-            if (bedrock) {
-                claimLandBlock.add(formatLine(true, " <gray>Claim:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>"));
-            } else {
-                Component sprite = SpriteResolver.renderItemSprite(player, Material.DIRT);
-                Component text = TextUtil.parse(SHADOW_OPEN + "<gray>ᴄʟᴀɪᴍ:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>" + SHADOW_CLOSE);
-                claimLandBlock.add(Component.space().append(sprite).append(Component.space()).append(text));
-            }
-        }
         if (data.isScoreboardColumnVisible(COL_LANDS)) {
             String owner = PlaceholderAPIHook.setPlaceholders(player, "%griefprevention_currentclaim_ownername%");
             if (owner.equals("%griefprevention_currentclaim_ownername%") || owner.isBlank()
@@ -266,6 +255,19 @@ public final class ScoreboardManager implements Listener {
                 claimLandBlock.add(Component.space().append(sprite).append(Component.space()).append(text));
             }
         }
+        if (data.isScoreboardColumnVisible(COL_CLAIM)) {
+            String claimVal = PlaceholderAPIHook.setPlaceholders(player, "%griefprevention_remainingclaims_formatted%");
+            if (claimVal.equals("%griefprevention_remainingclaims_formatted%") || claimVal.isBlank()) {
+                claimVal = "0";
+            }
+            if (bedrock) {
+                claimLandBlock.add(formatLine(true, " <gray>Claim:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>"));
+            } else {
+                Component sprite = SpriteResolver.renderItemSprite(player, Material.DIRT);
+                Component text = TextUtil.parse(SHADOW_OPEN + "<gray>ᴄʟᴀɪᴍ:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>" + SHADOW_CLOSE);
+                claimLandBlock.add(Component.space().append(sprite).append(Component.space()).append(text));
+            }
+        }
 
         if ((hasGuildLine || !statsBlock.isEmpty() || hasPlayerBlock) && !claimLandBlock.isEmpty()) {
             lines.add(Component.empty());
@@ -276,7 +278,7 @@ public final class ScoreboardManager implements Listener {
             if (lines.size() > 1) {
                 lines.add(Component.empty());
             }
-            String footer = bedrock ? " <#ff2a2a>www.hellnah.id</#ff2a2a>" : " <#ff2a2a>ᴡᴡᴡ.ʜᴇʟʟɴᴀʜ.ɪᴅ</#ff2a2a>";
+            String footer = bedrock ? "    <#ff2a2a>store.hellnah.id</#ff2a2a>" : "    <#ff2a2a>ꜱᴛᴏʀᴇ.ʜᴇʟʟɴᴀʜ.ɪᴅ</#ff2a2a>";
             lines.add(formatLine(bedrock, footer));
         }
 
@@ -297,8 +299,9 @@ public final class ScoreboardManager implements Listener {
      * Resolves a player's effective cosmetic MiniMessage rank prefix from the 29-rank RankGroup hierarchy.
      */
     private @NotNull String resolveDisplayPrefix(@NotNull Player player, boolean bedrock) {
-        String prefix = plugin.getPermissionService().resolveDisplayGroup(
-                player, plugin.getPlayerDataManager().get(player.getUniqueId())).getPrefix();
+        RankGroup displayRank = plugin.getPermissionService().resolveDisplayGroup(
+                player, plugin.getPlayerDataManager().get(player.getUniqueId()));
+        String prefix = bedrock ? displayRank.getBedrockPrefix() : displayRank.getPrefix();
         return PlaceholderAPIHook.setPlaceholders(player, prefix);
     }
 }

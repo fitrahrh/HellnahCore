@@ -417,7 +417,7 @@ dialog:
   level_up_subtitle: "<white>You reached <yellow>Lv. <level>✩</yellow></white>"
   quest_title: "Daily Quests"
   quest_body: "<gray>Complete 6 daily quests (focus 1 active quest & 1 BossBar).</gray>\n<gray>Completed Today: <green><done>/<total></green> - Active: <yellow><active></yellow></gray>"
-  quest_detail_body: "<white><desc></white>\n<gray>Progress: <yellow><progress>/<target></yellow></gray>\n<gray>Money Reward: <green><money></green> - Level EXP: <aqua>+<level_exp></aqua></gray>\n<gray>Guild Reward: <gold><guild_exp></gold></gray>\n<gray>Vanilla Items: <white><items></white></gray>"
+  quest_detail_body: "<white><desc></white>\n<gray>Progress: <yellow><progress>/<target></yellow></gray>\n\n<gold>Rewards:</gold>\n<gray>Money <green><money></green>, Level EXP <aqua>+<level_exp></aqua><guild_exp></gray><items_line>"
   quest_bossbar: "<#FFD166>Quest: <#FFFFF0><quest></#FFFFF0> <#00E676>(<progress>/<target>)</#00E676>"
   quest_status_active: "ACTIVE"
   quest_status_done: "DONE"

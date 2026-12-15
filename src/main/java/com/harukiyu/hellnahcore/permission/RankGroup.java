@@ -1,5 +1,6 @@
 package com.harukiyu.hellnahcore.permission;
 
+import com.harukiyu.hellnahcore.util.TextUtil;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -181,6 +182,13 @@ public enum RankGroup {
      */
     public @NotNull String getPrefix() {
         return prefix;
+    }
+
+    /*
+     * Returns the Bedrock-friendly MiniMessage prefix with standard ASCII letters instead of Small Caps.
+     */
+    public @NotNull String getBedrockPrefix() {
+        return TextUtil.fromSmallCaps(prefix);
     }
 
     /*

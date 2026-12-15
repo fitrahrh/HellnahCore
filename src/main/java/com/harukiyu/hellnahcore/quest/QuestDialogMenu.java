@@ -70,13 +70,13 @@ public final class QuestDialogMenu {
             if (def == null) {
                 continue;
             }
-            String badge = switch (entry.getStatus()) {
-                case ACTIVE -> "<#FFB703>[" + lm("dialog.quest_status_active", player) + "]</#FFB703> ";
-                case COMPLETED -> "<#00E676>[" + lm("dialog.quest_status_done", player) + "]</#00E676> ";
-                case AVAILABLE -> "<gray>[" + lm("dialog.quest_status_avail", player) + "]</gray> ";
+            String nameFormatted = switch (entry.getStatus()) {
+                case ACTIVE -> "<#00E676>" + TextUtil.escape(def.name()) + "</#00E676>";
+                case COMPLETED -> "<gray>[" + lm("dialog.quest_status_done", player) + "] " + TextUtil.escape(def.name()) + "</gray>";
+                case AVAILABLE -> "<white>" + TextUtil.escape(def.name()) + "</white>";
             };
             Component label = SpriteResolver.createButtonLabel(player, def.icon(),
-                    TextUtil.parse(badge + "<white>" + TextUtil.escape(def.name()) + "</white>"));
+                    TextUtil.parse(nameFormatted));
             String localizedDesc = def.getDescription(langCode);
             String tipRaw = "<white>" + TextUtil.escape(def.name()) + "</white>\n"
                     + "<gray>" + TextUtil.escape(localizedDesc) + "</gray>\n"
@@ -119,12 +119,12 @@ public final class QuestDialogMenu {
                 continue;
             }
             defs.add(def);
-            String st = switch (entry.getStatus()) {
-                case ACTIVE -> lm("dialog.quest_status_active", player);
-                case COMPLETED -> lm("dialog.quest_status_done", player);
-                case AVAILABLE -> lm("dialog.quest_status_avail", player);
+            String labelText = switch (entry.getStatus()) {
+                case ACTIVE -> def.name() + " (" + lm("dialog.quest_status_active", player) + ")";
+                case COMPLETED -> def.name() + " (" + lm("dialog.quest_status_done", player) + ")";
+                case AVAILABLE -> def.name();
             };
-            fb.button(BedrockColorUtil.sanitizeButtonText(def.name() + " (" + st + ")"),
+            fb.button(BedrockColorUtil.sanitizeButtonText(labelText),
                     FormImage.Type.URL, BedrockColorUtil.materialTexture(def.icon()));
         }
         fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.close", player)));
@@ -145,10 +145,14 @@ public final class QuestDialogMenu {
      */
     private void openDetail(@NotNull Player player, @NotNull PlayerQuestEntry entry, @NotNull QuestDefinition def) {
         CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
-        String itemsText = def.rewardItems().isEmpty() ? "-" : String.join(", ", def.rewardItems());
-        String guildNote = plugin.getGuildManager().getPlayerGuild(player.getUniqueId()) != null
-                ? "+" + def.rewardGuildExp() + " Guild EXP"
-                : "+" + def.rewardGuildExp() + " Guild EXP (" + lm("dialog.quest_no_guild_warn", player) + ")";
+        boolean hasGuild = plugin.getGuildManager().getPlayerGuild(player.getUniqueId()) != null;
+        String guildPart = (hasGuild && def.rewardGuildExp() > 0)
+                ? ", Guild EXP <gold>+" + def.rewardGuildExp() + "</gold>"
+                : "";
+        String formattedItems = formatRewardItems(def.rewardItems());
+        String itemsLine = formattedItems.isEmpty()
+                ? ""
+                : "\n<white>" + TextUtil.escape(formattedItems) + "</white>";
 
         String langCode = plugin.getLanguageManager().getEffectiveLanguage(player).code();
         Component bodyComp = TextUtil.parse(lm("dialog.quest_detail_body", player),
@@ -157,8 +161,8 @@ public final class QuestDialogMenu {
                 Placeholder.unparsed("target", String.valueOf(def.targetCount())),
                 Placeholder.unparsed("money", primary.format(def.rewardMoney())),
                 Placeholder.unparsed("level_exp", String.valueOf(def.rewardLevelExp())),
-                Placeholder.unparsed("guild_exp", guildNote),
-                Placeholder.unparsed("items", itemsText));
+                Placeholder.parsed("guild_exp", guildPart),
+                Placeholder.parsed("items_line", itemsLine));
 
         PlayerQuestEntry currentActive = questManager.getActiveQuest(player);
         boolean anotherActive = currentActive != null && !currentActive.getQuestId().equals(entry.getQuestId());
@@ -264,6 +268,52 @@ public final class QuestDialogMenu {
             }
         });
         BedrockFormHook.sendForm(player, fb.build());
+    }
+
+    /*
+     * Formats raw MATERIAL:AMOUNT reward entries into readable Title Case strings (e.g. Experience Bottle x4).
+     */
+    private static @NotNull String formatRewardItems(@NotNull List<String> rawItems) {
+        if (rawItems.isEmpty()) {
+            return "";
+        }
+        List<String> formatted = new ArrayList<>(rawItems.size());
+        for (String item : rawItems) {
+            if (item == null || item.isBlank()) {
+                continue;
+            }
+            String[] parts = item.split(":");
+            String matRaw = parts[0].trim();
+            int amount = 1;
+            if (parts.length >= 2) {
+                try {
+                    amount = Math.max(1, Integer.parseInt(parts[1].trim()));
+                } catch (NumberFormatException ignored) {
+                    amount = 1;
+                }
+            }
+            Material mat = Material.matchMaterial(matRaw);
+            String prettyName = mat != null ? SpriteResolver.formatMaterialName(mat) : formatRawMaterialKey(matRaw);
+            formatted.add(prettyName + " x" + amount);
+        }
+        return String.join(", ", formatted);
+    }
+
+    /*
+     * Converts an underscore-delimited material identifier to Title Case as a fallback.
+     */
+    private static @NotNull String formatRawMaterialKey(@NotNull String raw) {
+        String[] words = raw.toLowerCase(java.util.Locale.ROOT).split("_");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < words.length; i++) {
+            if (i > 0) {
+                sb.append(' ');
+            }
+            if (!words[i].isEmpty()) {
+                sb.append(Character.toUpperCase(words[i].charAt(0))).append(words[i].substring(1));
+            }
+        }
+        return sb.toString();
     }
 
     /*

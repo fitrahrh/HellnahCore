@@ -417,7 +417,7 @@ dialog:
   level_up_subtitle: "<white>Anda mencapai <yellow>Lv. <level>✩</yellow></white>"
   quest_title: "Quest Harian"
   quest_body: "<gray>Selesaikan 6 quest harian (fokus 1 quest aktif & 1 BossBar).</gray>\n<gray>Selesai Hari Ini: <green><done>/<total></green> - Aktif: <yellow><active></yellow></gray>"
-  quest_detail_body: "<white><desc></white>\n<gray>Progres: <yellow><progress>/<target></yellow></gray>\n<gray>Hadiah Uang: <green><money></green> - Level EXP: <aqua>+<level_exp></aqua></gray>\n<gray>Hadiah Guild: <gold><guild_exp></gold></gray>\n<gray>Item Vanilla: <white><items></white></gray>"
+  quest_detail_body: "<white><desc></white>\n<gray>Progres: <yellow><progress>/<target></yellow></gray>\n\n<gold>Hadiah:</gold>\n<gray>Money <green><money></green>, Level EXP <aqua>+<level_exp></aqua><guild_exp></gray><items_line>"
   quest_bossbar: "<#FFD166>Quest: <#FFFFF0><quest></#FFFFF0> <#00E676>(<progress>/<target>)</#00E676>"
   quest_status_active: "AKTIF"
   quest_status_done: "SELESAI"

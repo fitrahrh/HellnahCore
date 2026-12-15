@@ -173,7 +173,7 @@ public final class TabNametagManager implements Listener {
             }
 
             Guild guild = plugin.getGuildManager().getPlayerGuild(target.getUniqueId());
-            Component prefixComp = TextUtil.parse(rank.getPrefix() + " ");
+            Component prefixComp = TextUtil.parse((bedrock ? rank.getBedrockPrefix() : rank.getPrefix()) + " ");
             Component suffixComp = guild != null
                     ? TextUtil.parse(guild.formatStyledSuffix(bedrock))
                     : Component.empty();

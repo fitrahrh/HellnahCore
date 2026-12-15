@@ -1,5 +1,6 @@
 package com.harukiyu.hellnahcore.hook;
 
+import com.harukiyu.hellnahcore.util.TextUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -227,20 +228,20 @@ public final class BedrockColorUtil {
     }
 
     /*
-     * Replaces non-Mojangles Unicode glyphs inside chat, nametag, scoreboard, or actionbar components.
+     * Replaces non-Mojangles Unicode glyphs and Small Caps inside chat, nametag, scoreboard, or actionbar components.
      */
     public static @NotNull Component sanitizeChatComponentForBedrock(@NotNull Component component) {
-        return component.replaceText(BEDROCK_CHAT_REPLACER);
+        return TextUtil.fromSmallCapsComponent(component.replaceText(BEDROCK_CHAT_REPLACER));
     }
 
     /*
-     * Replaces non-Mojangles symbols inside raw legacy strings for Bedrock compatibility.
+     * Replaces non-Mojangles symbols and Small Caps inside raw legacy strings for Bedrock compatibility.
      */
     public static @NotNull String cleanBedrockSymbols(@Nullable String text) {
         if (text == null) {
             return "";
         }
-        return text
+        return TextUtil.fromSmallCaps(text)
                 .replace("▷", "»")
                 .replace("◁", "«")
                 .replace("►", "»")
