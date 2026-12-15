@@ -249,9 +249,12 @@ public final class KitManager {
             return false;
         }
         List<ItemStack> snapshot = new ArrayList<>();
-        for (ItemStack stack : admin.getInventory().getStorageContents()) {
-            if (stack != null && !stack.getType().isAir()) {
-                snapshot.add(new ItemStack(stack.getType(), stack.getAmount()));
+        ItemStack[] contents = admin.getInventory().getStorageContents();
+        if (contents != null) {
+            for (ItemStack stack : contents) {
+                if (stack != null && !stack.getType().isAir()) {
+                    snapshot.add(new ItemStack(stack.getType(), stack.getAmount()));
+                }
             }
         }
         if (snapshot.isEmpty()) {

@@ -7,6 +7,8 @@ import com.harukiyu.hellnahcore.permission.RankGroup;
 import com.harukiyu.hellnahcore.ranked.RankedDivision;
 import com.harukiyu.hellnahcore.shop.ShopBoostManager;
 import com.harukiyu.hellnahcore.util.TextUtil;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -15,11 +17,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /*
@@ -50,7 +54,7 @@ public final class ComplianceAuditTest {
                 if (!yaml.isString(key)) {
                     continue;
                 }
-                String value = yaml.getString(key, "");
+                String value = Objects.requireNonNullElse(yaml.getString(key), "");
                 boolean isFragment = key.startsWith("dialog.")
                         || key.startsWith("guild.role_")
                         || key.startsWith("scoreboard.value_")
@@ -157,12 +161,14 @@ public final class ComplianceAuditTest {
         assertFalse(rawQuests.contains("taruhan"), "quests.yml must replace 'taruhan' with natural block wording!");
 
         YamlConfiguration qYaml = YamlConfiguration.loadConfiguration(questsPath.toFile());
-        Set<String> questIds = qYaml.getConfigurationSection("quests").getKeys(false);
+        ConfigurationSection questsSec = qYaml.getConfigurationSection("quests");
+        assertNotNull(questsSec, "quests.yml must contain a 'quests' root section!");
+        Set<String> questIds = Objects.requireNonNull(questsSec).getKeys(false);
         assertEquals(150, questIds.size(), "quests.yml must contain exactly 150 daily quests!");
         for (String qid : questIds) {
-            assertFalse(qYaml.getString("quests." + qid + ".description-en", "").isBlank(),
+            assertFalse(Objects.requireNonNullElse(qYaml.getString("quests." + qid + ".description-en"), "").isBlank(),
                     "Missing English description for " + qid);
-            assertFalse(qYaml.getString("quests." + qid + ".description-id", "").isBlank(),
+            assertFalse(Objects.requireNonNullElse(qYaml.getString("quests." + qid + ".description-id"), "").isBlank(),
                     "Missing Indonesian description for " + qid);
         }
 
@@ -215,7 +221,7 @@ public final class ComplianceAuditTest {
                 String content = Files.readString(yml, StandardCharsets.UTF_8);
                 try {
                     loaded.loadFromString(content);
-                } catch (Exception ex) {
+                } catch (InvalidConfigurationException ex) {
                     throw new AssertionError("Failed to parse YAML resource: " + yml + " -> " + ex.getMessage(), ex);
                 }
             }

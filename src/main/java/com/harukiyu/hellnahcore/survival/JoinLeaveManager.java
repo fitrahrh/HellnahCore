@@ -75,7 +75,7 @@ public final class JoinLeaveManager implements Listener {
                 List<String> groups = sub.getStringList("groups").stream()
                         .map(g -> g.trim().toLowerCase(Locale.ROOT)).toList();
                 String msg = sub.getString("join", "");
-                if (!msg.isBlank()) {
+                if (msg != null && !msg.isBlank()) {
                     templates.put(key.toLowerCase(Locale.ROOT), new JoinTemplate(key, groups, msg));
                 }
             }

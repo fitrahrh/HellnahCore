@@ -223,7 +223,7 @@ public final class ScoreboardManager implements Listener {
 
         List<Component> worldBlock = new ArrayList<>();
         if (data.isScoreboardColumnVisible(COL_GUILD)) {
-            Guild guild = plugin.getGuildManager() != null ? plugin.getGuildManager().getPlayerGuild(player.getUniqueId()) : null;
+            Guild guild = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
             String noneLabel = plugin.getLanguageManager().getRaw("scoreboard.value_none", player);
             String guildVal = guild != null
                     ? "<#FFB703>[" + TextUtil.escape(guild.getTag()) + "]</#FFB703> <#FFFFF0>" + TextUtil.escape(guild.getName()) + "</#FFFFF0>"

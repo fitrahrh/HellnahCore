@@ -327,7 +327,7 @@ public final class SettingsDialogMenu {
                 .width(180)
                 .tooltip(Component.text(lm(tipKey, player), NamedTextColor.GRAY))
                 .action(DialogAction.customClick((v, a) -> {
-                    if (a instanceof Player p) {
+                    if (a instanceof Player) {
                         action.run();
                     }
                 }, DialogButtons.CALLBACK_OPTIONS))

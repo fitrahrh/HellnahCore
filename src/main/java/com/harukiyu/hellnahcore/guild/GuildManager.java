@@ -1303,17 +1303,4 @@ public final class GuildManager {
         }
         return Math.max(0, base + Math.round(player.getExp() * player.getExpToLevel()));
     }
-
-    /*
-     * Resets and sets a player's exact total vanilla experience points cleanly.
-     */
-    private static void setTotalExp(@NotNull Player player, int totalPoints) {
-        int safe = Math.max(0, totalPoints);
-        player.setExp(0.0f);
-        player.setLevel(0);
-        player.setTotalExperience(0);
-        if (safe > 0) {
-            player.giveExp(safe);
-        }
-    }
 }

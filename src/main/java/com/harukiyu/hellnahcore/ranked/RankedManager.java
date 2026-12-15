@@ -834,7 +834,7 @@ public final class RankedManager {
             s.setCurrentDiameter(nextD);
             WorldBorder wb = s.getVirtualBorder();
             if (wb != null) {
-                wb.setSize(nextD, java.util.concurrent.TimeUnit.SECONDS, 1L);
+                wb.changeSize(nextD, 20L);
             }
         }
         List<UUID> snapshot = new ArrayList<>(s.getAlivePlayers());

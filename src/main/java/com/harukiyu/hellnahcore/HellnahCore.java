@@ -91,6 +91,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.logging.Level;
 
 /*
  * Main plugin entrypoint for HellnahCore (Paper 26.3+ / Java 25).
@@ -172,7 +174,7 @@ public final class HellnahCore extends JavaPlugin {
     @Override
     public void onEnable() {
         this.configManager = new ConfigManager(this);
-        this.permissionService = new GroupPermissionService(getConfig().getString("server-id", "survival"));
+        this.permissionService = new GroupPermissionService(Objects.requireNonNullElse(getConfig().getString("server-id"), "survival"));
         this.vaultHook = new VaultHook();
         this.databaseManager = new DatabaseManager(this);
         this.playerDataManager = new PlayerDataManager(this, databaseManager);
@@ -244,7 +246,7 @@ public final class HellnahCore extends JavaPlugin {
         this.scoreboardManager.start();
         this.tabNametagManager.start();
 
-        getLogger().info("HellnahCore v" + getPluginMeta().getVersion() + " enabled cleanly on Paper 26.3!");
+        getLogger().log(Level.INFO, "HellnahCore v{0} enabled cleanly on Paper 26.3!", getPluginMeta().getVersion());
     }
 
     /*
@@ -308,7 +310,7 @@ public final class HellnahCore extends JavaPlugin {
      */
     public void reloadAll() {
         configManager.reloadAll();
-        permissionService.setServerId(getConfig().getString("server-id", "survival"));
+        permissionService.setServerId(Objects.requireNonNullElse(getConfig().getString("server-id"), "survival"));
         languageManager.reload();
         economyManager.reloadCurrencies();
         spawnManager.reload();
@@ -468,7 +470,7 @@ public final class HellnahCore extends JavaPlugin {
                 this.placeholderAPIHook.register();
                 getLogger().info("Registered PlaceholderAPI expansion (%hellnah_*%).");
             } catch (Throwable ex) {
-                getLogger().warning("PlaceholderAPI expansion registration failed: " + ex.getMessage());
+                getLogger().log(Level.WARNING, "PlaceholderAPI expansion registration failed: {0}", ex.getMessage());
             }
         }
     }

@@ -7,7 +7,6 @@ import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.guild.GuildMember;
 import com.harukiyu.hellnahcore.language.Language;
 import com.harukiyu.hellnahcore.ranked.RankedDivision;
-import com.harukiyu.hellnahcore.ranked.RankedManager;
 import com.harukiyu.hellnahcore.rtp.RtpDimension;
 import com.harukiyu.hellnahcore.util.TextUtil;
 import me.clip.placeholderapi.PlaceholderAPI;

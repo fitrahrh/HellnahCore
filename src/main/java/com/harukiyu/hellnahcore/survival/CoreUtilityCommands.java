@@ -469,7 +469,12 @@ public final class CoreUtilityCommands {
                 }
 
                 double radius = -1.0;
-                World targetWorld = sender instanceof Player p ? p.getWorld() : null;
+                World targetWorld = null;
+                Location origin = null;
+                if (source.getSender() instanceof Player p) {
+                    targetWorld = p.getWorld();
+                    origin = p.getLocation();
+                }
 
                 if (args.length >= 2) {
                     World parsedWorld = Bukkit.getWorld(args[1]);
@@ -497,17 +502,20 @@ public final class CoreUtilityCommands {
                 }
 
                 List<World> worlds = targetWorld != null ? List.of(targetWorld) : Bukkit.getWorlds();
-                Location origin = sender instanceof Player p ? p.getLocation() : null;
                 double radiusSq = radius > 0.0 ? radius * radius : -1.0;
 
                 int removed = 0;
                 for (World world : worlds) {
+                    if (world == null) {
+                        continue;
+                    }
                     for (Entity entity : world.getEntities()) {
-                        if (entity instanceof Player) {
+                        if (entity == null || entity instanceof Player) {
                             continue;
                         }
                         if (radiusSq > 0.0 && origin != null) {
-                            if (origin.getWorld() == null || !origin.getWorld().equals(world)) {
+                            World originWorld = origin.getWorld();
+                            if (originWorld == null || !originWorld.equals(world)) {
                                 continue;
                             }
                             if (entity.getLocation().distanceSquared(origin) > radiusSq) {
@@ -594,10 +602,7 @@ public final class CoreUtilityCommands {
             if (entity.getType() != exactType) {
                 return false;
             }
-            if (entity instanceof Tameable tame && tame.isTamed()) {
-                return false;
-            }
-            return true;
+            return !(entity instanceof Tameable tame && tame.isTamed());
         }
 
         boolean protectedEntity = entity.customName() != null
