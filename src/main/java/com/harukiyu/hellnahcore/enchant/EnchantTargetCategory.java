@@ -4,8 +4,10 @@ import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Set;
+
 /*
- * Defines vanilla weapon, tool, and armor compatibility rules for Upgrades and Custom Enchantments.
+ * Defines vanilla weapon, tool, fishing rod, and armor compatibility rules for Upgrades and Custom Enchantments.
  */
 public enum EnchantTargetCategory {
 
@@ -64,6 +66,41 @@ public enum EnchantTargetCategory {
     }
 
     /*
+     * Returns true if the given Material matches any AdvancedEnchantments applies tag in the provided set.
+     */
+    public static boolean matchesAeApplies(@Nullable Material mat, @NotNull Set<String> appliesTags) {
+        if (mat == null || mat.isAir() || appliesTags.isEmpty()) {
+            return false;
+        }
+        for (String tag : appliesTags) {
+            if (tag == null) {
+                continue;
+            }
+            boolean matched = switch (tag) {
+                case "ALL_SWORD" -> isSword(mat) || isMace(mat);
+                case "ALL_AXE" -> isAxe(mat);
+                case "BOW" -> mat == Material.BOW;
+                case "CROSSBOW" -> mat == Material.CROSSBOW;
+                case "TRIDENT" -> mat == Material.TRIDENT;
+                case "ALL_PICKAXE" -> isPickaxe(mat);
+                case "ALL_SPADE" -> isShovel(mat);
+                case "ALL_HOE" -> isHoe(mat);
+                case "FISHING_ROD" -> mat == Material.FISHING_ROD;
+                case "ALL_ARMOR" -> isArmor(mat);
+                case "ALL_HELMET" -> isHelmet(mat);
+                case "ALL_CHESTPLATE" -> isChestplate(mat);
+                case "ALL_LEGGINGS" -> isLeggings(mat);
+                case "ALL_BOOTS" -> isBoots(mat);
+                default -> false;
+            };
+            if (matched) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /*
      * Returns true if the given Material can be upgraded (+1 to +10) and receive Custom Enchants.
      */
     public static boolean isUpgradeableItem(@Nullable Material mat) {
@@ -72,6 +109,7 @@ public enum EnchantTargetCategory {
         }
         return isSword(mat) || isAxe(mat) || isMace(mat)
                 || mat == Material.BOW || mat == Material.CROSSBOW || mat == Material.TRIDENT
+                || mat == Material.FISHING_ROD
                 || isPickaxe(mat) || isShovel(mat) || isHoe(mat)
                 || isArmor(mat);
     }

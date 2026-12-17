@@ -286,8 +286,8 @@ public final class EnchantTooltipManager {
         List<Component> lore = new ArrayList<>();
         String tierLine = "<gray>Tier: " + type.getGroup().getColorTag() + type.getGroup().getDisplayName()
                 + type.getGroup().getColorCloseTag() + "</gray>";
-        String targetLine = "<gray>" + (id ? "Target: " : "Target: ")
-                + "<#48CAE4>" + type.getTargetCategory().getLabel(id) + "</#48CAE4></gray>";
+        String targetLine = "<gray>Target: "
+                + "<#48CAE4>" + type.getTargetLabel(id) + "</#48CAE4></gray>";
         String quotaLine = "<gray>" + (id ? "Biaya Kuota: " : "Quota Cost: ")
                 + "<#FFFFF0>" + (id ? "1 Slot" : "1 Slot") + "</#FFFFF0></gray>";
 

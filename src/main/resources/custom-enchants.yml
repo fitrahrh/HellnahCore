@@ -83,51 +83,69 @@ blacksmith:
   default-queue-slots: 2
   extract-cost-money: 2500
   tiers:
-    SIMPLE:
-      duration-seconds: 60
+    COMMON:
+      duration-seconds: 45
+      success-chance: 90
+      money: 800
+      exp-levels: 4
+      materials:
+        - "BOOK:1"
+        - "LAPIS_LAZULI:6"
+        - "IRON_INGOT:4"
+    UNCOMMON:
+      duration-seconds: 90
       success-chance: 85
-      money: 1000
-      exp-levels: 5
+      money: 1500
+      exp-levels: 8
       materials:
         - "BOOK:1"
-        - "LAPIS_LAZULI:8"
-        - "IRON_INGOT:6"
-    UNIQUE:
-      duration-seconds: 120
-      success-chance: 80
-      money: 2000
-      exp-levels: 10
+        - "LAPIS_LAZULI:12"
+        - "GOLD_INGOT:6"
+    RARE:
+      duration-seconds: 150
+      success-chance: 75
+      money: 3000
+      exp-levels: 12
       materials:
         - "BOOK:1"
-        - "LAPIS_LAZULI:16"
-        - "GOLD_INGOT:8"
-    ELITE:
-      duration-seconds: 180
-      success-chance: 70
-      money: 4000
-      exp-levels: 15
+        - "AMETHYST_SHARD:6"
+        - "DIAMOND:1"
+    EPIC:
+      duration-seconds: 240
+      success-chance: 65
+      money: 6000
+      exp-levels: 18
       materials:
         - "BOOK:1"
-        - "AMETHYST_SHARD:8"
-        - "DIAMOND:2"
-    ULTIMATE:
-      duration-seconds: 300
-      success-chance: 60
-      money: 7500
-      exp-levels: 22
-      materials:
-        - "BOOK:1"
-        - "BLAZE_POWDER:8"
-        - "DIAMOND:4"
+        - "BLAZE_POWDER:6"
+        - "DIAMOND:3"
     LEGENDARY:
-      duration-seconds: 480
-      success-chance: 50
-      money: 15000
-      exp-levels: 30
+      duration-seconds: 360
+      success-chance: 55
+      money: 12000
+      exp-levels: 25
       materials:
         - "BOOK:1"
         - "ECHO_SHARD:2"
+        - "NETHERITE_SCRAP:1"
+    MYTHIC:
+      duration-seconds: 540
+      success-chance: 45
+      money: 22000
+      exp-levels: 32
+      materials:
+        - "BOOK:1"
+        - "ECHO_SHARD:4"
         - "NETHERITE_SCRAP:2"
+    DIVINE:
+      duration-seconds: 720
+      success-chance: 35
+      money: 40000
+      exp-levels: 40
+      materials:
+        - "BOOK:1"
+        - "NETHERITE_INGOT:1"
+        - "NETHER_STAR:1"
   protection-charm:
     duration-seconds: 180
     success-chance: 80

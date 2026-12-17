@@ -273,14 +273,14 @@ public final class ComplianceAuditTest {
         ConfigurationSection steps = cfg.getConfigurationSection("upgrade.steps");
         assertNotNull(steps, "Missing upgrade.steps section in custom-enchants.yml");
         for (int lvl = 1; lvl <= CustomEnchantData.MAX_UPGRADE_LEVEL; lvl++) {
-            assertNotNull(steps.getConfigurationSection(String.valueOf(lvl)),
+            assertNotNull(Objects.requireNonNull(steps).getConfigurationSection(String.valueOf(lvl)),
                     "Missing upgrade step definition for +" + lvl);
         }
 
         ConfigurationSection tiers = cfg.getConfigurationSection("blacksmith.tiers");
         assertNotNull(tiers, "Missing blacksmith.tiers section in custom-enchants.yml");
         for (EnchantGroup group : EnchantGroup.values()) {
-            assertNotNull(tiers.getConfigurationSection(group.name()),
+            assertNotNull(Objects.requireNonNull(tiers).getConfigurationSection(group.name()),
                     "Missing blacksmith tier config for " + group.name());
         }
         assertNotNull(cfg.getConfigurationSection("blacksmith.protection-charm"),
@@ -293,16 +293,25 @@ public final class ComplianceAuditTest {
         assertEquals(9, CustomEnchantData.getUnlockedQuota(9));
         assertEquals(9, CustomEnchantData.getUnlockedQuota(10));
 
-        assertEquals(19, CustomEnchantType.values().length);
+        assertEquals(7, EnchantGroup.values().length, "Expected 7 MMORPG rarity tiers (Common -> Divine)");
+        assertEquals(204, CustomEnchantType.values().size(), "Expected all 204 enchantments loaded from enchantments.yml");
         for (CustomEnchantType type : CustomEnchantType.values()) {
-            assertFalse(type.getDescription(false).isBlank());
-            assertFalse(type.getDescription(true).isBlank());
+            assertFalse(type.getDescription(false).isBlank(), "Missing EN description for " + type.getId());
+            assertFalse(type.getDescription(true).isBlank(), "Missing ID description for " + type.getId());
+            assertNotNull(type.getLevelSpec(1), "Missing level 1 spec for " + type.getId());
         }
+        assertEquals(EnchantGroup.DIVINE, Objects.requireNonNull(CustomEnchantType.fromId("phoenix")).getGroup());
+        assertEquals(EnchantGroup.DIVINE, Objects.requireNonNull(CustomEnchantType.fromId("soulbound")).getGroup());
+        assertEquals(EnchantGroup.DIVINE, Objects.requireNonNull(CustomEnchantType.fromId("chainlifesteal")).getGroup());
+        assertEquals(EnchantGroup.MYTHIC, Objects.requireNonNull(CustomEnchantType.fromId("timber")).getGroup());
+        assertEquals(EnchantGroup.MYTHIC, Objects.requireNonNull(CustomEnchantType.fromId("pickpocket")).getGroup());
         assertTrue(EnchantTargetCategory.isSword(Material.NETHERITE_SWORD));
         assertFalse(EnchantTargetCategory.isSword(Material.DIAMOND_PICKAXE));
         assertTrue(EnchantTargetCategory.isAxe(Material.DIAMOND_AXE));
         assertNotNull(CustomEnchantType.fromId("lifesteal"));
         assertNotNull(CustomEnchantType.fromId("trench"));
+        assertNotNull(CustomEnchantType.fromId("auto_smelt"));
+        assertNotNull(CustomEnchantType.fromId("autoreel"));
         assertEquals("III", CustomEnchantData.toRoman(3));
         assertTrue(CustomEnchantData.buildStarLine(5).contains("★★★★★"));
         assertEquals("Netherite Sword", CustomEnchantManager.formatMaterialDisplay(Material.NETHERITE_SWORD));

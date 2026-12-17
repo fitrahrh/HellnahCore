@@ -124,6 +124,8 @@ public final class CustomEnchantManager {
      */
     public synchronized void reload() {
         plugin.getConfigManager().ensureResource("custom-enchants.yml");
+        plugin.getConfigManager().ensureResource("enchantments.yml");
+        CustomEnchantType.reload(plugin.getDataFolder());
         File file = new File(plugin.getDataFolder(), "custom-enchants.yml");
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
 
@@ -509,11 +511,14 @@ public final class CustomEnchantManager {
         } else {
             CustomEnchantType type = CustomEnchantType.fromId(target.enchantId());
             if (type == null) {
-                type = CustomEnchantType.DECAPITATION;
+                type = CustomEnchantType.fromId("decapitation");
+            }
+            if (type == null) {
+                type = CustomEnchantType.values().iterator().next();
             }
             reward = CustomEnchantData.createEnchantBook(type, target.enchantLevel());
             outputName = type.getDisplayName() + " " + CustomEnchantData.toRoman(target.enchantLevel());
-            if (type.getGroup() == EnchantGroup.LEGENDARY || type.getGroup() == EnchantGroup.ULTIMATE) {
+            if (type.getGroup().getRarityOrder() >= EnchantGroup.LEGENDARY.getRarityOrder()) {
                 for (Player online : Bukkit.getOnlinePlayers()) {
                     plugin.getMessageService().sendKey(online, "enchant.broadcast_forge_success",
                             Placeholder.unparsed("player", player.getName()),
@@ -543,7 +548,7 @@ public final class CustomEnchantManager {
             return ApplyBookResult.INCOMPATIBLE_TARGET;
         }
         CustomEnchantType type = book.type();
-        if (!type.getTargetCategory().matches(targetItem.getType())) {
+        if (!type.matchesTarget(targetItem.getType())) {
             return ApplyBookResult.INCOMPATIBLE_TARGET;
         }
         int upgradeLvl = CustomEnchantData.getUpgradeLevel(targetItem);

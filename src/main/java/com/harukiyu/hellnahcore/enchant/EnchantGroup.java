@@ -7,16 +7,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 /*
- * Rarity tiers for Custom Enchantments modeled after AdvancedEnchantments groups.
- * Determines display colors, sorting order in item lore, and Blacksmith crafting difficulty.
+ * MMORPG Rarity tiers for HellnahCore Custom Enchantments (Common up to Divine).
+ * Controls display colors, lore sorting priority, and Blacksmith Crucible difficulty.
  */
 public enum EnchantGroup {
 
-    SIMPLE(1, "Simple", "<#A8DADC>", Material.IRON_NUGGET),
-    UNIQUE(2, "Unique", "<#55FF55>", Material.EMERALD),
-    ELITE(3, "Elite", "<#48CAE4>", Material.DIAMOND),
-    ULTIMATE(4, "Ultimate", "<#FFD166>", Material.BLAZE_POWDER),
-    LEGENDARY(5, "Legendary", "<#FF9F1C>", Material.NETHER_STAR);
+    COMMON(1, "Common", "<#B8C0CC>", Material.IRON_NUGGET),
+    UNCOMMON(2, "Uncommon", "<#55FF55>", Material.EMERALD),
+    RARE(3, "Rare", "<#48CAE4>", Material.LAPIS_LAZULI),
+    EPIC(4, "Epic", "<#C77DFF>", Material.AMETHYST_SHARD),
+    LEGENDARY(5, "Legendary", "<#FF9F1C>", Material.DIAMOND),
+    MYTHIC(6, "Mythic", "<#FF2A6D>", Material.BLAZE_POWDER),
+    DIVINE(7, "Divine", "<#FFD166>", Material.NETHER_STAR);
 
     private final int rarityOrder;
     private final String displayName;
@@ -24,7 +26,7 @@ public enum EnchantGroup {
     private final Material bookIcon;
 
     /*
-     * Constructs an enchantment rarity tier descriptor.
+     * Constructs an MMORPG rarity tier descriptor.
      */
     EnchantGroup(int rarityOrder,
                  @NotNull String displayName,
@@ -37,42 +39,42 @@ public enum EnchantGroup {
     }
 
     /*
-     * Returns numeric rarity rank (1 = Simple up to 5 = Legendary).
+     * Returns numeric rarity rank (1 = Common up to 7 = Divine).
      */
     public int getRarityOrder() {
         return rarityOrder;
     }
 
     /*
-     * Returns human-readable tier name.
+     * Returns human-readable MMORPG rarity tier name.
      */
     public @NotNull String getDisplayName() {
         return displayName;
     }
 
     /*
-     * Returns opening MiniMessage color tag for this tier.
+     * Returns opening MiniMessage color tag for this rarity.
      */
     public @NotNull String getColorTag() {
         return colorTag;
     }
 
     /*
-     * Returns matching closing MiniMessage color tag for this tier.
+     * Returns matching closing MiniMessage color tag for this rarity.
      */
     public @NotNull String getColorCloseTag() {
         return "</" + colorTag.substring(1);
     }
 
     /*
-     * Returns representative Dialog sprite Material for this tier.
+     * Returns representative Dialog sprite Material for this rarity.
      */
     public @NotNull Material getBookIcon() {
         return bookIcon;
     }
 
     /*
-     * Parses an EnchantGroup by case-insensitive name with null fallback.
+     * Parses an EnchantGroup by name or legacy AdvancedEnchantments tier alias.
      */
     public static @Nullable EnchantGroup fromName(@Nullable String raw) {
         if (raw == null || raw.isBlank()) {
@@ -84,6 +86,14 @@ public enum EnchantGroup {
                 return g;
             }
         }
-        return null;
+        return switch (norm) {
+            case "SIMPLE" -> COMMON;
+            case "UNIQUE" -> UNCOMMON;
+            case "ELITE" -> RARE;
+            case "ULTIMATE" -> EPIC;
+            case "SOUL" -> LEGENDARY;
+            case "HEROIC", "MASTERY", "FABLED" -> MYTHIC;
+            default -> null;
+        };
     }
 }

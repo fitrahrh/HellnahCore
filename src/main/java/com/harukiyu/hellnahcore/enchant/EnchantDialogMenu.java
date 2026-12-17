@@ -31,6 +31,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -369,7 +370,7 @@ public final class EnchantDialogMenu {
                 int idx = res.clickedButtonId();
                 EnchantGroup[] groups = EnchantGroup.values();
                 if (idx >= 0 && idx < groups.length) {
-                    openCraftTierMenu(player, groups[idx], null);
+                    openCraftTierMenu(player, groups[idx], 0, null);
                 } else if (idx == groups.length) {
                     ActionFeedback out = manager.startCharmForge(player);
                     openCraftCategoriesMenu(player, out);
@@ -397,7 +398,7 @@ public final class EnchantDialogMenu {
                     .tooltip(TextUtil.parse(tip))
                     .action(DialogAction.customClick((v, a) -> {
                         if (a instanceof Player p) {
-                            openCraftTierMenu(p, group, null);
+                            openCraftTierMenu(p, group, 0, null);
                         }
                     }, DialogButtons.CALLBACK_OPTIONS))
                     .build());
@@ -432,10 +433,11 @@ public final class EnchantDialogMenu {
     }
 
     /*
-     * Opens the specific Enchantment Group crafting view listing every forgeable Book I in that tier.
+     * Opens the paginated Enchantment Group crafting view listing all forgeable Book I entries in that rarity tier.
      */
     private void openCraftTierMenu(@NotNull Player player,
                                    @NotNull EnchantGroup group,
+                                   int page,
                                    @Nullable ActionFeedback feedback) {
         ForgeTierConfig cfg = manager.getTierForgeConfig(group);
         CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
@@ -446,6 +448,14 @@ public final class EnchantDialogMenu {
                 matching.add(type);
             }
         }
+        matching.sort(Comparator.comparing(CustomEnchantType::getDisplayName));
+
+        int perPage = BedrockFormHook.isBedrockPlayer(player) ? 8 : 10;
+        int totalPages = Math.max(1, (matching.size() + perPage - 1) / perPage);
+        int safePage = Math.max(0, Math.min(totalPages - 1, page));
+        int fromIdx = safePage * perPage;
+        int toIdx = Math.min(matching.size(), fromIdx + perPage);
+        List<CustomEnchantType> pageItems = matching.subList(fromIdx, toIdx);
 
         StringBuilder body = new StringBuilder();
         appendFeedback(body, feedback);
@@ -456,22 +466,39 @@ public final class EnchantDialogMenu {
                 .replace("<money>", primary.format(cfg.moneyCost()))
                 .replace("<exp>", String.valueOf(cfg.expLevels()))
                 .replace("<mats>", formatIngredients(cfg.materials())));
+        if (totalPages > 1) {
+            body.append("\n<#A8DADC>Page: <#FFFFF0>").append(safePage + 1).append("/").append(totalPages)
+                    .append("</#FFFFF0> (").append(matching.size()).append(" Enchants)</#A8DADC>");
+        }
 
         if (BedrockFormHook.isBedrockPlayer(player)) {
             SimpleForm.Builder fb = SimpleForm.builder()
-                    .title(BedrockColorUtil.sanitizeTitleText(group.getDisplayName() + " Enchants"))
+                    .title(BedrockColorUtil.sanitizeTitleText(group.getDisplayName() + " (" + (safePage + 1) + "/" + totalPages + ")"))
                     .content(BedrockColorUtil.sanitizeBodyText(body.toString()));
-            for (CustomEnchantType type : matching) {
+            for (CustomEnchantType type : pageItems) {
                 fb.button(BedrockColorUtil.sanitizeButtonText(type.getDisplayName() + " I ("
-                        + type.getTargetCategory().getLabel(indo) + ")"));
+                        + type.getTargetLabel(indo) + ")"));
+            }
+            boolean hasPrev = safePage > 0;
+            boolean hasNext = safePage + 1 < totalPages;
+            if (hasPrev) {
+                fb.button(BedrockColorUtil.sanitizeButtonText("< Prev Page"));
+            }
+            if (hasNext) {
+                fb.button(BedrockColorUtil.sanitizeButtonText("Next Page >"));
             }
             fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.back", player)));
             fb.closedOrInvalidResultHandler(() -> openCraftCategoriesMenu(player, null));
+            final int curPage = safePage;
             fb.validResultHandler(res -> {
                 int idx = res.clickedButtonId();
-                if (idx >= 0 && idx < matching.size()) {
-                    ActionFeedback out = manager.startEnchantForge(player, matching.get(idx));
-                    openCraftTierMenu(player, group, out);
+                if (idx >= 0 && idx < pageItems.size()) {
+                    ActionFeedback out = manager.startEnchantForge(player, pageItems.get(idx));
+                    openCraftTierMenu(player, group, curPage, out);
+                } else if (hasPrev && idx == pageItems.size()) {
+                    openCraftTierMenu(player, group, curPage - 1, null);
+                } else if (hasNext && idx == pageItems.size() + (hasPrev ? 1 : 0)) {
+                    openCraftTierMenu(player, group, curPage + 1, null);
                 } else {
                     openCraftCategoriesMenu(player, null);
                 }
@@ -481,10 +508,12 @@ public final class EnchantDialogMenu {
         }
 
         List<ActionButton> buttons = new ArrayList<>();
-        for (CustomEnchantType type : matching) {
+        final int curPage = safePage;
+        for (CustomEnchantType type : pageItems) {
             String tip = group.getColorTag() + "<bold>" + type.getDisplayName() + " I</bold>" + group.getColorCloseTag()
                     + "\n<gray>" + type.getDescription(indo) + "</gray>"
-                    + "\n<#A8DADC>Target: <#FFFFF0>" + type.getTargetCategory().getLabel(indo) + "</#FFFFF0></#A8DADC>"
+                    + "\n<#A8DADC>Target: <#FFFFF0>" + type.getTargetLabel(indo) + "</#FFFFF0></#A8DADC>"
+                    + "\n<#A8DADC>Max Level: <#FFFFF0>" + CustomEnchantData.toRoman(type.getMaxLevel()) + "</#FFFFF0></#A8DADC>"
                     + "\n<#00E676>" + lm("dialog.enchant_click_to_forge", player) + "</#00E676>";
             buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.ENCHANTED_BOOK,
                             TextUtil.parse(group.getColorTag() + type.getDisplayName() + " I" + group.getColorCloseTag())))
@@ -493,14 +522,34 @@ public final class EnchantDialogMenu {
                     .action(DialogAction.customClick((v, a) -> {
                         if (a instanceof Player p) {
                             ActionFeedback out = manager.startEnchantForge(p, type);
-                            openCraftTierMenu(p, group, out);
+                            openCraftTierMenu(p, group, curPage, out);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+        if (safePage > 0) {
+            buttons.add(ActionButton.builder(Component.text("<< Prev Page", NamedTextColor.WHITE))
+                    .width(ITEM_BTN_WIDTH)
+                    .action(DialogAction.customClick((v, a) -> {
+                        if (a instanceof Player p) {
+                            openCraftTierMenu(p, group, curPage - 1, null);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+        if (safePage + 1 < totalPages) {
+            buttons.add(ActionButton.builder(Component.text("Next Page >>", NamedTextColor.WHITE))
+                    .width(ITEM_BTN_WIDTH)
+                    .action(DialogAction.customClick((v, a) -> {
+                        if (a instanceof Player p) {
+                            openCraftTierMenu(p, group, curPage + 1, null);
                         }
                     }, DialogButtons.CALLBACK_OPTIONS))
                     .build());
         }
 
         ActionButton back = DialogButtons.backButton(plugin, player, 160, () -> openCraftCategoriesMenu(player, null));
-        DialogBase base = DialogBase.builder(Component.text(group.getDisplayName() + " Enchants", NamedTextColor.WHITE))
+        DialogBase base = DialogBase.builder(Component.text(group.getDisplayName() + " (" + (safePage + 1) + "/" + totalPages + ")", NamedTextColor.WHITE))
                 .canCloseWithEscape(true)
                 .pause(false)
                 .afterAction(DialogBase.DialogAfterAction.NONE)
@@ -726,6 +775,9 @@ public final class EnchantDialogMenu {
         List<ActionButton> buttons = new ArrayList<>();
         for (Map.Entry<CustomEnchantType, Integer> e : entries) {
             CustomEnchantType type = e.getKey();
+            if (type == null) {
+                continue;
+            }
             int level = e.getValue();
             EnchantGroup grp = type.getGroup();
             String label = grp.getColorTag() + type.getDisplayName() + " " + CustomEnchantData.toRoman(level) + grp.getColorCloseTag();
@@ -823,7 +875,7 @@ public final class EnchantDialogMenu {
             }
             case UPGRADE_REQUIRED -> new ActionFeedback(false, lm("dialog.enchant_fb_need_upgrade", player));
             case INCOMPATIBLE_TARGET -> new ActionFeedback(false, lm("dialog.enchant_fb_incompatible", player)
-                    .replace("<target>", livePayload.type().getTargetCategory().getLabel(isIndonesian(player))));
+                    .replace("<target>", livePayload.type().getTargetLabel(isIndonesian(player))));
             case NO_QUOTA_LEFT -> new ActionFeedback(false, lm("dialog.enchant_fb_quota_full", player));
             case ALREADY_MAX_LEVEL -> new ActionFeedback(false, lm("dialog.enchant_fb_already_max", player));
         };
