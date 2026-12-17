@@ -1,0 +1,47 @@
+#
+# HellnahCore External PlayerPoints MySQL Bridge Configuration
+# Uses dedicated MySQL credentials separate from config.yml database settings
+# so HN-Saldo stays synchronized across servers running PlayerPoints.
+# Read/write queries only; never creates or alters existing PlayerPoints tables.
+#
+enabled: false
+
+#
+# HellnahCore currency ID bound to the shared PlayerPoints database table.
+# Allows Scoreboard, /eco, Shop, and PlaceholderAPI to synchronize HN-Saldo seamlessly.
+#
+currency-id: "hn-saldo"
+
+#
+# Dedicated MySQL connection pointing to your shared PlayerPoints database.
+# Must remain separate from the main HellnahCore database section in config.yml.
+#
+mysql:
+  host: "localhost"
+  port: 3306
+  database: "playerpoints"
+  username: "root"
+  password: ""
+  table-prefix: "playerpoints_"
+  use-ssl: false
+  pool:
+    maximum-pool-size: 6
+    minimum-idle: 1
+    max-lifetime-ms: 1800000
+    connection-timeout-ms: 5000
+    idle-timeout-ms: 600000
+
+#
+# Legacy PlayerPoints 2.x table compatibility (set true only if table has no prefix and column playername).
+# Standard PlayerPoints 3.x uses false (table: playerpoints_points, column: uuid).
+#
+legacy-database-mode: false
+legacy-table-name: "playerpoints"
+
+#
+# Cross-server synchronization behavior across BungeeCord / Velocity and periodic polling.
+#
+sync:
+  bungeecord-refresh: true
+  refresh-interval-seconds: 10
+  log-transactions: false

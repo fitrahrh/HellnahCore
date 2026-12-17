@@ -28,3 +28,11 @@ currencies:
     starting-balance: 0.0
     payable: true
     vault-primary: false
+  hn-saldo:
+    display-name: "HN-Saldo"
+    symbol: "✪"
+    symbol-prefix: false
+    decimals: false
+    starting-balance: 0.0
+    payable: true
+    vault-primary: false

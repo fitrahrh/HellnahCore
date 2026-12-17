@@ -36,6 +36,7 @@ public final class EconomyManager {
     private final Map<UUID, String> cachedUsernames = new ConcurrentHashMap<>();
     private CurrencyDefinition primaryCurrency;
     private @Nullable HellnahVaultEconomy vaultProvider;
+    private @Nullable PlayerPointsBridge playerPointsBridge;
 
     /*
      * Initializes currencies from currencies.yml, loads balances asynchronously, and hooks Vault.
@@ -139,11 +140,38 @@ public final class EconomyManager {
     /*
      * Finds a currency definition by lowercase ID.
      */
+    /*
+     * Attaches the optional external PlayerPoints MySQL bridge for synchronized hn-saldo access.
+     */
+    public void setPlayerPointsBridge(@Nullable PlayerPointsBridge playerPointsBridge) {
+        this.playerPointsBridge = playerPointsBridge;
+    }
+
+    /*
+     * Returns whether the given currency should delegate reads and writes to PlayerPointsBridge.
+     */
+    private boolean isBridgeCurrency(@NotNull CurrencyDefinition def) {
+        return playerPointsBridge != null
+                && playerPointsBridge.isActive()
+                && playerPointsBridge.matchesCurrency(def.id());
+    }
+
     public @Nullable CurrencyDefinition getCurrency(@Nullable String id) {
         if (id == null || id.isBlank()) {
             return primaryCurrency;
         }
-        return currencies.get(id.trim().toLowerCase(Locale.ROOT));
+        String normalized = id.trim().toLowerCase(Locale.ROOT);
+        CurrencyDefinition direct = currencies.get(normalized);
+        if (direct != null) {
+            return direct;
+        }
+        if (normalized.equals("hnsaldo") || normalized.equals("hn_saldo")) {
+            return currencies.get("hn-saldo");
+        }
+        if (playerPointsBridge != null && playerPointsBridge.matchesCurrency(normalized)) {
+            return currencies.get(playerPointsBridge.getLinkedCurrencyId());
+        }
+        return null;
     }
 
     /*
@@ -212,6 +240,9 @@ public final class EconomyManager {
         if (def == null) {
             return 0.0;
         }
+        if (isBridgeCurrency(def)) {
+            return playerPointsBridge.getCachedPoints(uuid);
+        }
         Map<String, Double> map = balances.computeIfAbsent(uuid, k -> new ConcurrentHashMap<>());
         return map.computeIfAbsent(def.id(), k -> def.startingBalance());
     }
@@ -231,6 +262,13 @@ public final class EconomyManager {
         if (def == null || amount <= 0.0 || Double.isNaN(amount) || Double.isInfinite(amount)) {
             return false;
         }
+        if (isBridgeCurrency(def)) {
+            int delta = (int) Math.round(def.normalize(amount));
+            if (delta <= 0) {
+                return false;
+            }
+            return playerPointsBridge.offsetPoints(uuid, delta, "HellnahCore deposit (" + username + ")");
+        }
         double next = def.normalize(getBalance(uuid, def.id()) + amount);
         setBalance(uuid, username, def.id(), next);
         return true;
@@ -243,6 +281,13 @@ public final class EconomyManager {
         CurrencyDefinition def = getCurrency(currencyId);
         if (def == null || amount <= 0.0 || Double.isNaN(amount) || Double.isInfinite(amount)) {
             return false;
+        }
+        if (isBridgeCurrency(def)) {
+            int delta = (int) Math.round(def.normalize(amount));
+            if (delta <= 0) {
+                return false;
+            }
+            return playerPointsBridge.offsetPoints(uuid, -delta, "HellnahCore withdraw (" + username + ")");
         }
         double current = getBalance(uuid, def.id());
         if (current + 0.0001 < amount) {
@@ -258,6 +303,11 @@ public final class EconomyManager {
     public void setBalance(@NotNull UUID uuid, @NotNull String username, @NotNull String currencyId, double amount) {
         CurrencyDefinition def = getCurrency(currencyId);
         if (def == null) {
+            return;
+        }
+        if (isBridgeCurrency(def)) {
+            int next = Math.max(0, (int) Math.round(def.normalize(amount)));
+            playerPointsBridge.setPoints(uuid, next, "HellnahCore set (" + username + ")");
             return;
         }
         double normalized = def.normalize(Math.max(0.0, amount));
@@ -307,6 +357,9 @@ public final class EconomyManager {
         CurrencyDefinition def = getCurrency(currencyId);
         if (def == null) {
             return Map.of();
+        }
+        if (isBridgeCurrency(def)) {
+            return playerPointsBridge.getLeaderboardSnapshot();
         }
         Map<String, Double> snapshot = new LinkedHashMap<>();
         for (Map.Entry<UUID, Map<String, Double>> entry : balances.entrySet()) {

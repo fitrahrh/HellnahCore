@@ -111,7 +111,7 @@ public final class ShopManager {
             String catName = yaml.getString("name", catId);
             String catIcon = yaml.getString("icon", "CHEST");
             String catDesc = yaml.getString("description", "");
-            String catCurrency = yaml.getString("currency", defaultCurrency).toLowerCase(Locale.ROOT);
+            String catCurrency = java.util.Objects.requireNonNullElse(yaml.getString("currency"), defaultCurrency).toLowerCase(Locale.ROOT);
 
             List<ShopItem> items = new ArrayList<>();
             ConfigurationSection itemsSec = yaml.getConfigurationSection("items");
@@ -121,7 +121,7 @@ public final class ShopManager {
                     if (sub == null) {
                         continue;
                     }
-                    String matName = sub.getString("material", itemKey).toUpperCase(Locale.ROOT);
+                    String matName = java.util.Objects.requireNonNullElse(sub.getString("material"), itemKey).toUpperCase(Locale.ROOT);
                     Material mat = Material.matchMaterial(matName);
                     if (mat == null || mat.isAir()) {
                         continue;
@@ -131,7 +131,7 @@ public final class ShopManager {
                     String itemName = sub.getString("name", mat.name());
                     String itemDesc = sub.getString("description", "");
                     String itemIcon = sub.getString("icon", mat.name());
-                    String itemCurrency = sub.getString("currency", catCurrency).toLowerCase(Locale.ROOT);
+                    String itemCurrency = java.util.Objects.requireNonNullElse(sub.getString("currency"), catCurrency).toLowerCase(Locale.ROOT);
 
                     ShopItem item = new ShopItem(itemKey, catId, mat, itemName, buy, sell, itemDesc, itemIcon, itemCurrency);
                     items.add(item);
@@ -225,7 +225,8 @@ public final class ShopManager {
     }
 
     /*
-     * Detects whether an ItemStack has custom display name, enchantments, lore, or persistent data.
+     * Detects whether an ItemStack has custom display name, enchantments, real lore, or persistent data.
+     * Empty lore lists or leaked virtual Worth lines are ignored so normal shop items remain sellable.
      */
     public boolean isProtectedCustomItem(@NotNull ItemStack stack) {
         if (!stack.hasItemMeta()) {
@@ -235,8 +236,19 @@ public final class ShopManager {
         if (meta == null) {
             return false;
         }
-        if (meta.hasDisplayName() || meta.hasEnchants() || meta.hasLore()) {
+        if (meta.hasDisplayName() || meta.hasEnchants()) {
             return true;
+        }
+        if (meta.hasLore()) {
+            List<net.kyori.adventure.text.Component> lore = meta.lore();
+            if (lore != null) {
+                for (net.kyori.adventure.text.Component line : lore) {
+                    String plain = com.harukiyu.hellnahcore.util.TextUtil.plain(line);
+                    if (!plain.isBlank() && !plain.contains("Worth:")) {
+                        return true;
+                    }
+                }
+            }
         }
         return !meta.getPersistentDataContainer().getKeys().isEmpty();
     }
@@ -359,6 +371,10 @@ public final class ShopManager {
         double highestMult = 1.0;
 
         ItemStack[] contents = player.getInventory().getStorageContents();
+        if (contents == null) {
+            plugin.getMessageService().sendStatus(player, MessageStatus.WARNING, "You have no sellable items in your inventory.");
+            return new SellSummary(0, 0.0, 1.0, plugin.getEconomyManager().getPrimaryCurrency().id());
+        }
         for (int i = 0; i < contents.length; i++) {
             ItemStack stack = contents[i];
             ShopItem item = findSellableItem(stack);
@@ -408,7 +424,11 @@ public final class ShopManager {
      */
     public int countSellableMaterial(@NotNull Player player, @NotNull Material material) {
         int total = 0;
-        for (ItemStack stack : player.getInventory().getStorageContents()) {
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        if (contents == null) {
+            return 0;
+        }
+        for (ItemStack stack : contents) {
             if (stack != null && stack.getType() == material && (!protectCustomItems || !isProtectedCustomItem(stack))) {
                 total += stack.getAmount();
             }
@@ -423,6 +443,9 @@ public final class ShopManager {
         int remaining = requestedQty;
         int removed = 0;
         ItemStack[] contents = player.getInventory().getStorageContents();
+        if (contents == null) {
+            return 0;
+        }
         for (int i = 0; i < contents.length && remaining > 0; i++) {
             ItemStack stack = contents[i];
             if (stack == null || stack.getType() != material) {

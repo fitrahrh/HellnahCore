@@ -45,6 +45,7 @@ public final class SpriteResolver {
             Map.entry("ENCHANTING_TABLE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/enchanting_table_top"))),
             Map.entry("BEACON", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/beacon"))),
             Map.entry("ANVIL", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/anvil"))),
+            Map.entry("GRINDSTONE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/grindstone_side"))),
             Map.entry("COMPASS", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/compass_00"))),
             Map.entry("CLOCK", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/clock_00"))),
             Map.entry("RECOVERY_COMPASS", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/recovery_compass_00"))),

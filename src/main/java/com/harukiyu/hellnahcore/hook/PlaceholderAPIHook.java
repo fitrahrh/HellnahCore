@@ -3,6 +3,7 @@ package com.harukiyu.hellnahcore.hook;
 import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
+import com.harukiyu.hellnahcore.economy.PlayerPointsBridge;
 import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.guild.GuildMember;
 import com.harukiyu.hellnahcore.language.Language;
@@ -221,11 +222,27 @@ public final class PlaceholderAPIHook extends PlaceholderExpansion {
                 Guild g = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
                 yield g != null ? RankedDivision.fromRp(plugin.getRankedManager().getGuildStats(g).rp()).getDisplayName() : "";
             }
+            case "hnsaldo", "hn_saldo" -> String.valueOf(resolveHnSaldo(player.getUniqueId()));
+            case "hnsaldo_formatted", "hn_saldo_formatted" -> PlayerPointsBridge.formatPoints(resolveHnSaldo(player.getUniqueId()));
+            case "hnsaldo_shorthand", "hn_saldo_shorthand" -> PlayerPointsBridge.formatShorthand(resolveHnSaldo(player.getUniqueId()));
             case "daily_streak" -> String.valueOf(plugin.getDailyRewardManager().getEffectiveStreak(player.getUniqueId()));
             case "daily_claimed_month" -> String.valueOf(plugin.getDailyRewardManager().getPlayerData(player.getUniqueId()).getClaimedDays().size());
             case "daily_claimed_today" -> String.valueOf(plugin.getDailyRewardManager().hasClaimedToday(player.getUniqueId()));
             default -> "";
         };
+    }
+
+    /*
+     * Resolves synchronized hn-saldo points from PlayerPointsBridge when active,
+     * falling back to local EconomyManager balance when disconnected.
+     */
+    private int resolveHnSaldo(@NotNull java.util.UUID uuid) {
+        PlayerPointsBridge bridge = plugin.getPlayerPointsBridge();
+        if (bridge.isActive()) {
+            return bridge.getCachedPoints(uuid);
+        }
+        return (int) Math.max(0L, Math.round(
+                plugin.getEconomyManager().getBalance(uuid, bridge.getLinkedCurrencyId())));
     }
 
     /*

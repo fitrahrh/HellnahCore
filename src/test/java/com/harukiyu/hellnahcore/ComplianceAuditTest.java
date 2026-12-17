@@ -2,6 +2,12 @@ package com.harukiyu.hellnahcore;
 
 import com.harukiyu.hellnahcore.daily.DailyRewardManager;
 import com.harukiyu.hellnahcore.daily.PlayerDailyData;
+import com.harukiyu.hellnahcore.economy.PlayerPointsBridge;
+import com.harukiyu.hellnahcore.enchant.CustomEnchantData;
+import com.harukiyu.hellnahcore.enchant.CustomEnchantManager;
+import com.harukiyu.hellnahcore.enchant.CustomEnchantType;
+import com.harukiyu.hellnahcore.enchant.EnchantGroup;
+import com.harukiyu.hellnahcore.enchant.EnchantTargetCategory;
 import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.message.MessageService;
@@ -9,6 +15,7 @@ import com.harukiyu.hellnahcore.permission.RankGroup;
 import com.harukiyu.hellnahcore.ranked.RankedDivision;
 import com.harukiyu.hellnahcore.shop.ShopBoostManager;
 import com.harukiyu.hellnahcore.util.TextUtil;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -251,6 +258,78 @@ public final class ComplianceAuditTest {
             assertFalse(ranks[i].getPrefix().contains("&"),
                     "Rank prefix must use pure MiniMessage without legacy '&': " + ranks[i].name());
         }
+    }
+
+    /*
+     * Verifies custom-enchants.yml upgrade steps (+1..+10), Blacksmith forge recipes,
+     * unlocked enchantment quota limits (max 9 matching AdvancedEnchantments), and equipment targeting.
+     */
+    @Test
+    void auditCustomEnchantsAndWeaponUpgradeRules() throws IOException {
+        Path cfgPath = RESOURCES_DIR.resolve("custom-enchants.yml");
+        assertTrue(Files.exists(cfgPath), "custom-enchants.yml must exist");
+        YamlConfiguration cfg = YamlConfiguration.loadConfiguration(Files.newBufferedReader(cfgPath, StandardCharsets.UTF_8));
+        assertTrue(cfg.getBoolean("enabled"), "custom-enchants.yml must be enabled by default");
+
+        ConfigurationSection steps = cfg.getConfigurationSection("upgrade.steps");
+        assertNotNull(steps, "Missing upgrade.steps section in custom-enchants.yml");
+        for (int lvl = 1; lvl <= CustomEnchantData.MAX_UPGRADE_LEVEL; lvl++) {
+            assertNotNull(Objects.requireNonNull(steps).getConfigurationSection(String.valueOf(lvl)),
+                    "Missing upgrade step definition for +" + lvl);
+        }
+
+        ConfigurationSection tiers = cfg.getConfigurationSection("blacksmith.tiers");
+        assertNotNull(tiers, "Missing blacksmith.tiers section in custom-enchants.yml");
+        for (EnchantGroup group : EnchantGroup.values()) {
+            assertNotNull(Objects.requireNonNull(tiers).getConfigurationSection(group.name()),
+                    "Missing blacksmith tier config for " + group.name());
+        }
+        assertNotNull(cfg.getConfigurationSection("blacksmith.protection-charm"),
+                "Missing blacksmith.protection-charm recipe config");
+
+        assertEquals(0, CustomEnchantData.getUnlockedQuota(0));
+        for (int lvl = 1; lvl <= 8; lvl++) {
+            assertEquals(lvl, CustomEnchantData.getUnlockedQuota(lvl));
+        }
+        assertEquals(9, CustomEnchantData.getUnlockedQuota(9));
+        assertEquals(9, CustomEnchantData.getUnlockedQuota(10));
+
+        assertEquals(7, EnchantGroup.values().length, "Expected 7 MMORPG rarity tiers (Common -> Divine)");
+        assertEquals(204, CustomEnchantType.values().size(), "Expected all 204 enchantments loaded from enchantments.yml");
+        for (CustomEnchantType type : CustomEnchantType.values()) {
+            assertFalse(type.getDescription(false).isBlank(), "Missing EN description for " + type.getId());
+            assertFalse(type.getDescription(true).isBlank(), "Missing ID description for " + type.getId());
+            assertNotNull(type.getLevelSpec(1), "Missing level 1 spec for " + type.getId());
+        }
+        assertEquals(EnchantGroup.DIVINE, Objects.requireNonNull(CustomEnchantType.fromId("phoenix")).getGroup());
+        assertEquals(EnchantGroup.DIVINE, Objects.requireNonNull(CustomEnchantType.fromId("soulbound")).getGroup());
+        assertEquals(EnchantGroup.DIVINE, Objects.requireNonNull(CustomEnchantType.fromId("chainlifesteal")).getGroup());
+        assertEquals(EnchantGroup.MYTHIC, Objects.requireNonNull(CustomEnchantType.fromId("timber")).getGroup());
+        assertEquals(EnchantGroup.MYTHIC, Objects.requireNonNull(CustomEnchantType.fromId("pickpocket")).getGroup());
+        assertTrue(EnchantTargetCategory.isSword(Material.NETHERITE_SWORD));
+        assertFalse(EnchantTargetCategory.isSword(Material.DIAMOND_PICKAXE));
+        assertTrue(EnchantTargetCategory.isAxe(Material.DIAMOND_AXE));
+        assertNotNull(CustomEnchantType.fromId("lifesteal"));
+        assertNotNull(CustomEnchantType.fromId("trench"));
+        assertNotNull(CustomEnchantType.fromId("auto_smelt"));
+        assertNotNull(CustomEnchantType.fromId("autoreel"));
+        assertEquals("III", CustomEnchantData.toRoman(3));
+        assertTrue(CustomEnchantData.buildStarLine(5).contains("★★★★★"));
+        assertEquals("Netherite Sword", CustomEnchantManager.formatMaterialDisplay(Material.NETHERITE_SWORD));
+
+        YamlConfiguration ppConfig = YamlConfiguration.loadConfiguration(RESOURCES_DIR.resolve("playerpoints.yml").toFile());
+        assertEquals("hn-saldo", ppConfig.getString("currency-id"));
+        assertNotNull(ppConfig.getConfigurationSection("mysql"));
+        assertTrue(ppConfig.getConfigurationSection("mysql").contains("host"));
+        assertTrue(ppConfig.getConfigurationSection("mysql").contains("port"));
+        assertTrue(ppConfig.getConfigurationSection("mysql").contains("database"));
+        assertTrue(ppConfig.getConfigurationSection("mysql").contains("username"));
+        assertTrue(ppConfig.getConfigurationSection("mysql").contains("password"));
+
+        YamlConfiguration currenciesConfig = YamlConfiguration.loadConfiguration(RESOURCES_DIR.resolve("currencies.yml").toFile());
+        assertNotNull(currenciesConfig.getConfigurationSection("currencies.hn-saldo"));
+        assertEquals("1,500", PlayerPointsBridge.formatPoints(1500));
+        assertEquals("1.5k", PlayerPointsBridge.formatShorthand(1500));
     }
 
     /*
