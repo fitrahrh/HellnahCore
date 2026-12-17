@@ -44,8 +44,10 @@ public final class EnchantTooltipManager {
 
     private static final String MARKER_QUOTA_EN = "Enchant Quota:";
     private static final String MARKER_QUOTA_ID = "Kuota Enchant:";
-    private static final String MARKER_BOOK_EN = "100% Success Rate";
-    private static final String MARKER_BOOK_ID = "100% Berhasil Dipasang";
+    private static final String MARKER_BOOK_EN = "Drag & drop onto equipment";
+    private static final String MARKER_BOOK_ID = "Drag & drop ke peralatan";
+    private static final String MARKER_LEGACY_BOOK_EN = "100% Success Rate";
+    private static final String MARKER_LEGACY_BOOK_ID = "100% Berhasil Dipasang";
     private static final String MARKER_CHARM_EN = "Single-use forge protection";
     private static final String MARKER_CHARM_ID = "Pelindung tempa sekali pakai";
 
@@ -301,14 +303,13 @@ public final class EnchantTooltipManager {
         }
         lore.add(Component.empty());
 
-        String rateText = id ? MARKER_BOOK_ID : MARKER_BOOK_EN;
-        lore.add(cleanLine("<#00E676>" + rateText + "</#00E676>", bedrock));
         String instr = bedrock
-                ? (id ? "<gray><i>Pasang melalui menu NPC Blacksmith.</i></gray>"
-                : "<gray><i>Apply via the Blacksmith NPC menu.</i></gray>")
-                : (id ? "<gray><i>Drag & drop ke senjata untuk memasang.</i></gray>"
+                ? (id ? "<gray><i>Seret & tempelkan ke peralatan untuk memasang.</i></gray>"
+                : "<gray><i>Drag & drop onto equipment to apply.</i></gray>")
+                : (id ? "<gray><i>Drag & drop ke peralatan untuk memasang.</i></gray>"
                 : "<gray><i>Drag & drop onto equipment to apply.</i></gray>");
-        lore.add(bedrock ? BedrockColorUtil.sanitizeChatComponentForBedrock(TextUtil.parse(instr)) : TextUtil.parse(instr));
+        Component instrComp = noItalic(TextUtil.parse(instr));
+        lore.add(bedrock ? BedrockColorUtil.sanitizeChatComponentForBedrock(instrComp) : instrComp);
 
         meta.lore(lore);
         item.setItemMeta(meta);
@@ -439,6 +440,7 @@ public final class EnchantTooltipManager {
             String p = TextUtil.plain(c);
             if (p.contains(MARKER_QUOTA_EN) || p.contains(MARKER_QUOTA_ID)
                     || p.contains(MARKER_BOOK_EN) || p.contains(MARKER_BOOK_ID)
+                    || p.contains(MARKER_LEGACY_BOOK_EN) || p.contains(MARKER_LEGACY_BOOK_ID)
                     || p.contains(MARKER_CHARM_EN) || p.contains(MARKER_CHARM_ID)
                     || p.contains("★")) {
                 return true;

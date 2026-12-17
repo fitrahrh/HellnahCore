@@ -3,7 +3,6 @@ package com.harukiyu.hellnahcore.enchant;
 import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantManager.ActionFeedback;
-import com.harukiyu.hellnahcore.enchant.CustomEnchantManager.ApplyBookResult;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantManager.ForgeTierConfig;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantManager.UpgradeStep;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantManager.VanillaIngredient;
@@ -21,10 +20,8 @@ import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 import org.geysermc.cumulus.form.SimpleForm;
 import org.geysermc.cumulus.util.FormImage;
 import org.jetbrains.annotations.NotNull;
@@ -144,17 +141,6 @@ public final class EnchantDialogMenu {
                 }, DialogButtons.CALLBACK_OPTIONS))
                 .build());
 
-        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.ENCHANTED_BOOK,
-                        Component.text(lm("dialog.enchant_btn_apply", player), NamedTextColor.WHITE)))
-                .width(MAIN_BTN_WIDTH)
-                .tooltip(TextUtil.parse(lm("dialog.enchant_tip_apply", player)))
-                .action(DialogAction.customClick((v, a) -> {
-                    if (a instanceof Player p) {
-                        openApplyBookMenu(p, null);
-                    }
-                }, DialogButtons.CALLBACK_OPTIONS))
-                .build());
-
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.GRINDSTONE,
                         Component.text(lm("dialog.enchant_btn_extract", player), NamedTextColor.WHITE)))
                 .width(MAIN_BTN_WIDTH)
@@ -220,8 +206,6 @@ public final class EnchantDialogMenu {
                         FormImage.Type.PATH, "textures/blocks/enchanting_table_top.png")
                 .button(BedrockColorUtil.sanitizeButtonText(queuePlain),
                         FormImage.Type.PATH, "textures/blocks/furnace_front_on.png")
-                .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.enchant_btn_apply", player)),
-                        FormImage.Type.PATH, "textures/items/book_enchanted.png")
                 .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.enchant_btn_extract", player)),
                         FormImage.Type.PATH, "textures/blocks/grindstone_side.png")
                 .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.close", player)))
@@ -231,8 +215,7 @@ public final class EnchantDialogMenu {
                         case 0 -> openUpgradeMenu(player, null);
                         case 1 -> openCraftCategoriesMenu(player, null);
                         case 2 -> openQueueMenu(player, null);
-                        case 3 -> openApplyBookMenu(player, null);
-                        case 4 -> openExtractMenu(player, null);
+                        case 3 -> openExtractMenu(player, null);
                         default -> BedrockFormHook.forceCloseScreen(player);
                     }
                 })
@@ -357,10 +340,7 @@ public final class EnchantDialogMenu {
                     .title(BedrockColorUtil.sanitizeTitleText(lm("dialog.enchant_craft_title", player)))
                     .content(BedrockColorUtil.sanitizeBodyText(body.toString()));
             for (EnchantGroup group : EnchantGroup.values()) {
-                ForgeTierConfig cfg = manager.getTierForgeConfig(group);
-                String btn = group.getDisplayName() + " (" + cfg.successChancePercent() + "% | "
-                        + formatDuration(cfg.durationSeconds()) + ")";
-                fb.button(BedrockColorUtil.sanitizeButtonText(btn));
+                fb.button(BedrockColorUtil.sanitizeButtonText(group.getDisplayName()));
             }
             fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.enchant_btn_charm", player)
                     + " (" + charmCfg.successChancePercent() + "%)"));
@@ -373,7 +353,11 @@ public final class EnchantDialogMenu {
                     openCraftTierMenu(player, groups[idx], 0, null);
                 } else if (idx == groups.length) {
                     ActionFeedback out = manager.startCharmForge(player);
-                    openCraftCategoriesMenu(player, out);
+                    if (out.success()) {
+                        openQueueMenu(player, out);
+                    } else {
+                        openCraftCategoriesMenu(player, out);
+                    }
                 } else {
                     openMain(player, null);
                 }
@@ -384,15 +368,9 @@ public final class EnchantDialogMenu {
 
         List<ActionButton> buttons = new ArrayList<>();
         for (EnchantGroup group : EnchantGroup.values()) {
-            ForgeTierConfig cfg = manager.getTierForgeConfig(group);
             String label = group.getColorTag() + group.getDisplayName() + group.getColorCloseTag();
-            String tip = lm("dialog.enchant_tier_tip", player)
-                    .replace("<tier>", group.getDisplayName())
-                    .replace("<chance>", cfg.successChancePercent() + "%")
-                    .replace("<time>", formatDuration(cfg.durationSeconds()))
-                    .replace("<money>", primary.format(cfg.moneyCost()))
-                    .replace("<exp>", String.valueOf(cfg.expLevels()))
-                    .replace("<mats>", formatIngredients(cfg.materials()));
+            String tip = lm("dialog.enchant_tier_cat_tip", player)
+                    .replace("<tier>", group.getDisplayName());
             buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, group.getBookIcon(), TextUtil.parse(label)))
                     .width(ITEM_BTN_WIDTH)
                     .tooltip(TextUtil.parse(tip))
@@ -417,7 +395,11 @@ public final class EnchantDialogMenu {
                 .action(DialogAction.customClick((v, a) -> {
                     if (a instanceof Player p) {
                         ActionFeedback out = manager.startCharmForge(p);
-                        openCraftCategoriesMenu(p, out);
+                        if (out.success()) {
+                            openQueueMenu(p, out);
+                        } else {
+                            openCraftCategoriesMenu(p, out);
+                        }
                     }
                 }, DialogButtons.CALLBACK_OPTIONS))
                 .build());
@@ -460,12 +442,7 @@ public final class EnchantDialogMenu {
         StringBuilder body = new StringBuilder();
         appendFeedback(body, feedback);
         body.append(lm("dialog.enchant_tier_body", player)
-                .replace("<tier>", group.getColorTag() + group.getDisplayName() + group.getColorCloseTag())
-                .replace("<chance>", cfg.successChancePercent() + "%")
-                .replace("<time>", formatDuration(cfg.durationSeconds()))
-                .replace("<money>", primary.format(cfg.moneyCost()))
-                .replace("<exp>", String.valueOf(cfg.expLevels()))
-                .replace("<mats>", formatIngredients(cfg.materials())));
+                .replace("<tier>", group.getColorTag() + group.getDisplayName() + group.getColorCloseTag()));
         if (totalPages > 1) {
             body.append("\n<#A8DADC>Page: <#FFFFF0>").append(safePage + 1).append("/").append(totalPages)
                     .append("</#FFFFF0> (").append(matching.size()).append(" Enchants)</#A8DADC>");
@@ -474,7 +451,10 @@ public final class EnchantDialogMenu {
         if (BedrockFormHook.isBedrockPlayer(player)) {
             SimpleForm.Builder fb = SimpleForm.builder()
                     .title(BedrockColorUtil.sanitizeTitleText(group.getDisplayName() + " (" + (safePage + 1) + "/" + totalPages + ")"))
-                    .content(BedrockColorUtil.sanitizeBodyText(body.toString()));
+                    .content(BedrockColorUtil.sanitizeBodyText(body.toString()
+                            + "\n\nSuccess Rate: " + cfg.successChancePercent() + "% | Wait: " + formatDuration(cfg.durationSeconds())
+                            + "\nCost: " + primary.format(cfg.moneyCost()) + " + " + cfg.expLevels() + " Lvl"
+                            + "\nMaterials: " + formatIngredients(cfg.materials())));
             for (CustomEnchantType type : pageItems) {
                 fb.button(BedrockColorUtil.sanitizeButtonText(type.getDisplayName() + " I ("
                         + type.getTargetLabel(indo) + ")"));
@@ -494,7 +474,11 @@ public final class EnchantDialogMenu {
                 int idx = res.clickedButtonId();
                 if (idx >= 0 && idx < pageItems.size()) {
                     ActionFeedback out = manager.startEnchantForge(player, pageItems.get(idx));
-                    openCraftTierMenu(player, group, curPage, out);
+                    if (out.success()) {
+                        openQueueMenu(player, out);
+                    } else {
+                        openCraftTierMenu(player, group, curPage, out);
+                    }
                 } else if (hasPrev && idx == pageItems.size()) {
                     openCraftTierMenu(player, group, curPage - 1, null);
                 } else if (hasNext && idx == pageItems.size() + (hasPrev ? 1 : 0)) {
@@ -509,12 +493,18 @@ public final class EnchantDialogMenu {
 
         List<ActionButton> buttons = new ArrayList<>();
         final int curPage = safePage;
+        String matsText = formatIngredients(cfg.materials());
         for (CustomEnchantType type : pageItems) {
-            String tip = group.getColorTag() + "<bold>" + type.getDisplayName() + " I</bold>" + group.getColorCloseTag()
-                    + "\n<gray>" + type.getDescription(indo) + "</gray>"
-                    + "\n<#A8DADC>Target: <#FFFFF0>" + type.getTargetLabel(indo) + "</#FFFFF0></#A8DADC>"
-                    + "\n<#A8DADC>Max Level: <#FFFFF0>" + CustomEnchantData.toRoman(type.getMaxLevel()) + "</#FFFFF0></#A8DADC>"
-                    + "\n<#00E676>" + lm("dialog.enchant_click_to_forge", player) + "</#00E676>";
+            String tip = lm("dialog.enchant_enchant_tip", player)
+                    .replace("<title>", group.getColorTag() + "<bold>" + type.getDisplayName() + " I</bold>" + group.getColorCloseTag())
+                    .replace("<desc>", type.getDescription(indo))
+                    .replace("<target>", type.getTargetLabel(indo))
+                    .replace("<max_lvl>", CustomEnchantData.toRoman(type.getMaxLevel()))
+                    .replace("<chance>", cfg.successChancePercent() + "%")
+                    .replace("<time>", formatDuration(cfg.durationSeconds()))
+                    .replace("<money>", primary.format(cfg.moneyCost()))
+                    .replace("<exp>", String.valueOf(cfg.expLevels()))
+                    .replace("<mats>", matsText);
             buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.ENCHANTED_BOOK,
                             TextUtil.parse(group.getColorTag() + type.getDisplayName() + " I" + group.getColorCloseTag())))
                     .width(ITEM_BTN_WIDTH)
@@ -522,7 +512,11 @@ public final class EnchantDialogMenu {
                     .action(DialogAction.customClick((v, a) -> {
                         if (a instanceof Player p) {
                             ActionFeedback out = manager.startEnchantForge(p, type);
-                            openCraftTierMenu(p, group, curPage, out);
+                            if (out.success()) {
+                                openQueueMenu(p, out);
+                            } else {
+                                openCraftTierMenu(p, group, curPage, out);
+                            }
                         }
                     }, DialogButtons.CALLBACK_OPTIONS))
                     .build());
@@ -644,92 +638,6 @@ public final class EnchantDialogMenu {
     }
 
     /*
-     * Opens the Apply Enchant Book menu allowing Java & Bedrock players to socket books from inventory onto Main-Hand gear.
-     */
-    private void openApplyBookMenu(@NotNull Player player, @Nullable ActionFeedback feedback) {
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        boolean validGear = EnchantTargetCategory.isUpgradeableItem(hand.getType());
-        int upgLvl = validGear ? CustomEnchantData.getUpgradeLevel(hand) : 0;
-        int quota = CustomEnchantData.getUnlockedQuota(upgLvl);
-        int used = validGear ? CustomEnchantData.getEnchants(hand).size() : 0;
-
-        List<InventoryBookEntry> books = collectInventoryBooks(player);
-        StringBuilder body = new StringBuilder();
-        appendFeedback(body, feedback);
-        if (!validGear) {
-            body.append(lm("dialog.enchant_no_gear_held", player)).append("\n\n");
-        } else {
-            body.append(lm("dialog.enchant_held_item", player)
-                    .replace("<item>", CustomEnchantManager.formatMaterialDisplay(hand.getType()))
-                    .replace("<level>", "+" + upgLvl)
-                    .replace("<stars>", "+" + upgLvl + "/10")
-                    .replace("<used>", String.valueOf(used))
-                    .replace("<quota>", String.valueOf(quota))).append("\n\n");
-        }
-        body.append(books.isEmpty()
-                ? lm("dialog.enchant_apply_none", player)
-                : lm("dialog.enchant_apply_intro", player));
-
-        if (BedrockFormHook.isBedrockPlayer(player)) {
-            SimpleForm.Builder fb = SimpleForm.builder()
-                    .title(BedrockColorUtil.sanitizeTitleText(lm("dialog.enchant_apply_title", player)))
-                    .content(BedrockColorUtil.sanitizeBodyText(body.toString()));
-            for (InventoryBookEntry entry : books) {
-                CustomEnchantData.EnchantBookPayload p = entry.payload();
-                fb.button(BedrockColorUtil.sanitizeButtonText(p.type().getDisplayName() + " "
-                        + CustomEnchantData.toRoman(p.level())), FormImage.Type.PATH, "textures/items/book_enchanted.png");
-            }
-            fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.back", player)));
-            fb.closedOrInvalidResultHandler(() -> openMain(player, null));
-            fb.validResultHandler(res -> {
-                int idx = res.clickedButtonId();
-                if (idx >= 0 && idx < books.size()) {
-                    ActionFeedback out = executeApplyBookFromSlot(player, books.get(idx));
-                    openApplyBookMenu(player, out);
-                } else {
-                    openMain(player, null);
-                }
-            });
-            BedrockFormHook.sendForm(player, fb.build());
-            return;
-        }
-
-        List<ActionButton> buttons = new ArrayList<>();
-        for (InventoryBookEntry entry : books) {
-            CustomEnchantData.EnchantBookPayload payload = entry.payload();
-            EnchantGroup grp = payload.type().getGroup();
-            String label = grp.getColorTag() + payload.type().getDisplayName() + " "
-                    + CustomEnchantData.toRoman(payload.level()) + grp.getColorCloseTag();
-            Component tip = plugin.getEnchantTooltipManager().buildWeaponTooltipComponent(entry.snapshot(), player);
-            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.ENCHANTED_BOOK, TextUtil.parse(label)))
-                    .width(ITEM_BTN_WIDTH)
-                    .tooltip(tip)
-                    .action(DialogAction.customClick((v, a) -> {
-                        if (a instanceof Player p) {
-                            ActionFeedback out = executeApplyBookFromSlot(p, entry);
-                            openApplyBookMenu(p, out);
-                        }
-                    }, DialogButtons.CALLBACK_OPTIONS))
-                    .build());
-        }
-
-        ActionButton back = DialogButtons.backButton(plugin, player, 160, () -> openMain(player, null));
-        DialogBase base = DialogBase.builder(Component.text(lm("dialog.enchant_apply_title", player), NamedTextColor.WHITE))
-                .canCloseWithEscape(true)
-                .pause(false)
-                .afterAction(DialogBase.DialogAfterAction.NONE)
-                .body(List.of(DialogBody.plainMessage(TextUtil.parse(body.toString()))))
-                .build();
-        player.showDialog(Dialog.create(b -> {
-            if (buttons.isEmpty()) {
-                b.empty().base(base).type(DialogType.notice(back));
-            } else {
-                b.empty().base(base).type(DialogType.multiAction(buttons, back, 2));
-            }
-        }));
-    }
-
-    /*
      * Opens the Extract Enchant menu allowing installed Custom Enchantments to be pulled back as Books.
      */
     private void openExtractMenu(@NotNull Player player, @Nullable ActionFeedback feedback) {
@@ -810,75 +718,6 @@ public final class EnchantDialogMenu {
                 b.empty().base(base).type(DialogType.multiAction(buttons, back, 2));
             }
         }));
-    }
-
-    /*
-     * Represents a snapshot reference to a Custom Enchantment Book in a player's storage slot.
-     */
-    private record InventoryBookEntry(
-            int slotIndex,
-            @NotNull ItemStack snapshot,
-            @NotNull CustomEnchantData.EnchantBookPayload payload
-    ) {
-    }
-
-    /*
-     * Scans player storage slots for valid Custom Enchantment Books.
-     */
-    private static @NotNull List<InventoryBookEntry> collectInventoryBooks(@NotNull Player player) {
-        List<InventoryBookEntry> list = new ArrayList<>();
-        ItemStack[] contents = player.getInventory().getStorageContents();
-        for (int i = 0; i < contents.length; i++) {
-            ItemStack item = contents[i];
-            CustomEnchantData.EnchantBookPayload payload = CustomEnchantData.getEnchantBook(item);
-            if (payload != null) {
-                list.add(new InventoryBookEntry(i, item.clone(), payload));
-            }
-        }
-        return list;
-    }
-
-    /*
-     * Applies a clicked inventory Enchantment Book onto the player's held Main-Hand item with slot re-verification.
-     */
-    private @NotNull ActionFeedback executeApplyBookFromSlot(@NotNull Player player, @NotNull InventoryBookEntry entry) {
-        PlayerInventory inv = player.getInventory();
-        ItemStack hand = inv.getItemInMainHand();
-        if (!EnchantTargetCategory.isUpgradeableItem(hand.getType())) {
-            return new ActionFeedback(false, lm("dialog.enchant_fb_hold_item", player));
-        }
-        ItemStack currentBook = inv.getItem(entry.slotIndex());
-        CustomEnchantData.EnchantBookPayload livePayload = CustomEnchantData.getEnchantBook(currentBook);
-        if (currentBook == null || livePayload == null
-                || livePayload.type() != entry.payload().type()
-                || livePayload.level() != entry.payload().level()) {
-            return new ActionFeedback(false, lm("dialog.enchant_fb_book_missing", player));
-        }
-
-        ApplyBookResult result = manager.applyBookToItem(hand, livePayload);
-        return switch (result) {
-            case SUCCESS, UPGRADED -> {
-                if (currentBook.getAmount() > 1) {
-                    currentBook.setAmount(currentBook.getAmount() - 1);
-                    inv.setItem(entry.slotIndex(), currentBook);
-                } else {
-                    inv.setItem(entry.slotIndex(), null);
-                }
-                inv.setItemInMainHand(hand);
-                plugin.getWorthDisplayManager().refreshInventory(player);
-                player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.9f, 1.25f);
-                String bookName = livePayload.type().getDisplayName() + " " + CustomEnchantData.toRoman(livePayload.level());
-                String key = result == ApplyBookResult.UPGRADED
-                        ? "dialog.enchant_fb_book_upgraded"
-                        : "dialog.enchant_fb_book_applied";
-                yield new ActionFeedback(true, lm(key, player).replace("<book>", bookName));
-            }
-            case UPGRADE_REQUIRED -> new ActionFeedback(false, lm("dialog.enchant_fb_need_upgrade", player));
-            case INCOMPATIBLE_TARGET -> new ActionFeedback(false, lm("dialog.enchant_fb_incompatible", player)
-                    .replace("<target>", livePayload.type().getTargetLabel(isIndonesian(player))));
-            case NO_QUOTA_LEFT -> new ActionFeedback(false, lm("dialog.enchant_fb_quota_full", player));
-            case ALREADY_MAX_LEVEL -> new ActionFeedback(false, lm("dialog.enchant_fb_already_max", player));
-        };
     }
 
     /*
