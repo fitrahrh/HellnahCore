@@ -1,6 +1,7 @@
 package com.harukiyu.hellnahcore.visual;
 
 import com.harukiyu.hellnahcore.HellnahCore;
+import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
 import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
@@ -30,11 +31,11 @@ import java.util.Locale;
 
 /*
  * Hardcoded unified Tablist, Overhead Nametag, and BelowName visual manager
- * powered directly by the 29-rank RankGroup MiniMessage hierarchy, Guild tag, and Player Level.
+ * powered directly by the 24-rank RankGroup MiniMessage hierarchy, Guild badge, Money, and Health.
  */
 public final class TabNametagManager implements Listener {
 
-    private static final long REFRESH_TICKS = 40L;
+    private static final long REFRESH_TICKS = 20L;
 
     private static final List<String> TAB_HEADER = List.of(
             "",
@@ -172,17 +173,12 @@ public final class TabNametagManager implements Listener {
                 team.addEntry(target.getName());
             }
 
-            Guild guild = plugin.getGuildManager().getPlayerGuild(target.getUniqueId());
             Component prefixComp = TextUtil.parse((bedrock ? rank.getBedrockPrefix() : rank.getPrefix()) + " ");
-            Component suffixComp = guild != null
-                    ? TextUtil.parse(guild.formatStyledSuffix(bedrock))
-                    : Component.empty();
             if (bedrock) {
                 prefixComp = BedrockColorUtil.sanitizeChatComponentForBedrock(prefixComp);
-                suffixComp = BedrockColorUtil.sanitizeChatComponentForBedrock(suffixComp);
             }
             team.prefix(prefixComp);
-            team.suffix(suffixComp);
+            team.suffix(Component.empty());
             team.color(rank.getTeamColor());
         }
 
@@ -190,7 +186,8 @@ public final class TabNametagManager implements Listener {
     }
 
     /*
-     * Renders the overhead BelowName line displaying each player's Level cleanly.
+     * Renders the overhead BelowName line below the player's nametag displaying Money,
+     * optional Guild badge, and current HP (e.g. $100 namaguild ❤20 or $100 ❤20).
      */
     private void syncBelowNameForViewer(@NotNull Scoreboard board, boolean bedrock) {
         Objective obj = board.getObjective("hn_belowname");
@@ -198,17 +195,23 @@ public final class TabNametagManager implements Listener {
             obj = board.registerNewObjective("hn_belowname", Criteria.DUMMY, Component.empty());
             obj.setDisplaySlot(DisplaySlot.BELOW_NAME);
         }
+        CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
         for (Player target : Bukkit.getOnlinePlayers()) {
-            int lvl = plugin.getLevelManager().getLevel(target.getUniqueId());
-            String lvlBadge = plugin.getLevelManager().isEnabled()
-                    ? plugin.getLevelManager().formatBadge(lvl)
-                    : "";
-            Component lineComp = TextUtil.parse(lvlBadge.trim());
+            String formattedMoney = primary.format(plugin.getEconomyManager().getBalance(target.getUniqueId(), primary.id()));
+            String moneyPart = "<#00E676>" + TextUtil.escape(formattedMoney) + "</#00E676>";
+
+            Guild guild = plugin.getGuildManager().getPlayerGuild(target.getUniqueId());
+            String guildPart = guild != null ? " " + guild.formatStyledBadge(bedrock) : "";
+
+            int hp = target.isDead() ? 0 : Math.max(1, (int) Math.ceil(target.getHealth()));
+            String hpPart = " <#ff2a2a>❤</#ff2a2a><#FFFFF0>" + hp + "</#FFFFF0>";
+
+            Component lineComp = TextUtil.parse(moneyPart + guildPart + hpPart);
             if (bedrock) {
                 lineComp = BedrockColorUtil.sanitizeChatComponentForBedrock(lineComp);
             }
             Score score = obj.getScore(target.getName());
-            score.setScore(lvl);
+            score.setScore(hp);
             score.numberFormat(NumberFormat.fixed(lineComp));
         }
     }

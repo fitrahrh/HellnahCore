@@ -296,7 +296,7 @@ public final class ScoreboardManager implements Listener {
     }
 
     /*
-     * Resolves a player's effective cosmetic MiniMessage rank prefix from the 29-rank RankGroup hierarchy.
+     * Resolves a player's effective cosmetic MiniMessage rank prefix from the 24-rank RankGroup hierarchy.
      */
     private @NotNull String resolveDisplayPrefix(@NotNull Player player, boolean bedrock) {
         RankGroup displayRank = plugin.getPermissionService().resolveDisplayGroup(

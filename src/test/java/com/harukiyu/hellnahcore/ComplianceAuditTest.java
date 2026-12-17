@@ -234,17 +234,17 @@ public final class ComplianceAuditTest {
     }
 
     /*
-     * Verifies the full 29-rank hierarchy ordered from Level 1 (default) up to Level 29 (owner)
+     * Verifies the full 24-rank hierarchy ordered from Level 1 (default) up to Level 24 (owner)
      * with pure MiniMessage prefixes (zero legacy ampersand color codes).
      */
     @Test
     void auditRankGroupHierarchyAndMiniMessagePrefixes() {
         RankGroup[] ranks = RankGroup.values();
-        assertEquals(29, ranks.length, "Expected 29 configured RankGroup tiers!");
+        assertEquals(24, ranks.length, "Expected 24 configured RankGroup tiers!");
         assertEquals(RankGroup.DEFAULT, ranks[0]);
         assertEquals(1, RankGroup.DEFAULT.getTier());
         assertEquals(RankGroup.OWNER, ranks[ranks.length - 1]);
-        assertEquals(29, RankGroup.OWNER.getTier());
+        assertEquals(24, RankGroup.OWNER.getTier());
 
         for (int i = 0; i < ranks.length; i++) {
             assertEquals(i + 1, ranks[i].getTier(), "Rank tiers must ascend monotonically: " + ranks[i].name());

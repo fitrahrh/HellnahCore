@@ -176,10 +176,10 @@ public final class LevelManager {
     }
 
     /*
-     * Formats the compact star-and-level MiniMessage prefix (e.g. [1✩]) in warm cream-yellow with trailing space.
+     * Formats the pipe-framed star-and-level MiniMessage prefix (e.g. | ✰10 |) in warm cream-yellow with trailing space.
      */
     public @NotNull String formatPrefix(int level) {
-        return "<#FFF6CC>[" + level + "✩]</#FFF6CC> ";
+        return "<#FFF6CC>| ✰" + level + " |</#FFF6CC> ";
     }
 
     /*

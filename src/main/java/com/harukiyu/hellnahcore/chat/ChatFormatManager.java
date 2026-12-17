@@ -20,7 +20,7 @@ import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 /*
- * Hardcoded async public chat formatter powered directly by the 29-rank RankGroup
+ * Hardcoded async public chat formatter powered directly by the 24-rank RankGroup
  * MiniMessage hierarchy, Guild tag (before Level), Player Level badge, PlaceholderAPI,
  * interactive Java hover/click actions, and Bedrock Mojangles safety.
  */
