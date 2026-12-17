@@ -311,6 +311,19 @@ public final class DatabaseManager {
                     )
                 """.formatted(prefix));
 
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %sblacksmith_queue (
+                        id VARCHAR(36) PRIMARY KEY,
+                        player_uuid VARCHAR(36) NOT NULL,
+                        enchant_id VARCHAR(32) NOT NULL,
+                        enchant_level INT NOT NULL DEFAULT 1,
+                        is_charm BOOLEAN NOT NULL DEFAULT FALSE,
+                        start_at BIGINT NOT NULL,
+                        complete_at BIGINT NOT NULL,
+                        roll_success BOOLEAN NOT NULL
+                    )
+                """.formatted(prefix));
+
                 migratePlayerColumns(st);
             }
         });

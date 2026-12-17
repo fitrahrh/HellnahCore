@@ -47,6 +47,7 @@ public final class ConfigManager {
         ensureResource("quests.yml");
         ensureResource("ranked.yml");
         ensureResource("ranked-arenas.yml");
+        ensureResource("custom-enchants.yml");
 
         this.commandProtectionConfig = new CommandProtectionConfig(new File(plugin.getDataFolder(), "command-protection.yml"));
     }

@@ -18,6 +18,10 @@ import com.harukiyu.hellnahcore.database.DatabaseManager;
 import com.harukiyu.hellnahcore.database.PlayerDataManager;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
 import com.harukiyu.hellnahcore.economy.EconomyManager;
+import com.harukiyu.hellnahcore.enchant.CustomEnchantManager;
+import com.harukiyu.hellnahcore.enchant.EnchantDialogMenu;
+import com.harukiyu.hellnahcore.enchant.EnchantExecutionListener;
+import com.harukiyu.hellnahcore.enchant.EnchantTooltipManager;
 import com.harukiyu.hellnahcore.guild.GuildCommands;
 import com.harukiyu.hellnahcore.guild.GuildDialogMenu;
 import com.harukiyu.hellnahcore.guild.GuildListener;
@@ -170,6 +174,10 @@ public final class HellnahCore extends JavaPlugin {
     private RedeemDialogMenu redeemDialogMenu;
     private DailyRewardManager dailyRewardManager;
     private DailyRewardDialogMenu dailyRewardDialogMenu;
+    private CustomEnchantManager customEnchantManager;
+    private EnchantDialogMenu enchantDialogMenu;
+    private EnchantTooltipManager enchantTooltipManager;
+    private EnchantExecutionListener enchantExecutionListener;
 
     private PlaceholderAPIHook placeholderAPIHook;
 
@@ -244,6 +252,10 @@ public final class HellnahCore extends JavaPlugin {
         this.redeemDialogMenu = new RedeemDialogMenu(this);
         this.dailyRewardManager = new DailyRewardManager(this, databaseManager);
         this.dailyRewardDialogMenu = new DailyRewardDialogMenu(this, dailyRewardManager);
+        this.customEnchantManager = new CustomEnchantManager(this, databaseManager);
+        this.enchantTooltipManager = new EnchantTooltipManager(this);
+        this.enchantDialogMenu = new EnchantDialogMenu(this, customEnchantManager);
+        this.enchantExecutionListener = new EnchantExecutionListener(this, customEnchantManager);
 
         registerListeners();
         registerCommands();
@@ -269,6 +281,9 @@ public final class HellnahCore extends JavaPlugin {
         }
         if (worthDisplayManager != null) {
             worthDisplayManager.shutdown();
+        }
+        if (enchantTooltipManager != null) {
+            enchantTooltipManager.shutdown();
         }
         if (shopBoostManager != null) {
             shopBoostManager.shutdown();
@@ -306,6 +321,9 @@ public final class HellnahCore extends JavaPlugin {
         if (dailyRewardManager != null) {
             dailyRewardManager.shutdown();
         }
+        if (customEnchantManager != null) {
+            customEnchantManager.shutdown();
+        }
         if (playerDataManager != null) {
             playerDataManager.saveAllSync();
         }
@@ -338,6 +356,7 @@ public final class HellnahCore extends JavaPlugin {
         questManager.reload();
         rankedManager.reload();
         dailyRewardManager.reload();
+        customEnchantManager.reload();
         scoreboardManager.start();
         tabNametagManager.start();
         vaultHook.refresh();
@@ -371,6 +390,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(flyManager, this);
         pm.registerEvents(afkManager, this);
         pm.registerEvents(dailyRewardManager, this);
+        pm.registerEvents(enchantExecutionListener, this);
     }
 
     /*
@@ -871,5 +891,26 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull DailyRewardDialogMenu getDailyRewardDialogMenu() {
         return dailyRewardDialogMenu;
+    }
+
+    /*
+     * Returns the Weapon Upgrade & Blacksmith Custom Enchantment manager.
+     */
+    public @NotNull CustomEnchantManager getCustomEnchantManager() {
+        return customEnchantManager;
+    }
+
+    /*
+     * Returns the Blacksmith Dialog & Bedrock Cumulus UI presenter.
+     */
+    public @NotNull EnchantDialogMenu getEnchantDialogMenu() {
+        return enchantDialogMenu;
+    }
+
+    /*
+     * Returns the PacketEvents 2.15.1 virtual Enchantment & Upgrade tooltip manager.
+     */
+    public @NotNull EnchantTooltipManager getEnchantTooltipManager() {
+        return enchantTooltipManager;
     }
 }

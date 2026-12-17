@@ -60,7 +60,7 @@ public final class WorthDisplayManager {
             if (PacketEvents.getAPI() == null) {
                 return;
             }
-            PacketListenerAbstract adapter = new PacketListenerAbstract(PacketListenerPriority.NORMAL) {
+            PacketListenerAbstract adapter = new PacketListenerAbstract(PacketListenerPriority.HIGH) {
                 @Override
                 public void onPacketSend(PacketSendEvent event) {
                     handlePacketSend(event);
@@ -222,6 +222,9 @@ public final class WorthDisplayManager {
                 ? new ArrayList<>(meta.lore())
                 : new ArrayList<>();
         lore.removeIf(line -> TextUtil.plain(line).contains(WORTH_MARKER));
+        if (!lore.isEmpty() && !TextUtil.plain(lore.getLast()).isBlank()) {
+            lore.add(Component.empty());
+        }
         lore.add(TextUtil.parse(formattedLine).decoration(TextDecoration.ITALIC, false));
         meta.lore(lore);
         bukkit.setItemMeta(meta);

@@ -4,6 +4,9 @@ import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastCommands;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
+import com.harukiyu.hellnahcore.enchant.CustomEnchantData;
+import com.harukiyu.hellnahcore.enchant.CustomEnchantType;
+import com.harukiyu.hellnahcore.enchant.EnchantTargetCategory;
 import com.harukiyu.hellnahcore.home.HomeCommands;
 import com.harukiyu.hellnahcore.message.MessageService;
 import com.harukiyu.hellnahcore.message.MessageStatus;
@@ -22,6 +25,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.SimpleDateFormat;
@@ -44,7 +48,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             "autobroadcast",
             "currency", "eco", "shopboost", "rtp", "fly",
             "homelimit", "kit", "changelog", "redeem",
-            "level", "ranked", "daily", "reload"
+            "level", "ranked", "daily", "enchant", "reload"
     );
 
     private final HellnahCore plugin;
@@ -103,6 +107,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "level" -> handleLevelAdmin(sender, tail);
             case "ranked" -> RankedAdminHandler.handle(plugin, sender, tail);
             case "daily" -> handleDailyAdmin(sender, tail);
+            case "enchant" -> handleEnchantAdmin(sender, tail);
             case "reload" -> handleReload(sender);
             default -> sendHelp(sender);
         }
@@ -156,6 +161,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "daily" -> tail.length <= 1
                     ? filterPrefix(List.of("reset", "setstreak", "reload"), tail[0])
                     : (tail.length == 2 && !tail[0].equalsIgnoreCase("reload") ? onlineNames(tail[1]) : List.of());
+            case "enchant" -> suggestEnchantAdmin(tail);
             default -> List.of();
         };
     }
@@ -790,6 +796,144 @@ public final class HellnahAdminCommand implements BasicCommand {
     }
 
     /*
+     * Handles /hellnah enchant <openmenu|givebook|givecharm|setupgrade|reload> NPC triggers and admin tools.
+     */
+    private void handleEnchantAdmin(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (args.length == 0) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    "Usage: " + MessageService.hl(MessageStatus.INFO,
+                            "/hellnah enchant <openmenu <player> | givebook <player> <enchant> [lvl] | givecharm <player> [amt] | setupgrade <player> <0..10> | reload>"));
+            return;
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("reload")) {
+            plugin.getCustomEnchantManager().reload();
+            plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                    "Reloaded " + MessageService.hl(MessageStatus.SUCCESS, "custom-enchants.yml") + ".");
+            return;
+        }
+        if (args.length < 2) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    "Usage: " + MessageService.hl(MessageStatus.INFO, "/hellnah enchant " + action + " <player> ..."));
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null || !target.isOnline()) {
+            plugin.getMessageService().sendKey(sender, "general.player_not_found",
+                    Placeholder.unparsed("player", args[1]));
+            return;
+        }
+
+        switch (action) {
+            case "openmenu" -> {
+                if (!plugin.getCustomEnchantManager().isEnabled()) {
+                    plugin.getMessageService().sendKey(target, "enchant.disabled");
+                    return;
+                }
+                plugin.getEnchantDialogMenu().openMain(target);
+            }
+            case "givebook" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                            "Usage: " + MessageService.hl(MessageStatus.INFO, "/hellnah enchant givebook <player> <enchant> [level]"));
+                    return;
+                }
+                CustomEnchantType type = CustomEnchantType.fromId(args[2]);
+                if (type == null) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                int level = args.length >= 4 ? parseInt(args[3], 1) : 1;
+                int clamped = Math.max(1, Math.min(type.getMaxLevel(), level));
+                ItemStack book = CustomEnchantData.createEnchantBook(type, clamped);
+                giveOrDrop(target, book);
+                plugin.getWorthDisplayManager().refreshInventory(target);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Gave " + MessageService.hl(MessageStatus.SUCCESS, type.getDisplayName() + " " + CustomEnchantData.toRoman(clamped))
+                                + " book to " + MessageService.hl(MessageStatus.SUCCESS, target.getName()) + ".");
+            }
+            case "givecharm" -> {
+                int amt = args.length >= 3 ? Math.max(1, Math.min(64, parseInt(args[2], 1))) : 1;
+                ItemStack charm = CustomEnchantData.createProtectionCharm(amt);
+                giveOrDrop(target, charm);
+                plugin.getWorthDisplayManager().refreshInventory(target);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Gave " + MessageService.hl(MessageStatus.SUCCESS, amt + "x Protection Charm")
+                                + " to " + MessageService.hl(MessageStatus.SUCCESS, target.getName()) + ".");
+            }
+            case "setupgrade" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                            "Usage: " + MessageService.hl(MessageStatus.INFO, "/hellnah enchant setupgrade <player> <0..10>"));
+                    return;
+                }
+                int level = parseInt(args[2], -1);
+                if (level < 0 || level > CustomEnchantData.MAX_UPGRADE_LEVEL) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                ItemStack hand = target.getInventory().getItemInMainHand();
+                if (!EnchantTargetCategory.isUpgradeableItem(hand.getType())) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            MessageService.hl(MessageStatus.WARNING, target.getName()) + " is not holding an upgradeable tool/weapon/armor item.");
+                    return;
+                }
+                CustomEnchantData.setUpgradeLevel(hand, level);
+                target.getInventory().setItemInMainHand(hand);
+                plugin.getWorthDisplayManager().refreshInventory(target);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Set upgrade tier of " + MessageService.hl(MessageStatus.SUCCESS, target.getName())
+                                + "'s held item to " + MessageService.hl(MessageStatus.SUCCESS, "+" + level) + ".");
+            }
+            default -> plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    "Usage: " + MessageService.hl(MessageStatus.INFO,
+                            "/hellnah enchant <openmenu <player> | givebook <player> <enchant> [lvl] | givecharm <player> [amt] | setupgrade <player> <0..10> | reload>"));
+        }
+    }
+
+    /*
+     * Provides tab completion for /hellnah enchant administrative subcommands.
+     */
+    private @NotNull List<String> suggestEnchantAdmin(@NotNull String[] args) {
+        if (args.length <= 1) {
+            return filterPrefix(List.of("openmenu", "givebook", "givecharm", "setupgrade", "reload"), args.length == 0 ? "" : args[0]);
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("reload")) {
+            return List.of();
+        }
+        if (args.length == 2) {
+            return onlineNames(args[1]);
+        }
+        if (action.equals("givebook") && args.length == 3) {
+            String pfx = args[2].toLowerCase(Locale.ROOT);
+            List<String> ids = new ArrayList<>();
+            for (CustomEnchantType type : CustomEnchantType.values()) {
+                if (type.getId().startsWith(pfx)) {
+                    ids.add(type.getId());
+                }
+            }
+            return ids;
+        }
+        if (action.equals("setupgrade") && args.length == 3) {
+            return List.of("0", "1", "3", "5", "8", "10");
+        }
+        return List.of();
+    }
+
+    /*
+     * Places an ItemStack into a player inventory or safely drops overflow at their feet.
+     */
+    private static void giveOrDrop(@NotNull Player target, @NotNull ItemStack item) {
+        java.util.Map<Integer, ItemStack> overflow = target.getInventory().addItem(item);
+        for (ItemStack extra : overflow.values()) {
+            if (extra != null && !extra.getType().isAir()) {
+                target.getWorld().dropItemNaturally(target.getLocation(), extra);
+            }
+        }
+    }
+
+    /*
      * Hot-reloads all HellnahCore YAML files, languages, catalogs, and refresh tasks.
      */
     private void handleReload(@NotNull CommandSender sender) {
@@ -808,7 +952,7 @@ public final class HellnahAdminCommand implements BasicCommand {
                 "<bold>HellnahCore Admin Commands:</bold><newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah createwarp|delwarp|listwarps|setwarmup") + "<newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|currency|eco|shopboost|rtp|fly|homelimit") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|reload"));
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|reload"));
     }
 
     /*

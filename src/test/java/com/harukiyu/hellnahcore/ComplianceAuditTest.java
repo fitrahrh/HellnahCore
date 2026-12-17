@@ -2,6 +2,11 @@ package com.harukiyu.hellnahcore;
 
 import com.harukiyu.hellnahcore.daily.DailyRewardManager;
 import com.harukiyu.hellnahcore.daily.PlayerDailyData;
+import com.harukiyu.hellnahcore.enchant.CustomEnchantData;
+import com.harukiyu.hellnahcore.enchant.CustomEnchantManager;
+import com.harukiyu.hellnahcore.enchant.CustomEnchantType;
+import com.harukiyu.hellnahcore.enchant.EnchantGroup;
+import com.harukiyu.hellnahcore.enchant.EnchantTargetCategory;
 import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.message.MessageService;
@@ -9,6 +14,7 @@ import com.harukiyu.hellnahcore.permission.RankGroup;
 import com.harukiyu.hellnahcore.ranked.RankedDivision;
 import com.harukiyu.hellnahcore.shop.ShopBoostManager;
 import com.harukiyu.hellnahcore.util.TextUtil;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -251,6 +257,55 @@ public final class ComplianceAuditTest {
             assertFalse(ranks[i].getPrefix().contains("&"),
                     "Rank prefix must use pure MiniMessage without legacy '&': " + ranks[i].name());
         }
+    }
+
+    /*
+     * Verifies custom-enchants.yml upgrade steps (+1..+10), Blacksmith forge recipes,
+     * unlocked enchantment quota limits (max 9 matching AdvancedEnchantments), and equipment targeting.
+     */
+    @Test
+    void auditCustomEnchantsAndWeaponUpgradeRules() throws IOException {
+        Path cfgPath = RESOURCES_DIR.resolve("custom-enchants.yml");
+        assertTrue(Files.exists(cfgPath), "custom-enchants.yml must exist");
+        YamlConfiguration cfg = YamlConfiguration.loadConfiguration(Files.newBufferedReader(cfgPath, StandardCharsets.UTF_8));
+        assertTrue(cfg.getBoolean("enabled"), "custom-enchants.yml must be enabled by default");
+
+        ConfigurationSection steps = cfg.getConfigurationSection("upgrade.steps");
+        assertNotNull(steps, "Missing upgrade.steps section in custom-enchants.yml");
+        for (int lvl = 1; lvl <= CustomEnchantData.MAX_UPGRADE_LEVEL; lvl++) {
+            assertNotNull(steps.getConfigurationSection(String.valueOf(lvl)),
+                    "Missing upgrade step definition for +" + lvl);
+        }
+
+        ConfigurationSection tiers = cfg.getConfigurationSection("blacksmith.tiers");
+        assertNotNull(tiers, "Missing blacksmith.tiers section in custom-enchants.yml");
+        for (EnchantGroup group : EnchantGroup.values()) {
+            assertNotNull(tiers.getConfigurationSection(group.name()),
+                    "Missing blacksmith tier config for " + group.name());
+        }
+        assertNotNull(cfg.getConfigurationSection("blacksmith.protection-charm"),
+                "Missing blacksmith.protection-charm recipe config");
+
+        assertEquals(0, CustomEnchantData.getUnlockedQuota(0));
+        for (int lvl = 1; lvl <= 8; lvl++) {
+            assertEquals(lvl, CustomEnchantData.getUnlockedQuota(lvl));
+        }
+        assertEquals(9, CustomEnchantData.getUnlockedQuota(9));
+        assertEquals(9, CustomEnchantData.getUnlockedQuota(10));
+
+        assertEquals(19, CustomEnchantType.values().length);
+        for (CustomEnchantType type : CustomEnchantType.values()) {
+            assertFalse(type.getDescription(false).isBlank());
+            assertFalse(type.getDescription(true).isBlank());
+        }
+        assertTrue(EnchantTargetCategory.isSword(Material.NETHERITE_SWORD));
+        assertFalse(EnchantTargetCategory.isSword(Material.DIAMOND_PICKAXE));
+        assertTrue(EnchantTargetCategory.isAxe(Material.DIAMOND_AXE));
+        assertNotNull(CustomEnchantType.fromId("lifesteal"));
+        assertNotNull(CustomEnchantType.fromId("trench"));
+        assertEquals("III", CustomEnchantData.toRoman(3));
+        assertTrue(CustomEnchantData.buildStarLine(5).contains("★★★★★"));
+        assertEquals("Netherite Sword", CustomEnchantManager.formatMaterialDisplay(Material.NETHERITE_SWORD));
     }
 
     /*
