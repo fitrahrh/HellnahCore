@@ -4,6 +4,7 @@ import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastCommands;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
+import com.harukiyu.hellnahcore.economy.PlayerPointsBridge;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantData;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantType;
 import com.harukiyu.hellnahcore.enchant.EnchantTargetCategory;
@@ -46,7 +47,7 @@ public final class HellnahAdminCommand implements BasicCommand {
     private static final List<String> SUBCOMMANDS = List.of(
             "createwarp", "delwarp", "listwarps", "setwarmup",
             "autobroadcast",
-            "currency", "eco", "shopboost", "rtp", "fly",
+            "currency", "eco", "hnsaldo", "shopboost", "rtp", "fly",
             "homelimit", "kit", "changelog", "redeem",
             "level", "ranked", "daily", "enchant", "reload"
     );
@@ -97,6 +98,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "autobroadcast", "autobc" -> autoBroadcastCommands.handle(sender, tail);
             case "currency" -> EconomyCommands.handleCurrencyAdmin(plugin, sender, tail);
             case "eco" -> ecoCmd.handleEco(sender, tail);
+            case "hnsaldo" -> handleHnSaldoAdmin(sender, tail);
             case "shopboost" -> shopBoostCommands.handle(sender, tail);
             case "rtp" -> RtpCommands.handleAdmin(plugin, sender, tail);
             case "fly" -> handleFlyAdmin(sender, tail);
@@ -136,6 +138,7 @@ public final class HellnahAdminCommand implements BasicCommand {
                     : (tail.length == 2 ? List.of("0", "3", "5", "10") : List.of());
             case "autobroadcast", "autobc" -> autoBroadcastCommands.suggestArgs(sender, tail);
             case "eco" -> ecoCmd.suggestEco(sender, tail);
+            case "hnsaldo" -> suggestHnSaldoAdmin(tail);
             case "shopboost" -> shopBoostCommands.suggestFor(sender, tail);
             case "rtp" -> RtpCommands.suggestAdmin(tail);
             case "homelimit" -> homeLimitCmd.suggestHomeLimit(sender, tail);
@@ -934,6 +937,139 @@ public final class HellnahAdminCommand implements BasicCommand {
     }
 
     /*
+     * Manages synchronized hn-saldo balances via the external PlayerPoints MySQL bridge.
+     */
+    private void handleHnSaldoAdmin(@NotNull CommandSender sender, @NotNull String[] args) {
+        PlayerPointsBridge bridge = plugin.getPlayerPointsBridge();
+        if (args.length < 1) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING,
+                            "/hellnah hnsaldo <give|take|set|check|sync|reload> [player] [amount]"));
+            return;
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("reload")) {
+            bridge.reload();
+            plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                    "Reloaded " + MessageService.hl(MessageStatus.SUCCESS, "playerpoints.yml")
+                            + " bridge (active=" + bridge.isActive() + ").");
+            return;
+        }
+        if (action.equals("sync")) {
+            if (args.length >= 2) {
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) {
+                    plugin.getMessageService().sendKey(sender, "general.player_not_found");
+                    return;
+                }
+                bridge.refreshPlayerAsync(target.getUniqueId());
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                        "Queued hn-saldo MySQL sync for " + MessageService.hl(MessageStatus.INFO, target.getName()) + ".");
+            } else {
+                bridge.refreshAllOnlineAsync();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                        "Queued hn-saldo MySQL sync for all online players.");
+            }
+            return;
+        }
+        if (args.length < 2) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING,
+                            "/hellnah hnsaldo <give|take|set|check> <player> [amount]"));
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        UUID targetUuid = target != null ? target.getUniqueId() : Bukkit.getOfflinePlayer(args[1]).getUniqueId();
+        String targetName = target != null ? target.getName() : args[1];
+        String currencyId = bridge.getLinkedCurrencyId();
+
+        switch (action) {
+            case "check" -> {
+                int pts = bridge.isActive()
+                        ? bridge.getCachedPoints(targetUuid)
+                        : (int) Math.max(0L, Math.round(plugin.getEconomyManager().getBalance(targetUuid, currencyId)));
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                        MessageService.hl(MessageStatus.INFO, targetName) + " hn-saldo: "
+                                + MessageService.hl(MessageStatus.INFO, PlayerPointsBridge.formatPoints(pts))
+                                + " (" + (bridge.isActive() ? "MySQL Bridge" : "Local Fallback") + ")");
+            }
+            case "give", "add" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah hnsaldo give <player> <amount>"));
+                    return;
+                }
+                int amount = parseInt(args[2], 0);
+                if (amount <= 0) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                boolean ok = plugin.getEconomyManager().deposit(targetUuid, targetName, currencyId, amount);
+                plugin.getMessageService().sendStatus(sender, ok ? MessageStatus.SUCCESS : MessageStatus.ERROR,
+                        ok ? "Added " + MessageService.hl(MessageStatus.SUCCESS, PlayerPointsBridge.formatPoints(amount))
+                                + " hn-saldo to " + MessageService.hl(MessageStatus.SUCCESS, targetName) + "."
+                                : "Failed to update hn-saldo for " + targetName + ".");
+            }
+            case "take", "remove" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah hnsaldo take <player> <amount>"));
+                    return;
+                }
+                int amount = parseInt(args[2], 0);
+                if (amount <= 0) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                boolean ok = plugin.getEconomyManager().withdraw(targetUuid, targetName, currencyId, amount);
+                plugin.getMessageService().sendStatus(sender, ok ? MessageStatus.SUCCESS : MessageStatus.ERROR,
+                        ok ? "Took " + MessageService.hl(MessageStatus.SUCCESS, PlayerPointsBridge.formatPoints(amount))
+                                + " hn-saldo from " + MessageService.hl(MessageStatus.SUCCESS, targetName) + "."
+                                : "Insufficient hn-saldo or update failed for " + targetName + ".");
+            }
+            case "set" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah hnsaldo set <player> <amount>"));
+                    return;
+                }
+                int amount = Math.max(0, parseInt(args[2], -1));
+                if (parseInt(args[2], -1) < 0) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                plugin.getEconomyManager().setBalance(targetUuid, targetName, currencyId, amount);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Set " + MessageService.hl(MessageStatus.SUCCESS, targetName) + "'s hn-saldo to "
+                                + MessageService.hl(MessageStatus.SUCCESS, PlayerPointsBridge.formatPoints(amount)) + ".");
+            }
+            default -> plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING,
+                            "/hellnah hnsaldo <give|take|set|check|sync|reload> [player] [amount]"));
+        }
+    }
+
+    /*
+     * Provides tab completion for /hellnah hnsaldo administrative subcommands.
+     */
+    private @NotNull List<String> suggestHnSaldoAdmin(@NotNull String[] args) {
+        if (args.length <= 1) {
+            return filterPrefix(List.of("give", "take", "set", "check", "sync", "reload"), args.length == 0 ? "" : args[0]);
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("reload")) {
+            return List.of();
+        }
+        if (args.length == 2) {
+            return onlineNames(args[1]);
+        }
+        if (args.length == 3 && (action.equals("give") || action.equals("take") || action.equals("set"))) {
+            return List.of("100", "500", "1000", "5000");
+        }
+        return List.of();
+    }
+
+    /*
      * Hot-reloads all HellnahCore YAML files, languages, catalogs, and refresh tasks.
      */
     private void handleReload(@NotNull CommandSender sender) {
@@ -951,7 +1087,7 @@ public final class HellnahAdminCommand implements BasicCommand {
         plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
                 "<bold>HellnahCore Admin Commands:</bold><newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah createwarp|delwarp|listwarps|setwarmup") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|currency|eco|shopboost|rtp|fly|homelimit") + "<newline>"
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|currency|eco|hnsaldo|shopboost|rtp|fly|homelimit") + "<newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|reload"));
     }
 

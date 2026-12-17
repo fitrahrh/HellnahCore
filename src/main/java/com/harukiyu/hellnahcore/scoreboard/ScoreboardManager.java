@@ -3,6 +3,7 @@ package com.harukiyu.hellnahcore.scoreboard;
 import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
+import com.harukiyu.hellnahcore.economy.PlayerPointsBridge;
 import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
@@ -209,9 +210,17 @@ public final class ScoreboardManager implements Listener {
             statsBlock.add(formatLine(bedrock, " <gray>" + label + "</gray> <#00E676>" + TextUtil.escape(formattedMoney) + "</#00E676>"));
         }
         if (data.isScoreboardColumnVisible(COL_SALDO)) {
-            String rawPoints = PlaceholderAPIHook.setPlaceholders(player, "%playerpoints_points_formatted%");
-            if (rawPoints.equals("%playerpoints_points_formatted%") || rawPoints.isBlank()) {
-                rawPoints = "0";
+            String rawPoints;
+            PlayerPointsBridge bridge = plugin.getPlayerPointsBridge();
+            if (bridge.isActive()) {
+                rawPoints = bridge.getFormattedPoints(player.getUniqueId());
+            } else {
+                rawPoints = PlaceholderAPIHook.setPlaceholders(player, "%playerpoints_points_formatted%");
+                if (rawPoints.equals("%playerpoints_points_formatted%") || rawPoints.isBlank()) {
+                    int localSaldo = (int) Math.max(0L, Math.round(
+                            plugin.getEconomyManager().getBalance(player.getUniqueId(), bridge.getLinkedCurrencyId())));
+                    rawPoints = PlayerPointsBridge.formatPoints(localSaldo);
+                }
             }
             String label = bedrock ? "HN-Saldo:" : "ʜɴ-ꜱᴀʟᴅᴏ:";
             statsBlock.add(formatLine(bedrock, " <gray>" + label + "</gray> <#FFD166>" + TextUtil.escape(rawPoints) + "</#FFD166>"));

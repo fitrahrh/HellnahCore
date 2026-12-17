@@ -2,6 +2,7 @@ package com.harukiyu.hellnahcore;
 
 import com.harukiyu.hellnahcore.daily.DailyRewardManager;
 import com.harukiyu.hellnahcore.daily.PlayerDailyData;
+import com.harukiyu.hellnahcore.economy.PlayerPointsBridge;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantData;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantManager;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantType;
@@ -315,6 +316,20 @@ public final class ComplianceAuditTest {
         assertEquals("III", CustomEnchantData.toRoman(3));
         assertTrue(CustomEnchantData.buildStarLine(5).contains("★★★★★"));
         assertEquals("Netherite Sword", CustomEnchantManager.formatMaterialDisplay(Material.NETHERITE_SWORD));
+
+        YamlConfiguration ppConfig = YamlConfiguration.loadConfiguration(RESOURCES_DIR.resolve("playerpoints.yml").toFile());
+        assertEquals("hn-saldo", ppConfig.getString("currency-id"));
+        assertNotNull(ppConfig.getConfigurationSection("mysql"));
+        assertTrue(ppConfig.getConfigurationSection("mysql").contains("host"));
+        assertTrue(ppConfig.getConfigurationSection("mysql").contains("port"));
+        assertTrue(ppConfig.getConfigurationSection("mysql").contains("database"));
+        assertTrue(ppConfig.getConfigurationSection("mysql").contains("username"));
+        assertTrue(ppConfig.getConfigurationSection("mysql").contains("password"));
+
+        YamlConfiguration currenciesConfig = YamlConfiguration.loadConfiguration(RESOURCES_DIR.resolve("currencies.yml").toFile());
+        assertNotNull(currenciesConfig.getConfigurationSection("currencies.hn-saldo"));
+        assertEquals("1,500", PlayerPointsBridge.formatPoints(1500));
+        assertEquals("1.5k", PlayerPointsBridge.formatShorthand(1500));
     }
 
     /*

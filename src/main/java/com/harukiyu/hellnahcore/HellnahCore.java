@@ -18,6 +18,7 @@ import com.harukiyu.hellnahcore.database.DatabaseManager;
 import com.harukiyu.hellnahcore.database.PlayerDataManager;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
 import com.harukiyu.hellnahcore.economy.EconomyManager;
+import com.harukiyu.hellnahcore.economy.PlayerPointsBridge;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantManager;
 import com.harukiyu.hellnahcore.enchant.EnchantDialogMenu;
 import com.harukiyu.hellnahcore.enchant.EnchantExecutionListener;
@@ -141,6 +142,7 @@ public final class HellnahCore extends JavaPlugin {
     private RankedDialogMenu rankedDialogMenu;
 
     private EconomyManager economyManager;
+    private PlayerPointsBridge playerPointsBridge;
     private LeaderboardManager leaderboardManager;
     private SpawnManager spawnManager;
     private TeleportManager teleportManager;
@@ -196,6 +198,8 @@ public final class HellnahCore extends JavaPlugin {
         this.messageService = new MessageService(this);
 
         this.economyManager = new EconomyManager(this, databaseManager);
+        this.playerPointsBridge = new PlayerPointsBridge(this);
+        this.economyManager.setPlayerPointsBridge(playerPointsBridge);
         this.leaderboardManager = new LeaderboardManager(this);
 
         this.vanishManager = new VanishManager(this);
@@ -321,6 +325,9 @@ public final class HellnahCore extends JavaPlugin {
         if (dailyRewardManager != null) {
             dailyRewardManager.shutdown();
         }
+        if (playerPointsBridge != null) {
+            playerPointsBridge.shutdown();
+        }
         if (customEnchantManager != null) {
             customEnchantManager.shutdown();
         }
@@ -341,6 +348,7 @@ public final class HellnahCore extends JavaPlugin {
         permissionService.setServerId(Objects.requireNonNullElse(getConfig().getString("server-id"), "survival"));
         languageManager.reload();
         economyManager.reloadCurrencies();
+        playerPointsBridge.reload();
         spawnManager.reload();
         warpManager.reload();
         rtpManager.reload();
@@ -392,6 +400,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(dailyRewardManager, this);
         pm.registerEvents(enchantExecutionListener, this);
         pm.registerEvents(worthDisplayManager, this);
+        pm.registerEvents(playerPointsBridge, this);
     }
 
     /*
@@ -913,5 +922,12 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull EnchantTooltipManager getEnchantTooltipManager() {
         return enchantTooltipManager;
+    }
+
+    /*
+     * Returns the external PlayerPoints MySQL bridge used for cross-server hn-saldo synchronization.
+     */
+    public @NotNull PlayerPointsBridge getPlayerPointsBridge() {
+        return playerPointsBridge;
     }
 }
