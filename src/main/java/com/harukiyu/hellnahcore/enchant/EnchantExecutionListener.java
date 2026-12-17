@@ -8,6 +8,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.Tag;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
@@ -81,7 +82,11 @@ public final class EnchantExecutionListener implements Listener {
 
     private static final Set<Material> TRENCH_UNBREAKABLE = Set.of(
             Material.BEDROCK, Material.BARRIER, Material.OBSIDIAN, Material.CRYING_OBSIDIAN,
-            Material.SPAWNER, Material.REINFORCED_DEEPSLATE, Material.END_PORTAL_FRAME, Material.COMMAND_BLOCK
+            Material.SPAWNER, Material.REINFORCED_DEEPSLATE, Material.END_PORTAL_FRAME, Material.COMMAND_BLOCK,
+            Material.CRAFTING_TABLE, Material.ENCHANTING_TABLE, Material.ENDER_CHEST, Material.GRINDSTONE,
+            Material.LOOM, Material.CARTOGRAPHY_TABLE, Material.SMITHING_TABLE, Material.STONECUTTER,
+            Material.BELL, Material.LECTERN, Material.JUKEBOX, Material.NOTE_BLOCK,
+            Material.RESPAWN_ANCHOR, Material.LODESTONE, Material.BEACON, Material.CONDUIT, Material.TNT
     );
 
     private final HellnahCore plugin;
@@ -749,11 +754,12 @@ public final class EnchantExecutionListener implements Listener {
      * Checks whether a block Material is safe and valid for Trench area mining.
      */
     private static boolean isTrenchTarget(@NotNull Material mat) {
-        if (mat.isAir() || !mat.isBlock() || TRENCH_UNBREAKABLE.contains(mat)) {
+        if (mat.isAir() || !mat.isBlock() || !mat.isSolid() || TRENCH_UNBREAKABLE.contains(mat)) {
             return false;
         }
-        var blockType = mat.asBlockType();
-        if (blockType != null && blockType.isInteractable()) {
+        if (Tag.DOORS.isTagged(mat) || Tag.TRAPDOORS.isTagged(mat) || Tag.FENCE_GATES.isTagged(mat)
+                || Tag.BEDS.isTagged(mat) || Tag.ANVIL.isTagged(mat) || Tag.ALL_SIGNS.isTagged(mat)
+                || Tag.CAULDRONS.isTagged(mat) || Tag.BUTTONS.isTagged(mat)) {
             return false;
         }
         return mat.getHardness() >= 0.0f && mat.getHardness() <= 20.0f;

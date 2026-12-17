@@ -8,7 +8,9 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemLore;
+import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCreativeInventoryAction;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetCursorItem;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPlayerInventory;
@@ -187,25 +189,31 @@ public final class WorthDisplayManager {
             return;
         }
 
-        boolean changed = false;
-        boolean hasLorePatch = peItem.getComponents().getPatches().containsKey(ComponentTypes.LORE);
+        ClientVersion clientVersion = event.getUser() != null
+                ? event.getUser().getClientVersion()
+                : PacketEvents.getAPI().getServerManager().getVersion().toClientVersion();
+        ItemType type = peItem.getType();
+        ItemLore defaultLore = type.getComponents(clientVersion).get(ComponentTypes.LORE);
         Optional<ItemLore> loreOpt = peItem.getComponent(ComponentTypes.LORE);
+        boolean changed = false;
         if (loreOpt.isPresent()) {
             List<Component> lines = loreOpt.get().getLines();
             List<Component> cleaned = stripWorthLines(lines);
             if (cleaned.size() != lines.size()) {
                 if (cleaned.isEmpty()) {
-                    peItem.getComponents().getPatches().remove(ComponentTypes.LORE);
+                    peItem.getComponents().set(ComponentTypes.LORE, Optional.ofNullable(defaultLore));
                 } else {
                     peItem.setComponent(ComponentTypes.LORE, new ItemLore(cleaned));
                 }
                 changed = true;
-            } else if (lines.isEmpty() && hasLorePatch) {
-                peItem.getComponents().getPatches().remove(ComponentTypes.LORE);
-                changed = true;
+            } else if (lines.isEmpty()) {
+                peItem.getComponents().set(ComponentTypes.LORE, Optional.ofNullable(defaultLore));
+                if (defaultLore == null) {
+                    changed = true;
+                }
             }
-        } else if (hasLorePatch) {
-            peItem.getComponents().getPatches().remove(ComponentTypes.LORE);
+        } else if (defaultLore != null) {
+            peItem.getComponents().set(ComponentTypes.LORE, Optional.of(defaultLore));
             changed = true;
         }
 
