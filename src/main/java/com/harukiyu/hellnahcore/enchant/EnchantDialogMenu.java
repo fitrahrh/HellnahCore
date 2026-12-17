@@ -41,8 +41,8 @@ import java.util.Map;
  */
 public final class EnchantDialogMenu {
 
-    private static final int MAIN_BTN_WIDTH = 160;
-    private static final int ITEM_BTN_WIDTH = 152;
+    private static final int MAIN_BTN_WIDTH = 185;
+    private static final int ITEM_BTN_WIDTH = 160;
 
     private final HellnahCore plugin;
     private final CustomEnchantManager manager;
@@ -166,7 +166,7 @@ public final class EnchantDialogMenu {
                 }, DialogButtons.CALLBACK_OPTIONS))
                 .build());
 
-        ActionButton close = DialogButtons.closeButton(plugin, player, 160);
+        ActionButton close = DialogButtons.closeButton(plugin, player, 185);
         DialogBase base = DialogBase.builder(Component.text(lm("dialog.enchant_main_title", player), NamedTextColor.WHITE))
                 .canCloseWithEscape(true)
                 .pause(false)

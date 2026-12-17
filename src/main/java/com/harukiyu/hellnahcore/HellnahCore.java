@@ -391,6 +391,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(afkManager, this);
         pm.registerEvents(dailyRewardManager, this);
         pm.registerEvents(enchantExecutionListener, this);
+        pm.registerEvents(worthDisplayManager, this);
     }
 
     /*

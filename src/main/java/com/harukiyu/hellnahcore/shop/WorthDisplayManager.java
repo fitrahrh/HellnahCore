@@ -6,11 +6,15 @@ import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.protocol.component.ComponentType;
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
+import com.github.retrooper.packetevents.protocol.component.HashedComponentPatchMap;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemLore;
+import com.github.retrooper.packetevents.protocol.item.HashedStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientClickWindow;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCreativeInventoryAction;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetCursorItem;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPlayerInventory;
@@ -19,6 +23,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWi
 import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
+import com.harukiyu.hellnahcore.enchant.CustomEnchantData;
 import com.harukiyu.hellnahcore.util.TextUtil;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import net.kyori.adventure.text.Component;
@@ -26,28 +31,40 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerGameModeChangeEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 /*
- * PacketEvents 2.15.1 client-side item worth lore injector.
- * Manipulates PacketEvents ComponentTypes.LORE directly across SET_SLOT, WINDOW_ITEMS,
- * SET_PLAYER_INVENTORY, and SET_CURSOR_ITEM while stripping virtual lore cleanly in Creative mode.
+ * PacketEvents 2.15.1 client-side unit worth lore injector for Survival and Adventure modes.
+ * Displays constant unit sell prices regardless of stack count, normalizes HashedStack LORE
+ * checksums on CLICK_WINDOW to eliminate 1.21.5+/26.3 drag desyncs, and leaves Creative vanilla-clean.
  */
-public final class WorthDisplayManager {
+public final class WorthDisplayManager implements Listener {
 
     private static final String WORTH_MARKER = "Worth:";
 
     private final HellnahCore plugin;
+    private final Map<UUID, Set<ItemType>> serverLoredTypes = new ConcurrentHashMap<>();
     private PacketListenerCommon listener;
     private boolean hooked = false;
 
@@ -97,14 +114,35 @@ public final class WorthDisplayManager {
     }
 
     /*
-     * Injects virtual worth lore into all outgoing inventory and cursor item packets.
+     * Refreshes client inventory display cleanly whenever a player switches between Survival and Creative.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onGameModeChange(@NotNull PlayerGameModeChangeEvent event) {
+        Player player = event.getPlayer();
+        player.getScheduler().runDelayed(plugin, task -> {
+            if (player.isOnline()) {
+                player.updateInventory();
+            }
+        }, null, 1L);
+    }
+
+    /*
+     * Cleans up per-player server lore cache entries on disconnect.
+     */
+    @EventHandler
+    public void onQuit(@NotNull PlayerQuitEvent event) {
+        serverLoredTypes.remove(event.getPlayer().getUniqueId());
+    }
+
+    /*
+     * Injects virtual unit worth lore into outgoing inventory and cursor packets outside Creative mode.
      */
     private void handlePacketSend(@NotNull PacketSendEvent event) {
         if (!plugin.getShopManager().isEnabled() || !plugin.getShopManager().isWorthEnabled()) {
             return;
         }
         Object rawPlayer = event.getPlayer();
-        if (!(rawPlayer instanceof Player player)) {
+        if (!(rawPlayer instanceof Player player) || player.getGameMode() == GameMode.CREATIVE) {
             return;
         }
         PlayerData data = plugin.getPlayerDataManager().get(player.getUniqueId());
@@ -176,10 +214,14 @@ public final class WorthDisplayManager {
     }
 
     /*
-     * Strips virtual worth lore directly via ComponentTypes.LORE on Creative inventory actions
-     * so vanilla items never inherit residual lore component patches, then refreshes the updated slot display.
+     * Strips virtual worth lore on Creative actions and normalizes HashedStack LORE hashes
+     * on Survival CLICK_WINDOW packets so Paper 26.3 never triggers false drag-split resyncs.
      */
     private void handlePacketReceive(@NotNull PacketReceiveEvent event) {
+        if (event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW) {
+            handleClickWindowReceive(event);
+            return;
+        }
         if (event.getPacketType() != PacketType.Play.Client.CREATIVE_INVENTORY_ACTION) {
             return;
         }
@@ -221,46 +263,81 @@ public final class WorthDisplayManager {
             packet.setItemStack(peItem);
             event.markForReEncode(true);
         }
+    }
 
-        int rawSlot = packet.getSlot();
-        if (rawSlot >= 5 && rawSlot <= 45 && event.getPlayer() instanceof Player player) {
-            scheduleCreativeSlotSync(player, rawSlot);
+    /*
+     * Strips virtual ComponentTypes.LORE hashes from Survival CLICK_WINDOW HashedStack payloads
+     * when the item type had no third-party server lore, matching Paper's exact server component state.
+     */
+    private void handleClickWindowReceive(@NotNull PacketReceiveEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) {
+            return;
+        }
+        Set<ItemType> protectedTypes = serverLoredTypes.get(player.getUniqueId());
+        WrapperPlayClientClickWindow packet = new WrapperPlayClientClickWindow(event);
+        boolean changed = false;
+
+        Map<Integer, Optional<HashedStack>> hashedSlots = packet.getHashedSlots();
+        if (hashedSlots != null && !hashedSlots.isEmpty()) {
+            Map<Integer, Optional<HashedStack>> updatedSlots = new LinkedHashMap<>(hashedSlots);
+            boolean slotsChanged = false;
+            for (Map.Entry<Integer, Optional<HashedStack>> entry : hashedSlots.entrySet()) {
+                Optional<HashedStack> opt = entry.getValue();
+                if (opt.isPresent()) {
+                    HashedStack stripped = stripVirtualLoreFromHashedStack(opt.get(), protectedTypes);
+                    if (stripped != null) {
+                        updatedSlots.put(entry.getKey(), Optional.of(stripped));
+                        slotsChanged = true;
+                    }
+                }
+            }
+            if (slotsChanged) {
+                packet.setHashedSlots(updatedSlots);
+                changed = true;
+            }
+        }
+
+        Optional<HashedStack> carriedOpt = packet.getCarriedHashedStack();
+        if (carriedOpt.isPresent()) {
+            HashedStack strippedCarried = stripVirtualLoreFromHashedStack(carriedOpt.get(), protectedTypes);
+            if (strippedCarried != null) {
+                packet.setCarriedHashedStack(strippedCarried);
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            event.markForReEncode(true);
         }
     }
 
     /*
-     * Sends a single-slot SET_SLOT refresh one tick after a Creative split/move so
-     * client-predicted stacks immediately receive recalculated Worth lore without disturbing the cursor.
+     * Returns a copy of a HashedStack without virtual ComponentTypes.LORE patches, or null if unchanged.
      */
-    private void scheduleCreativeSlotSync(@NotNull Player player, int rawSlot) {
-        player.getScheduler().runDelayed(plugin, task -> {
-            if (!player.isOnline() || player.getGameMode() != GameMode.CREATIVE) {
-                return;
-            }
-            try {
-                InventoryView view = player.getOpenInventory();
-                if (view.getTopInventory().getType() != InventoryType.CRAFTING) {
-                    return;
-                }
-                if (rawSlot < 0 || rawSlot >= view.countSlots()) {
-                    return;
-                }
-                ItemStack current = view.getItem(rawSlot);
-                if (current == null || current.getType().isAir()) {
-                    return;
-                }
-                if (PacketEvents.getAPI() != null) {
-                    com.github.retrooper.packetevents.protocol.item.ItemStack pe = SpigotConversionUtil.fromBukkitItemStack(current);
-                    PacketEvents.getAPI().getPlayerManager().sendPacket(player,
-                            new WrapperPlayServerSetSlot(0, 0, rawSlot, pe));
-                }
-            } catch (Throwable ignored) {
-            }
-        }, null, 1L);
+    private static @Nullable HashedStack stripVirtualLoreFromHashedStack(
+            @NotNull HashedStack hs,
+            @Nullable Set<ItemType> protectedTypes) {
+        if (protectedTypes != null && protectedTypes.contains(hs.getItem())) {
+            return null;
+        }
+        HashedComponentPatchMap map = hs.getComponents();
+        if (map == null) {
+            return null;
+        }
+        Map<ComponentType<?>, Integer> added = map.getAddedComponents();
+        Set<ComponentType<?>> removed = map.getRemovedComponents();
+        if (!added.containsKey(ComponentTypes.LORE) && !removed.contains(ComponentTypes.LORE)) {
+            return null;
+        }
+        Map<ComponentType<?>, Integer> newAdded = new LinkedHashMap<>(added);
+        newAdded.remove(ComponentTypes.LORE);
+        Set<ComponentType<?>> newRemoved = new LinkedHashSet<>(removed);
+        newRemoved.remove(ComponentTypes.LORE);
+        return new HashedStack(hs.getItem(), hs.getCount(), new HashedComponentPatchMap(newAdded, newRemoved));
     }
 
     /*
-     * Appends live boosted worth lore onto a copy of a PacketEvents ItemStack using native ComponentTypes.LORE.
+     * Appends live constant unit-price worth lore onto a PacketEvents ItemStack copy via ComponentTypes.LORE.
      */
     private @Nullable com.github.retrooper.packetevents.protocol.item.ItemStack injectWorth(
             @NotNull Player player,
@@ -279,20 +356,26 @@ public final class WorthDisplayManager {
         }
         double mult = plugin.getShopBoostManager().getEffectiveMultiplier(player.getUniqueId(), shopItem.categoryId());
         double unitPrice = shopItem.sellPrice() * mult;
-        double stackPrice = unitPrice * bukkit.getAmount();
 
         String template = mult > 1.001
                 ? plugin.getShopManager().getWorthBoostedFormat()
                 : plugin.getShopManager().getWorthLoreFormat();
+        String formattedUnit = cur.format(unitPrice);
         String formattedLine = template
-                .replace("{price}", cur.format(stackPrice))
-                .replace("{unit}", cur.format(unitPrice))
+                .replace("{price}", formattedUnit)
+                .replace("{unit}", formattedUnit)
                 .replace("{boost}", ShopBoostManager.formatMult(mult));
 
         com.github.retrooper.packetevents.protocol.item.ItemStack copy = peItem.copy();
         List<Component> lore = copy.getComponent(ComponentTypes.LORE)
                 .map(existing -> stripWorthLines(existing.getLines()))
                 .orElseGet(ArrayList::new);
+        if (!lore.isEmpty()
+                && !CustomEnchantData.isSpecialEnchantItem(bukkit)
+                && !CustomEnchantData.hasWeaponOrEnchantData(bukkit)) {
+            serverLoredTypes.computeIfAbsent(player.getUniqueId(), k -> ConcurrentHashMap.newKeySet())
+                    .add(peItem.getType());
+        }
         if (!lore.isEmpty() && !TextUtil.plain(lore.getLast()).isBlank()) {
             lore.add(Component.empty());
         }
@@ -350,9 +433,10 @@ public final class WorthDisplayManager {
     }
 
     /*
-     * Unregisters the PacketEvents listener cleanly on plugin shutdown.
+     * Unregisters the PacketEvents listener and clears caches cleanly on plugin shutdown.
      */
     public void shutdown() {
+        serverLoredTypes.clear();
         if (hooked && listener != null) {
             try {
                 PacketEvents.getAPI().getEventManager().unregisterListener(listener);
