@@ -168,7 +168,9 @@ public final class TeleportCommands {
                 plugin.getMessageService().sendKey(stack.getSender(), "general.only_players");
                 return;
             }
-            plugin.getTeleportManager().teleportWithWarmup(player, plugin.getSpawnManager().getSpawn());
+            plugin.getTeleportManager().teleportWithWarmup(player,
+                    plugin.getSpawnManager().getSpawn(),
+                    plugin.getTeleportManager().getSpawnWarmupSeconds());
         }
     }
 

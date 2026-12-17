@@ -218,13 +218,15 @@ public final class CombatTagManager implements Listener {
             if (remMs <= 0L) {
                 combatExpiry.remove(uuid);
                 if (player != null && player.isOnline()) {
-                    player.sendActionBar(TextUtil.parse("<#00E676>You are no longer in combat.</#00E676>"));
+                    String safeRaw = plugin.getLanguageManager().getRaw("dialog.combat_ended", player);
+                    player.sendActionBar(TextUtil.parse(safeRaw));
                 }
                 continue;
             }
             if (player != null && player.isOnline()) {
                 long sec = (remMs + 999L) / 1000L;
-                player.sendActionBar(TextUtil.parse("<#D90429>In Combat: <#FFFFF0>" + sec + "s</#FFFFF0>"));
+                String barRaw = plugin.getLanguageManager().getRaw("dialog.combat_actionbar", player);
+                player.sendActionBar(TextUtil.parse(barRaw, Placeholder.unparsed("time", String.valueOf(sec))));
             }
         }
     }

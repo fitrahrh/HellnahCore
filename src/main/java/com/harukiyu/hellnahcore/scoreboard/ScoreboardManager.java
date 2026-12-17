@@ -1,15 +1,19 @@
 package com.harukiyu.hellnahcore.scoreboard;
 
 import com.harukiyu.hellnahcore.HellnahCore;
-import com.harukiyu.hellnahcore.config.ScoreboardConfig;
 import com.harukiyu.hellnahcore.database.PlayerData;
+import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
+import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
 import com.harukiyu.hellnahcore.hook.PlaceholderAPIHook;
+import com.harukiyu.hellnahcore.permission.RankGroup;
+import com.harukiyu.hellnahcore.ui.SpriteResolver;
 import com.harukiyu.hellnahcore.util.TextUtil;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -25,40 +29,58 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /*
- * Manages personal toggleable Survival Scoreboards driven by scoreboard.yml,
- * PlaceholderAPI, Bedrock Mojangles safety, and flicker-free FastPlayerBoard rendering.
+ * Hardcoded Survival Mix sidebar Scoreboard engine using MiniMessage shadows,
+ * Unicode Small Caps styling, live player head and item sprites, per-column player toggles,
+ * and automatic Bedrock Mojangles safety.
  */
 public final class ScoreboardManager implements Listener {
+
+    public static final String COL_PLAYER = "player";
+    public static final String COL_RANK = "rank";
+    public static final String COL_MONEY = "money";
+    public static final String COL_SALDO = "saldo";
+    public static final String COL_GUILD = "guild";
+    public static final String COL_CLAIM = "claim";
+    public static final String COL_LANDS = "lands";
+    public static final String COL_FOOTER = "footer";
+
+    public static final List<String> ALL_COLUMNS = List.of(
+            COL_PLAYER, COL_RANK, COL_MONEY, COL_SALDO,
+            COL_GUILD, COL_CLAIM, COL_LANDS, COL_FOOTER
+    );
+
+    private static final String TITLE_JAVA = "<shadow:#000000FF><b><#ff2a2a>ꜱᴜʀᴠɪᴠᴀʟ ᴍɪx</#ff2a2a></b></shadow>";
+    private static final String TITLE_BEDROCK = "<bold><#ff2a2a>SURVIVAL MIX</#ff2a2a></bold>";
+    private static final String SHADOW_OPEN = "<shadow:#000000FF>";
+    private static final String SHADOW_CLOSE = "</shadow>";
 
     private final HellnahCore plugin;
     private final Map<UUID, FastPlayerBoard> activeBoards = new ConcurrentHashMap<>();
     private @Nullable ScheduledTask updateTask;
 
     /*
-     * Creates the scoreboard manager bound to HellnahCore.
+     * Creates the hardcoded scoreboard manager bound to HellnahCore.
      */
     public ScoreboardManager(@NotNull HellnahCore plugin) {
         this.plugin = plugin;
     }
 
     /*
-     * Starts or restarts the async scoreboard update loop.
+     * Starts or restarts the 1-second async scoreboard update loop.
      */
     public synchronized void start() {
         stop();
-        ScoreboardConfig cfg = plugin.getConfigManager().getScoreboardConfig();
-        long intervalMs = Math.max(500L, cfg.getUpdateIntervalTicks() * 50L);
         this.updateTask = Bukkit.getAsyncScheduler().runAtFixedRate(plugin, task -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
-                if (player.isOnline()) {
+                if (player != null && player.isOnline()) {
                     updatePlayer(player);
                 }
             }
-        }, 500L, intervalMs, TimeUnit.MILLISECONDS);
+        }, 500L, 1000L, TimeUnit.MILLISECONDS);
     }
 
     /*
-     * Stops the update loop and removes all active sidebar scoreboards cleanly.
+     * Stops the update loop cleanly.
      */
     public synchronized void stop() {
         if (updateTask != null) {
@@ -104,7 +126,7 @@ public final class ScoreboardManager implements Listener {
     }
 
     /*
-     * Toggles a player's personal scoreboard preference and persists asynchronously.
+     * Toggles a player's master scoreboard visibility and persists asynchronously.
      */
     public boolean toggle(@NotNull Player player) {
         PlayerData data = plugin.getPlayerDataManager().getData(player);
@@ -122,44 +144,164 @@ public final class ScoreboardManager implements Listener {
     }
 
     /*
-     * Evaluates scoreboard title and lines with PAPI and applies them safely on the main thread.
+     * Toggles an individual scoreboard column for a player and refreshes immediately.
+     */
+    public boolean toggleColumn(@NotNull Player player, @NotNull String columnKey) {
+        PlayerData data = plugin.getPlayerDataManager().getData(player);
+        boolean visible = data.toggleScoreboardColumn(columnKey);
+        plugin.getPlayerDataManager().saveAsync(data);
+        updatePlayer(player);
+        return visible;
+    }
+
+    /*
+     * Builds hardcoded Survival Mix scoreboard lines and applies them safely on the main thread.
      */
     public void updatePlayer(@NotNull Player player) {
-        ScoreboardConfig cfg = plugin.getConfigManager().getScoreboardConfig();
         PlayerData data = plugin.getPlayerDataManager().getData(player);
-        if (!cfg.isEnabled() || !data.isScoreboardEnabled()) {
+        if (!data.isScoreboardEnabled()) {
             Bukkit.getScheduler().runTask(plugin, () -> removeBoard(player));
             return;
         }
 
         boolean bedrock = BedrockFormHook.isBedrockPlayer(player);
-        String rawTitle = PlaceholderAPIHook.setPlaceholders(player, cfg.getTitle());
-        Component title = TextUtil.parse(rawTitle);
-        if (bedrock) {
-            title = BedrockColorUtil.sanitizeChatComponentForBedrock(title);
-        }
+        Component title = TextUtil.parse(bedrock ? TITLE_BEDROCK : TITLE_JAVA);
+        List<Component> lines = buildLines(player, data, bedrock);
 
-        List<Component> rendered = new ArrayList<>();
-        for (String lineTemplate : cfg.getLines()) {
-            if (lineTemplate == null || lineTemplate.isEmpty()) {
-                rendered.add(Component.empty());
-                continue;
-            }
-            String parsed = PlaceholderAPIHook.setPlaceholders(player, lineTemplate);
-            Component comp = TextUtil.parse(parsed);
-            if (bedrock) {
-                comp = BedrockColorUtil.sanitizeChatComponentForBedrock(comp);
-            }
-            rendered.add(comp);
-        }
-
-        Component finalTitle = title;
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) {
                 return;
             }
             FastPlayerBoard board = activeBoards.computeIfAbsent(player.getUniqueId(), k -> new FastPlayerBoard(player));
-            board.update(finalTitle, rendered);
+            board.update(title, lines);
         });
+    }
+
+    /*
+     * Constructs all visible scoreboard lines respecting per-column toggles and platform rendering.
+     */
+    private @NotNull List<Component> buildLines(@NotNull Player player, @NotNull PlayerData data, boolean bedrock) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.empty());
+
+        boolean hasPlayerBlock = false;
+        if (data.isScoreboardColumnVisible(COL_PLAYER)) {
+            if (bedrock) {
+                lines.add(TextUtil.parse(" <#ff2a2a>" + TextUtil.escape(player.getName()) + "</#ff2a2a>"));
+            } else {
+                Component head = SpriteResolver.renderPlayerHead(player);
+                Component name = TextUtil.parse(SHADOW_OPEN + "<#ff2a2a>" + TextUtil.escape(player.getName()) + "</#ff2a2a>" + SHADOW_CLOSE);
+                lines.add(Component.space().append(head).append(Component.space()).append(name));
+            }
+            hasPlayerBlock = true;
+        }
+
+        List<Component> statsBlock = new ArrayList<>();
+        if (data.isScoreboardColumnVisible(COL_RANK)) {
+            String prefix = resolveDisplayPrefix(player, bedrock);
+            String label = bedrock ? "Rank:" : "ʀᴀɴᴋ:";
+            statsBlock.add(formatLine(bedrock, " <gray>" + label + "</gray> " + prefix));
+        }
+        if (data.isScoreboardColumnVisible(COL_MONEY)) {
+            CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
+            String formattedMoney = primary.format(plugin.getEconomyManager().getBalance(player.getUniqueId(), primary.id()));
+            String label = bedrock ? "Money:" : "ᴍᴏɴᴇʏ:";
+            statsBlock.add(formatLine(bedrock, " <gray>" + label + "</gray> <#00E676>" + TextUtil.escape(formattedMoney) + "</#00E676>"));
+        }
+        if (data.isScoreboardColumnVisible(COL_SALDO)) {
+            String rawPoints = PlaceholderAPIHook.setPlaceholders(player, "%playerpoints_points_formatted%");
+            if (rawPoints.equals("%playerpoints_points_formatted%") || rawPoints.isBlank()) {
+                rawPoints = "0";
+            }
+            String label = bedrock ? "HN-Saldo:" : "ʜɴ-ꜱᴀʟᴅᴏ:";
+            statsBlock.add(formatLine(bedrock, " <gray>" + label + "</gray> <#FFD166>" + TextUtil.escape(rawPoints) + "</#FFD166>"));
+        }
+
+        if (hasPlayerBlock && !statsBlock.isEmpty()) {
+            lines.add(Component.empty());
+        }
+        lines.addAll(statsBlock);
+
+        boolean hasGuildLine = false;
+        if (data.isScoreboardColumnVisible(COL_GUILD)) {
+            Guild guild = plugin.getGuildManager().getPlayerGuild(player.getUniqueId());
+            String noneLabel = plugin.getLanguageManager().getRaw("scoreboard.value_none", player);
+            String guildVal = guild != null
+                    ? "<#FFB703>" + TextUtil.escape(guild.getTag()) + "</#FFB703>"
+                    : "<gray>" + TextUtil.escape(bedrock ? noneLabel : TextUtil.toSmallCaps(noneLabel)) + "</gray>";
+            String lineRaw = bedrock
+                    ? " <gray>Guild:</gray> " + guildVal
+                    : " <#FFB703>⚐</#FFB703> <gray>ɢᴜɪʟᴅ:</gray> " + guildVal;
+            if (!statsBlock.isEmpty() || hasPlayerBlock) {
+                lines.add(Component.empty());
+            }
+            lines.add(formatLine(bedrock, lineRaw));
+            hasGuildLine = true;
+        }
+
+        List<Component> claimLandBlock = new ArrayList<>();
+        if (data.isScoreboardColumnVisible(COL_LANDS)) {
+            String owner = PlaceholderAPIHook.setPlaceholders(player, "%griefprevention_currentclaim_ownername%");
+            if (owner.equals("%griefprevention_currentclaim_ownername%") || owner.isBlank()
+                    || owner.equalsIgnoreCase("none") || owner.equalsIgnoreCase("wilderness")) {
+                String wild = plugin.getLanguageManager().getRaw("scoreboard.value_wilderness", player);
+                owner = bedrock ? wild : TextUtil.toSmallCaps(wild);
+            }
+            if (bedrock) {
+                claimLandBlock.add(formatLine(true, " <gray>Lands:</gray> <#FFFFF0>" + TextUtil.escape(owner) + "</#FFFFF0>"));
+            } else {
+                Component sprite = SpriteResolver.renderItemSprite(player, Material.BELL);
+                Component text = TextUtil.parse(SHADOW_OPEN + "<gray>ʟᴀɴᴅꜱ:</gray> <#FFFFF0>" + TextUtil.escape(owner) + "</#FFFFF0>" + SHADOW_CLOSE);
+                claimLandBlock.add(Component.space().append(sprite).append(Component.space()).append(text));
+            }
+        }
+        if (data.isScoreboardColumnVisible(COL_CLAIM)) {
+            String claimVal = PlaceholderAPIHook.setPlaceholders(player, "%griefprevention_remainingclaims_formatted%");
+            if (claimVal.equals("%griefprevention_remainingclaims_formatted%") || claimVal.isBlank()) {
+                claimVal = "0";
+            }
+            if (bedrock) {
+                claimLandBlock.add(formatLine(true, " <gray>Claim:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>"));
+            } else {
+                Component sprite = SpriteResolver.renderItemSprite(player, Material.OAK_SIGN);
+                Component text = TextUtil.parse(SHADOW_OPEN + "<gray>ᴄʟᴀɪᴍ:</gray> <#A8DADC>" + TextUtil.escape(claimVal) + "</#A8DADC>" + SHADOW_CLOSE);
+                claimLandBlock.add(Component.space().append(sprite).append(Component.space()).append(text));
+            }
+        }
+
+        if ((hasGuildLine || !statsBlock.isEmpty() || hasPlayerBlock) && !claimLandBlock.isEmpty()) {
+            lines.add(Component.empty());
+        }
+        lines.addAll(claimLandBlock);
+
+        if (data.isScoreboardColumnVisible(COL_FOOTER)) {
+            if (lines.size() > 1) {
+                lines.add(Component.empty());
+            }
+            String footer = bedrock ? "    <#ff2a2a>store.hellnah.id</#ff2a2a>" : "    <#ff2a2a>ꜱᴛᴏʀᴇ.ʜᴇʟʟɴᴀʜ.ɪᴅ</#ff2a2a>";
+            lines.add(formatLine(bedrock, footer));
+        }
+
+        return lines;
+    }
+
+    /*
+     * Wraps a line with MiniMessage shadow on Java and Mojangles sanitization on Bedrock.
+     */
+    private @NotNull Component formatLine(boolean bedrock, @NotNull String miniMessage) {
+        if (bedrock) {
+            return BedrockColorUtil.sanitizeChatComponentForBedrock(TextUtil.parse(miniMessage));
+        }
+        return TextUtil.parse(SHADOW_OPEN + miniMessage + SHADOW_CLOSE);
+    }
+
+    /*
+     * Resolves a player's effective cosmetic MiniMessage rank prefix from the 24-rank RankGroup hierarchy.
+     */
+    private @NotNull String resolveDisplayPrefix(@NotNull Player player, boolean bedrock) {
+        RankGroup displayRank = plugin.getPermissionService().resolveDisplayGroup(
+                player, plugin.getPlayerDataManager().get(player.getUniqueId()));
+        String prefix = bedrock ? displayRank.getBedrockPrefix() : displayRank.getPrefix();
+        return PlaceholderAPIHook.setPlaceholders(player, prefix);
     }
 }

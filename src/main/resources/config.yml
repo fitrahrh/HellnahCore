@@ -47,11 +47,14 @@ economy:
   leaderboard-cache-seconds: 60
 
 #
-# Teleportation, TPA, and death /back behavior rules.
+# Teleportation, TPA, Warp, Spawn, and death /back behavior rules.
+# Warp and Spawn warmups default to 5 seconds and can be updated live via /hellnah setwarmup.
 #
 teleport:
   tpa-timeout-seconds: 60
   warmup-seconds: 3
+  warp-warmup-seconds: 5
+  spawn-warmup-seconds: 5
   cancel-on-move: true
   warmup-bypass-group: "helper"
   back-death-only: true
@@ -165,6 +168,30 @@ afk:
   auto-unafk-on-move: true
   auto-unafk-on-chat: true
   auto-unafk-on-command: true
+
+#
+# Guild creation cost, member slots (default 16, +1 every 3 levels), and max level 25.
+# Guild EXP is earned exclusively by completing Daily Quests.
+#
+guild:
+  enabled: true
+  create-cost: 5000.0
+  default-max-members: 16
+  max-level: 25
+  tag-min-length: 3
+  tag-max-length: 5
+  name-min-length: 3
+  name-max-length: 20
+  invite-timeout-seconds: 120
+  home-warmup-seconds: 5
+
+#
+# Daily Quest system (6 daily quests picked from 150-quest pool in quests.yml, focus 1 active quest).
+#
+quest:
+  enabled: true
+  daily-count: 6
+  timezone: "Asia/Jakarta"
 
 #
 # Redeem code anti-brute-force rate limiting and timezone behavior.

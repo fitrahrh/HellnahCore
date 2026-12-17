@@ -39,12 +39,17 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
 
       - name: Grant execute permission for Gradle Wrapper
         run: chmod +x ./gradlew
 
       - name: Build shadow JAR and run ComplianceAuditTest
-        run: ./gradlew clean build --no-daemon
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=60000"
+        run: |
+          ./gradlew clean build --no-daemon --stacktrace || ./gradlew clean build --no-daemon --refresh-dependencies --stacktrace
 
       - name: Upload built plugin JAR artifact
         uses: actions/upload-artifact@v4

@@ -1,6 +1,8 @@
 package com.harukiyu.hellnahcore.util;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -242,6 +244,141 @@ public final class TextUtil {
             lines.add(leadingTags + current.toString().trim());
         }
         return lines.isEmpty() ? List.of(rawLine) : lines;
+    }
+
+    /*
+     * Converts ASCII letters to Unicode Small Caps for styled Survival Mix scoreboard text.
+     */
+    public static @NotNull String toSmallCaps(@Nullable String input) {
+        if (input == null || input.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(input.length());
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            sb.append(switch (Character.toLowerCase(c)) {
+                case 'a' -> 'ᴀ';
+                case 'b' -> 'ʙ';
+                case 'c' -> 'ᴄ';
+                case 'd' -> 'ᴅ';
+                case 'e' -> 'ᴇ';
+                case 'f' -> 'ꜰ';
+                case 'g' -> 'ɢ';
+                case 'h' -> 'ʜ';
+                case 'i' -> 'ɪ';
+                case 'j' -> 'ᴊ';
+                case 'k' -> 'ᴋ';
+                case 'l' -> 'ʟ';
+                case 'm' -> 'ᴍ';
+                case 'n' -> 'ɴ';
+                case 'o' -> 'ᴏ';
+                case 'p' -> 'ᴘ';
+                case 'q' -> 'ǫ';
+                case 'r' -> 'ʀ';
+                case 's' -> 'ꜱ';
+                case 't' -> 'ᴛ';
+                case 'u' -> 'ᴜ';
+                case 'v' -> 'ᴠ';
+                case 'w' -> 'ᴡ';
+                case 'x' -> 'x';
+                case 'y' -> 'ʏ';
+                case 'z' -> 'ᴢ';
+                default -> c;
+            });
+        }
+        return sb.toString();
+    }
+
+    /*
+     * Converts Unicode Small Caps characters back into standard uppercase ASCII letters
+     * while leaving regular mixed-case text untouched.
+     */
+    public static @NotNull String fromSmallCaps(@Nullable String input) {
+        if (input == null || input.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(input.length());
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            sb.append(switch (c) {
+                case 'ᴀ' -> 'A';
+                case 'ʙ' -> 'B';
+                case 'ᴄ' -> 'C';
+                case 'ᴅ' -> 'D';
+                case 'ᴇ' -> 'E';
+                case 'ꜰ' -> 'F';
+                case 'ɢ' -> 'G';
+                case 'ʜ' -> 'H';
+                case 'ɪ' -> 'I';
+                case 'ᴊ' -> 'J';
+                case 'ᴋ' -> 'K';
+                case 'ʟ' -> 'L';
+                case 'ᴍ' -> 'M';
+                case 'ɴ' -> 'N';
+                case 'ᴏ' -> 'O';
+                case 'ᴘ' -> 'P';
+                case 'ǫ' -> 'Q';
+                case 'ʀ' -> 'R';
+                case 'ꜱ' -> 'S';
+                case 'ᴛ' -> 'T';
+                case 'ᴜ' -> 'U';
+                case 'ᴠ' -> 'V';
+                case 'ᴡ' -> 'W';
+                case 'ʏ' -> 'Y';
+                case 'ᴢ' -> 'Z';
+                default -> c;
+            });
+        }
+        return sb.toString();
+    }
+
+    /*
+     * Recursively converts visible TextComponent content (and show_text hover events)
+     * into Unicode Small Caps while preserving styles, sprites, and ClickEvents intact.
+     */
+    public static @NotNull Component toSmallCapsComponent(@NotNull Component component) {
+        Component result = component;
+        if (result instanceof TextComponent textComp) {
+            String content = textComp.content();
+            if (!content.isEmpty()) {
+                result = textComp.content(toSmallCaps(content));
+            }
+        }
+        HoverEvent<?> hover = result.hoverEvent();
+        if (hover != null && hover.action() == HoverEvent.Action.SHOW_TEXT && hover.value() instanceof Component hoverComp) {
+            result = result.hoverEvent(HoverEvent.showText(toSmallCapsComponent(hoverComp)));
+        }
+        List<Component> children = result.children();
+        if (!children.isEmpty()) {
+            List<Component> mapped = new ArrayList<>(children.size());
+            for (Component child : children) {
+                mapped.add(toSmallCapsComponent(child));
+            }
+            result = result.children(mapped);
+        }
+        return result;
+    }
+
+    /*
+     * Recursively replaces Unicode Small Caps glyphs with standard ASCII letters across a Component tree.
+     */
+    public static @NotNull Component fromSmallCapsComponent(@NotNull Component component) {
+        Component result = component;
+        if (result instanceof TextComponent textComp) {
+            String content = textComp.content();
+            if (!content.isEmpty()) {
+                result = textComp.content(fromSmallCaps(content));
+            }
+        }
+        List<Component> children = result.children();
+        if (!children.isEmpty()) {
+            List<Component> mapped = new ArrayList<>(children.size());
+            for (Component child : children) {
+                mapped.add(fromSmallCapsComponent(child));
+            }
+            result = result.children(mapped);
+        }
+        return result;
     }
 
     /*

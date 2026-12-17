@@ -1,10 +1,16 @@
 package com.harukiyu.hellnahcore;
 
+import com.harukiyu.hellnahcore.daily.DailyRewardManager;
+import com.harukiyu.hellnahcore.daily.PlayerDailyData;
+import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.message.MessageService;
 import com.harukiyu.hellnahcore.permission.RankGroup;
+import com.harukiyu.hellnahcore.ranked.RankedDivision;
 import com.harukiyu.hellnahcore.shop.ShopBoostManager;
 import com.harukiyu.hellnahcore.util.TextUtil;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -13,11 +19,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /*
@@ -48,21 +56,34 @@ public final class ComplianceAuditTest {
                 if (!yaml.isString(key)) {
                     continue;
                 }
-                String value = yaml.getString(key, "");
-                if (key.startsWith("dialog.")) {
-                    assertFalse(value.contains("HELLNAH"), "Dialog key must not contain HELLNAH prefix: " + key);
-                    assertFalse(value.contains("│"), "Dialog key must not contain vertical bar │: " + key);
-                } else if (!key.startsWith("language.") && !key.equals("lang.active_tag")) {
+                String value = Objects.requireNonNullElse(yaml.getString(key), "");
+                boolean isFragment = key.startsWith("dialog.")
+                        || key.startsWith("guild.role_")
+                        || key.startsWith("scoreboard.value_")
+                        || key.equals("guild.friendly_fire_blocked")
+                        || key.equals("guild.ally_fire_blocked")
+                        || key.equals("lang.active_tag");
+                if (isFragment) {
+                    assertFalse(value.contains("HELLNAH"), "UI/fragment key must not contain HELLNAH prefix: " + key);
+                    assertFalse(value.contains("│"), "UI/fragment key must not contain vertical bar │: " + key);
+                } else if (!key.startsWith("language.")) {
                     String[] lines = value.split("<newline>");
                     for (String line : lines) {
                         assertTrue(line.startsWith(MessageService.PREFIX),
                                 "Chat key line must start with Hellnah prefix (" + key + "): " + line);
                     }
                 }
+                String lowerVal = value.toLowerCase();
+                assertFalse(lowerVal.contains("hubungi admin")
+                                || lowerVal.contains("unlock admin")
+                                || lowerVal.contains("oleh admin")
+                                || lowerVal.contains("contact an admin")
+                                || lowerVal.contains("require admin unlock")
+                                || lowerVal.contains("unlocked by an admin"),
+                        "Locked feature message must use formal wording without admin reference (" + key + "): " + value);
                 if (key.endsWith("_bedrock")) {
-                    String lower = value.toLowerCase();
-                    assertFalse(lower.contains("<click:"), "Bedrock key must not contain click tag: " + key);
-                    assertFalse(lower.contains("klik di sini") || lower.contains("click to"),
+                    assertFalse(lowerVal.contains("<click:"), "Bedrock key must not contain click tag: " + key);
+                    assertFalse(lowerVal.contains("klik di sini") || lowerVal.contains("click to"),
                             "Bedrock key must not reference clickable text: " + key);
                 }
             }
@@ -115,17 +136,121 @@ public final class ComplianceAuditTest {
         assertEquals(172800L, TextUtil.parseDurationSeconds("2d"));
         assertEquals(0L, TextUtil.parseDurationSeconds("0"));
         assertEquals(-1L, TextUtil.parseDurationSeconds("invalid"));
+        assertEquals("ꜱᴜʀᴠɪᴠᴀʟ ᴍɪx", TextUtil.toSmallCaps("Survival Mix"));
+        assertEquals("OWNER", TextUtil.fromSmallCaps("ᴏᴡɴᴇʀ"));
+        assertTrue(RankGroup.OWNER.getBedrockPrefix().contains("OWNER"));
+        net.kyori.adventure.text.Component clickable = net.kyori.adventure.text.Component.text("Harukiyu: Hello")
+                .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand("/msg Harukiyu "));
+        net.kyori.adventure.text.Component converted = TextUtil.toSmallCapsComponent(clickable);
+        assertEquals("ʜᴀʀᴜᴋɪʏᴜ: ʜᴇʟʟᴏ", TextUtil.plain(converted));
+        assertEquals(net.kyori.adventure.text.event.ClickEvent.suggestCommand("/msg Harukiyu "), converted.clickEvent());
+        assertEquals("OWNER Harukiyu » Hello", TextUtil.plain(
+                BedrockColorUtil.sanitizeChatComponentForBedrock(
+                        net.kyori.adventure.text.Component.text("ᴏᴡɴᴇʀ Harukiyu ▷ Hello"))));
     }
 
     /*
-     * Verifies RankGroup contains strictly the 4 default ranks: default, helper, admin, owner.
+     * Verifies scoreboard.yml, chat.yml, and tab-nametag.yml have been removed in favor of hardcoded visuals.
      */
     @Test
-    void auditDefaultRankGroupHierarchy() {
-        Set<String> names = java.util.Arrays.stream(RankGroup.values())
-                .map(RankGroup::getGroupName)
-                .collect(java.util.stream.Collectors.toSet());
-        assertEquals(Set.of("default", "helper", "admin", "owner"), names);
+    void auditHardcodedVisualYamlsRemoved() {
+        assertFalse(Files.exists(RESOURCES_DIR.resolve("scoreboard.yml")),
+                "scoreboard.yml must not exist when using hardcoded Survival Mix scoreboard!");
+        assertFalse(Files.exists(RESOURCES_DIR.resolve("chat.yml")),
+                "chat.yml must not exist when using hardcoded chat formatting!");
+        assertFalse(Files.exists(RESOURCES_DIR.resolve("tab-nametag.yml")),
+                "tab-nametag.yml must not exist when using hardcoded tab and nametag visuals!");
+    }
+
+    /*
+     * Verifies 150 bilingual Daily Quests exist in quests.yml without 'taruhan' wording,
+     * Guild slot scaling (16 default, +1 per 3 levels, max 25), and Ranked division mapping.
+     */
+    @Test
+    void auditQuestCatalogGuildScalingAndRankedDivisions() throws IOException {
+        Path questsPath = RESOURCES_DIR.resolve("quests.yml");
+        String rawQuests = Files.readString(questsPath, StandardCharsets.UTF_8).toLowerCase();
+        assertFalse(rawQuests.contains("taruhan"), "quests.yml must replace 'taruhan' with natural block wording!");
+
+        YamlConfiguration qYaml = YamlConfiguration.loadConfiguration(questsPath.toFile());
+        ConfigurationSection questsSec = qYaml.getConfigurationSection("quests");
+        assertNotNull(questsSec, "quests.yml must contain a 'quests' root section!");
+        Set<String> questIds = Objects.requireNonNull(questsSec).getKeys(false);
+        assertEquals(150, questIds.size(), "quests.yml must contain exactly 150 daily quests!");
+        for (String qid : questIds) {
+            assertFalse(Objects.requireNonNullElse(qYaml.getString("quests." + qid + ".description-en"), "").isBlank(),
+                    "Missing English description for " + qid);
+            assertFalse(Objects.requireNonNullElse(qYaml.getString("quests." + qid + ".description-id"), "").isBlank(),
+                    "Missing Indonesian description for " + qid);
+        }
+
+        Guild g = new Guild(java.util.UUID.randomUUID(), "TestGuild", "TST", java.util.UUID.randomUUID(), "Leader",
+                1, 0, 0, 0, 0, 0, null, 0, 64, 0, 0, 0, "", false, false, 0, 0);
+        assertEquals(16, g.getBaseMaxMembers());
+        g.setTier(4);
+        assertEquals(17, g.getBaseMaxMembers());
+        g.setTier(7);
+        assertEquals(18, g.getBaseMaxMembers());
+        g.setTier(99);
+        assertEquals(25, g.getTier());
+        assertEquals(24, g.getBaseMaxMembers());
+
+        assertEquals(RankedDivision.BRONZE, RankedDivision.fromRp(1000));
+        assertEquals(RankedDivision.GOLD, RankedDivision.fromRp(1350));
+        assertEquals(RankedDivision.LEGEND, RankedDivision.fromRp(2700));
+    }
+
+    /*
+     * Verifies dailyrewards.yml defines days 1..31 and milestones 5/10/15/20/25,
+     * and enforces strict consecutive streak reset when a single calendar day is missed.
+     */
+    @Test
+    void auditMonthlyDailyRewardsConfigAndStrictStreak() {
+        YamlConfiguration dYaml = YamlConfiguration.loadConfiguration(RESOURCES_DIR.resolve("dailyrewards.yml").toFile());
+        ConfigurationSection daysSec = dYaml.getConfigurationSection("days");
+        ConfigurationSection msSec = dYaml.getConfigurationSection("milestones");
+        assertNotNull(daysSec, "dailyrewards.yml must contain a 'days' section!");
+        assertNotNull(msSec, "dailyrewards.yml must contain a 'milestones' section!");
+        for (int day = 1; day <= 31; day++) {
+            assertNotNull(Objects.requireNonNull(daysSec).getConfigurationSection(String.valueOf(day)),
+                    "Missing daily reward definition for day " + day);
+        }
+        for (int milestone : DailyRewardManager.MILESTONE_DAYS) {
+            assertNotNull(Objects.requireNonNull(msSec).getConfigurationSection(String.valueOf(milestone)),
+                    "Missing milestone definition for " + milestone + " days");
+        }
+
+        PlayerDailyData data = new PlayerDailyData(java.util.UUID.randomUUID(), "2026-12");
+        data.setCurrentStreak(5);
+        data.setLastClaimDate("2026-12-14");
+        assertEquals(5, DailyRewardManager.computeEffectiveStreak(data, java.time.LocalDate.of(2026, 12, 15)));
+        assertEquals(0, DailyRewardManager.computeEffectiveStreak(data, java.time.LocalDate.of(2026, 12, 16)));
+        data.addClaimedDay(14);
+        data.addClaimedMilestone(5);
+        data.ensureMonth("2027-01");
+        assertTrue(data.getClaimedDays().isEmpty());
+        assertTrue(data.getClaimedMilestones().isEmpty());
+        assertEquals(0, data.getCurrentStreak());
+    }
+
+    /*
+     * Verifies the full 24-rank hierarchy ordered from Level 1 (default) up to Level 24 (owner)
+     * with pure MiniMessage prefixes (zero legacy ampersand color codes).
+     */
+    @Test
+    void auditRankGroupHierarchyAndMiniMessagePrefixes() {
+        RankGroup[] ranks = RankGroup.values();
+        assertEquals(24, ranks.length, "Expected 24 configured RankGroup tiers!");
+        assertEquals(RankGroup.DEFAULT, ranks[0]);
+        assertEquals(1, RankGroup.DEFAULT.getTier());
+        assertEquals(RankGroup.OWNER, ranks[ranks.length - 1]);
+        assertEquals(24, RankGroup.OWNER.getTier());
+
+        for (int i = 0; i < ranks.length; i++) {
+            assertEquals(i + 1, ranks[i].getTier(), "Rank tiers must ascend monotonically: " + ranks[i].name());
+            assertFalse(ranks[i].getPrefix().contains("&"),
+                    "Rank prefix must use pure MiniMessage without legacy '&': " + ranks[i].name());
+        }
     }
 
     /*
@@ -141,7 +266,7 @@ public final class ComplianceAuditTest {
                 String content = Files.readString(yml, StandardCharsets.UTF_8);
                 try {
                     loaded.loadFromString(content);
-                } catch (Exception ex) {
+                } catch (InvalidConfigurationException ex) {
                     throw new AssertionError("Failed to parse YAML resource: " + yml + " -> " + ex.getMessage(), ex);
                 }
             }

@@ -6,15 +6,43 @@ import com.harukiyu.hellnahcore.message.MessageStatus;
 import com.harukiyu.hellnahcore.permission.RankGroup;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Ambient;
+import org.bukkit.entity.Animals;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Boat;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.ExperienceOrb;
+import org.bukkit.entity.Ghast;
+import org.bukkit.entity.Golem;
+import org.bukkit.entity.Hoglin;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Minecart;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.Phantom;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Shulker;
+import org.bukkit.entity.Slime;
+import org.bukkit.entity.Squid;
+import org.bukkit.entity.Tameable;
+import org.bukkit.entity.Villager;
+import org.bukkit.entity.WaterMob;
 import org.bukkit.inventory.MenuType;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -365,6 +393,261 @@ public final class CoreUtilityCommands {
                 plugin.getRedeemManager().attemptRedeem(player, args[0]);
             }
         };
+    }
+
+    /*
+     * Creates the /kill [player] command handler modeled after ClarityEssentials.
+     */
+    public @NotNull BasicCommand killCommand() {
+        return new BasicCommand() {
+            @Override
+            public void execute(@NotNull CommandSourceStack source, @NotNull String[] args) {
+                if (!plugin.getPermissionService().isAdminOrAbove(source.getSender())) {
+                    plugin.getMessageService().sendKey(source.getSender(), "general.no_permission");
+                    return;
+                }
+                if (args.length == 0) {
+                    if (!(source.getSender() instanceof Player player)) {
+                        plugin.getMessageService().sendKey(source.getSender(), "general.only_players");
+                        return;
+                    }
+                    player.setHealth(0.0);
+                    plugin.getMessageService().sendKey(player, "kill.self");
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[0]);
+                if (target == null) {
+                    plugin.getMessageService().sendKey(source.getSender(), "general.player_not_found",
+                            Placeholder.unparsed("player", args[0]));
+                    return;
+                }
+                target.setHealth(0.0);
+                plugin.getMessageService().sendKey(source.getSender(), "kill.other",
+                        Placeholder.unparsed("target", target.getName()));
+                if (!target.equals(source.getSender())) {
+                    plugin.getMessageService().sendKey(target, "kill.killed_by",
+                            Placeholder.unparsed("actor", source.getSender().getName()));
+                }
+            }
+
+            @Override
+            public @NotNull Collection<String> suggest(@NotNull CommandSourceStack source, @NotNull String[] args) {
+                if (args.length <= 1 && plugin.getPermissionService().isAdminOrAbove(source.getSender())) {
+                    return onlineNames(args.length == 0 ? "" : args[0]);
+                }
+                return List.of();
+            }
+        };
+    }
+
+    /*
+     * Creates the /killall <type> [radius] [world] command handler supporting category groups
+     * (all, mobs, hostile, passive, animals, items, drops, arrows, boats, minecarts, xp)
+     * as well as any exact Bukkit EntityType name (e.g. zombie, creeper, villager).
+     */
+    public @NotNull BasicCommand killAllCommand() {
+        return new BasicCommand() {
+            @Override
+            public void execute(@NotNull CommandSourceStack source, @NotNull String[] args) {
+                CommandSender sender = source.getSender();
+                if (!plugin.getPermissionService().isAdminOrAbove(sender)) {
+                    plugin.getMessageService().sendKey(sender, "general.no_permission");
+                    return;
+                }
+                if (args.length < 1) {
+                    plugin.getMessageService().sendKey(sender, "kill.killall_usage");
+                    return;
+                }
+
+                String rawType = args[0].toLowerCase(Locale.ROOT);
+                EntityType exactType = resolveExactEntityType(rawType);
+                boolean isCategory = isKillCategory(rawType);
+                if (!isCategory && (exactType == null || exactType == EntityType.PLAYER)) {
+                    plugin.getMessageService().sendKey(sender, "kill.invalid_type",
+                            Placeholder.unparsed("type", args[0]));
+                    return;
+                }
+
+                double radius = -1.0;
+                World targetWorld = null;
+                Location origin = null;
+                if (source.getSender() instanceof Player p) {
+                    targetWorld = p.getWorld();
+                    origin = p.getLocation();
+                }
+
+                if (args.length >= 2) {
+                    World parsedWorld = Bukkit.getWorld(args[1]);
+                    if (parsedWorld != null) {
+                        targetWorld = parsedWorld;
+                    } else {
+                        try {
+                            radius = Double.parseDouble(args[1]);
+                            if (radius <= 0.0 || Double.isNaN(radius) || Double.isInfinite(radius)) {
+                                throw new NumberFormatException();
+                            }
+                        } catch (NumberFormatException ex) {
+                            plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                            return;
+                        }
+                    }
+                }
+                if (args.length >= 3) {
+                    World parsedWorld = Bukkit.getWorld(args[2]);
+                    if (parsedWorld == null) {
+                        plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                        return;
+                    }
+                    targetWorld = parsedWorld;
+                }
+
+                List<World> worlds = targetWorld != null ? List.of(targetWorld) : Bukkit.getWorlds();
+                double radiusSq = radius > 0.0 ? radius * radius : -1.0;
+
+                int removed = 0;
+                for (World world : worlds) {
+                    if (world == null) {
+                        continue;
+                    }
+                    for (Entity entity : world.getEntities()) {
+                        if (entity == null || entity instanceof Player) {
+                            continue;
+                        }
+                        if (radiusSq > 0.0 && origin != null) {
+                            World originWorld = origin.getWorld();
+                            if (originWorld == null || !originWorld.equals(world)) {
+                                continue;
+                            }
+                            if (entity.getLocation().distanceSquared(origin) > radiusSq) {
+                                continue;
+                            }
+                        }
+                        if (matchesKillFilter(entity, rawType, exactType)) {
+                            entity.remove();
+                            removed++;
+                        }
+                    }
+                }
+
+                String scope = targetWorld != null ? targetWorld.getName() : "all worlds";
+                plugin.getMessageService().sendKey(sender, "kill.killall_result",
+                        Placeholder.unparsed("count", String.valueOf(removed)),
+                        Placeholder.unparsed("type", rawType),
+                        Placeholder.unparsed("world", scope));
+            }
+
+            @Override
+            public @NotNull Collection<String> suggest(@NotNull CommandSourceStack source, @NotNull String[] args) {
+                if (!plugin.getPermissionService().isAdminOrAbove(source.getSender())) {
+                    return List.of();
+                }
+                if (args.length <= 1) {
+                    String prefix = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+                    List<String> suggestions = new ArrayList<>(List.of(
+                            "all", "mobs", "hostile", "passive", "animals",
+                            "items", "drops", "arrows", "boats", "minecarts", "xp"
+                    ));
+                    Arrays.stream(EntityType.values())
+                            .filter(t -> t != EntityType.PLAYER && t != EntityType.UNKNOWN)
+                            .map(t -> t.name().toLowerCase(Locale.ROOT))
+                            .forEach(suggestions::add);
+                    return suggestions.stream().filter(s -> s.startsWith(prefix)).limit(40).toList();
+                }
+                if (args.length == 2) {
+                    String prefix = args[1].toLowerCase(Locale.ROOT);
+                    List<String> opts = new ArrayList<>(List.of("10", "25", "50", "100"));
+                    Bukkit.getWorlds().forEach(w -> opts.add(w.getName()));
+                    return opts.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith(prefix)).toList();
+                }
+                if (args.length == 3) {
+                    String prefix = args[2].toLowerCase(Locale.ROOT);
+                    return Bukkit.getWorlds().stream().map(World::getName)
+                            .filter(w -> w.toLowerCase(Locale.ROOT).startsWith(prefix)).toList();
+                }
+                return List.of();
+            }
+        };
+    }
+
+    /*
+     * Checks whether the raw type token matches a predefined /killall entity category.
+     */
+    private static boolean isKillCategory(@NotNull String raw) {
+        return switch (raw) {
+            case "all", "mobs", "mob", "hostile", "monsters", "monster",
+                 "passive", "animals", "animal", "items", "drops", "item",
+                 "arrows", "arrow", "boats", "boat", "minecarts", "minecart", "xp" -> true;
+            default -> false;
+        };
+    }
+
+    /*
+     * Attempts to resolve an exact Bukkit EntityType enum from a user-supplied name.
+     */
+    private static @Nullable EntityType resolveExactEntityType(@NotNull String raw) {
+        try {
+            return EntityType.valueOf(raw.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
+    /*
+     * Evaluates whether an entity should be removed for the requested /killall filter while protecting pets and named mobs.
+     */
+    private static boolean matchesKillFilter(@NotNull Entity entity,
+                                             @NotNull String category,
+                                             @Nullable EntityType exactType) {
+        if (exactType != null && !isKillCategory(category)) {
+            if (entity.getType() != exactType) {
+                return false;
+            }
+            return !(entity instanceof Tameable tame && tame.isTamed());
+        }
+
+        boolean protectedEntity = entity.customName() != null
+                || (entity instanceof Tameable tame && tame.isTamed())
+                || entity instanceof ArmorStand;
+
+        return switch (category) {
+            case "items", "drops", "item" -> entity instanceof Item;
+            case "arrows", "arrow" -> entity instanceof AbstractArrow;
+            case "boats", "boat" -> entity instanceof Boat;
+            case "minecarts", "minecart" -> entity instanceof Minecart;
+            case "xp" -> entity instanceof ExperienceOrb;
+            case "hostile", "monsters", "monster" -> !protectedEntity && isHostileEntity(entity);
+            case "passive", "animals", "animal" -> !protectedEntity && isPassiveEntity(entity);
+            case "mobs", "mob" -> !protectedEntity && entity instanceof LivingEntity;
+            case "all" -> (!protectedEntity && entity instanceof LivingEntity)
+                    || entity instanceof Item
+                    || entity instanceof AbstractArrow
+                    || entity instanceof ExperienceOrb;
+            default -> false;
+        };
+    }
+
+    /*
+     * Determines whether an entity is a hostile mob.
+     */
+    private static boolean isHostileEntity(@NotNull Entity entity) {
+        return entity instanceof Monster
+                || entity instanceof Slime
+                || entity instanceof Ghast
+                || entity instanceof Phantom
+                || entity instanceof Hoglin
+                || entity instanceof Shulker;
+    }
+
+    /*
+     * Determines whether an entity is a passive/neutral survival mob.
+     */
+    private static boolean isPassiveEntity(@NotNull Entity entity) {
+        return entity instanceof Animals
+                || entity instanceof Ambient
+                || entity instanceof WaterMob
+                || entity instanceof Squid
+                || entity instanceof Villager
+                || entity instanceof Golem;
     }
 
     /*

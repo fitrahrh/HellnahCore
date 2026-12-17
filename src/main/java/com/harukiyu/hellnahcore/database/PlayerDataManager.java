@@ -173,6 +173,13 @@ public final class PlayerDataManager implements Listener {
     }
 
     /*
+     * Returns an unmodifiable snapshot of all currently cached player data records.
+     */
+    public @NotNull java.util.Collection<PlayerData> getAllCached() {
+        return java.util.Collections.unmodifiableCollection(cache.values());
+    }
+
+    /*
      * Looks up a player UUID by last known username (case-insensitive).
      */
     public @Nullable UUID findUuidByName(@NotNull String name) {
@@ -206,7 +213,7 @@ public final class PlayerDataManager implements Listener {
      */
     private @NotNull PlayerData createDefaultData(@NotNull UUID uuid, @NotNull String name) {
         PlayerData data = new PlayerData(uuid, name);
-        data.setScoreboardEnabled(plugin.getConfigManager().getScoreboardConfig().isDefaultPlayerState());
+        data.setScoreboardEnabled(true);
         data.setPvpEnabled(plugin.getConfig().getBoolean("combat.default-pvp-enabled", true));
         return data;
     }
@@ -237,6 +244,21 @@ public final class PlayerDataManager implements Listener {
                 rs.getDouble("last_y"),
                 rs.getDouble("last_z")
         );
+        data.loadScoreboardHiddenColumns(rs.getString("sb_hidden_columns"));
+        data.setPublicChatEnabled(rs.getBoolean("public_chat_enabled"));
+        data.setJoinLeaveEnabled(rs.getBoolean("join_leave_enabled"));
+        data.setServerSoundsEnabled(rs.getBoolean("server_sounds_enabled"));
+        data.setPayAlertsEnabled(rs.getBoolean("pay_alerts_enabled"));
+        data.setAutoAcceptTpa(rs.getBoolean("auto_accept_tpa"));
+        data.setAllowPayments(rs.getBoolean("allow_payments"));
+        data.setAntiDrop(rs.getBoolean("anti_drop"));
+        data.setAntiPickup(rs.getBoolean("anti_pickup"));
+        data.setPvpProtectGuild(rs.getBoolean("pvp_protect_guild"));
+        data.setPlayerLevel(rs.getInt("player_level"));
+        data.setPlayerLevelExp(rs.getLong("player_level_exp"));
+        data.loadVisitedBiomes(rs.getString("visited_biomes"));
+        data.setGuildParticlesEnabled(rs.getBoolean("guild_particles_enabled"));
+        data.setSelectedDisplayPrefix(rs.getString("selected_display_prefix"));
         return data;
     }
 
@@ -250,8 +272,11 @@ public final class PlayerDataManager implements Listener {
                     player_uuid, username, language_code, scoreboard_enabled, tpa_enabled, msg_enabled,
                     worth_enabled, boost_bossbar_enabled, pvp_enabled, social_spy, extra_homes,
                     fly_time_seconds, fly_unlimited, fly_allowed_worlds, dismissed_update_id,
-                    last_seen, last_world, last_x, last_y, last_z
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    last_seen, last_world, last_x, last_y, last_z,
+                    sb_hidden_columns, public_chat_enabled, join_leave_enabled, server_sounds_enabled,
+                    pay_alerts_enabled, auto_accept_tpa, allow_payments, anti_drop, anti_pickup, pvp_protect_guild,
+                    player_level, player_level_exp, visited_biomes, guild_particles_enabled, selected_display_prefix
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE
                     username=VALUES(username), language_code=VALUES(language_code),
                     scoreboard_enabled=VALUES(scoreboard_enabled), tpa_enabled=VALUES(tpa_enabled),
@@ -261,15 +286,26 @@ public final class PlayerDataManager implements Listener {
                     fly_time_seconds=VALUES(fly_time_seconds), fly_unlimited=VALUES(fly_unlimited),
                     fly_allowed_worlds=VALUES(fly_allowed_worlds), dismissed_update_id=VALUES(dismissed_update_id),
                     last_seen=VALUES(last_seen), last_world=VALUES(last_world),
-                    last_x=VALUES(last_x), last_y=VALUES(last_y), last_z=VALUES(last_z)
+                    last_x=VALUES(last_x), last_y=VALUES(last_y), last_z=VALUES(last_z),
+                    sb_hidden_columns=VALUES(sb_hidden_columns), public_chat_enabled=VALUES(public_chat_enabled),
+                    join_leave_enabled=VALUES(join_leave_enabled), server_sounds_enabled=VALUES(server_sounds_enabled),
+                    pay_alerts_enabled=VALUES(pay_alerts_enabled), auto_accept_tpa=VALUES(auto_accept_tpa),
+                    allow_payments=VALUES(allow_payments), anti_drop=VALUES(anti_drop),
+                    anti_pickup=VALUES(anti_pickup), pvp_protect_guild=VALUES(pvp_protect_guild),
+                    player_level=VALUES(player_level), player_level_exp=VALUES(player_level_exp),
+                    visited_biomes=VALUES(visited_biomes), guild_particles_enabled=VALUES(guild_particles_enabled),
+                    selected_display_prefix=VALUES(selected_display_prefix)
                 """.formatted(db.getPrefix())
                 : """
                 INSERT OR REPLACE INTO %splayers (
                     player_uuid, username, language_code, scoreboard_enabled, tpa_enabled, msg_enabled,
                     worth_enabled, boost_bossbar_enabled, pvp_enabled, social_spy, extra_homes,
                     fly_time_seconds, fly_unlimited, fly_allowed_worlds, dismissed_update_id,
-                    last_seen, last_world, last_x, last_y, last_z
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    last_seen, last_world, last_x, last_y, last_z,
+                    sb_hidden_columns, public_chat_enabled, join_leave_enabled, server_sounds_enabled,
+                    pay_alerts_enabled, auto_accept_tpa, allow_payments, anti_drop, anti_pickup, pvp_protect_guild,
+                    player_level, player_level_exp, visited_biomes, guild_particles_enabled, selected_display_prefix
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """.formatted(db.getPrefix());
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -293,6 +329,21 @@ public final class PlayerDataManager implements Listener {
             ps.setDouble(18, d.getLastX());
             ps.setDouble(19, d.getLastY());
             ps.setDouble(20, d.getLastZ());
+            ps.setString(21, d.serializeScoreboardHiddenColumns());
+            ps.setBoolean(22, d.isPublicChatEnabled());
+            ps.setBoolean(23, d.isJoinLeaveEnabled());
+            ps.setBoolean(24, d.isServerSoundsEnabled());
+            ps.setBoolean(25, d.isPayAlertsEnabled());
+            ps.setBoolean(26, d.isAutoAcceptTpa());
+            ps.setBoolean(27, d.isAllowPayments());
+            ps.setBoolean(28, d.isAntiDrop());
+            ps.setBoolean(29, d.isAntiPickup());
+            ps.setBoolean(30, d.isPvpProtectGuild());
+            ps.setInt(31, d.getPlayerLevel());
+            ps.setLong(32, d.getPlayerLevelExp());
+            ps.setString(33, d.serializeVisitedBiomes());
+            ps.setBoolean(34, d.isGuildParticlesEnabled());
+            ps.setString(35, d.getSelectedDisplayPrefix());
             ps.executeUpdate();
         }
     }

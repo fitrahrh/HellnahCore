@@ -1,5 +1,6 @@
 package com.harukiyu.hellnahcore.permission;
 
+import com.harukiyu.hellnahcore.database.PlayerData;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.model.user.User;
@@ -10,6 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.Set;
@@ -211,6 +213,66 @@ public final class GroupPermissionService {
      */
     public boolean isAdmin(@NotNull CommandSender sender) {
         return isAdminOrAbove(sender);
+    }
+
+    /*
+     * Checks whether a player has unlocked a specific cosmetic RankGroup display prefix
+     * without affecting real permissions or command access.
+     */
+    public boolean isDisplayPrefixUnlocked(@NotNull Player player, @NotNull RankGroup candidate) {
+        if (candidate == RankGroup.DEFAULT) {
+            return true;
+        }
+        if (player.isOp() || player.hasPermission("hellnahcore.prefix.all")) {
+            return true;
+        }
+        if (player.hasPermission("hellnahcore.prefix." + candidate.getGroupName())
+                || player.hasPermission(candidate.getPermissionNode())) {
+            return true;
+        }
+        RankGroup actual = resolveHighestGroup(player);
+        if (candidate.isStaff()) {
+            return actual.isStaff() && actual.getTier() >= candidate.getTier();
+        }
+        return actual.getTier() >= candidate.getTier();
+    }
+
+    /*
+     * Resolves the effective cosmetic RankGroup to display in chat, tablist, nametag, and scoreboard.
+     * Falls back to the player's real highest RankGroup if "auto" is selected or access was revoked.
+     */
+    public @NotNull RankGroup resolveDisplayGroup(@NotNull Player player, @Nullable PlayerData data) {
+        RankGroup actual = resolveHighestGroup(player);
+        if (data == null) {
+            return actual;
+        }
+        String selected = data.getSelectedDisplayPrefix();
+        if (selected.equalsIgnoreCase("auto")) {
+            return actual;
+        }
+        RankGroup chosen = RankGroup.fromName(selected);
+        if (chosen != null && isDisplayPrefixUnlocked(player, chosen)) {
+            return chosen;
+        }
+        return actual;
+    }
+
+    /*
+     * Returns the effective cosmetic prefix ID ("auto" or lowercase RankGroup name) for UI indicators.
+     */
+    public @NotNull String getEffectiveDisplayPrefixId(@NotNull Player player, @Nullable PlayerData data) {
+        if (data == null) {
+            return "auto";
+        }
+        String selected = data.getSelectedDisplayPrefix();
+        if (selected.equalsIgnoreCase("auto")) {
+            return "auto";
+        }
+        RankGroup chosen = RankGroup.fromName(selected);
+        if (chosen != null && isDisplayPrefixUnlocked(player, chosen)) {
+            return chosen.getGroupName();
+        }
+        return "auto";
     }
 
     /*

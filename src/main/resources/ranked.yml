@@ -1,0 +1,83 @@
+#
+# HellnahCore Automated PvP Ranked & Guild Ranked Configuration
+# Supports scheduled and manual Gladiator-style arena matches with Vanilla or Own Inventory kit modes.
+#
+enabled: true
+timezone: "Asia/Jakarta"
+
+#
+# Default lobby, countdown, playzone shrinking, and participant rules.
+#
+match:
+  lobby-seconds: 60
+  countdown-seconds: 10
+  min-players-pvp: 2
+  min-guilds-ranked: 2
+  max-members-per-guild: 4
+  dynamic-guild-cap: true
+  dynamic-guild-min-cap: 2
+  border-shrink-start-seconds: 30
+  border-shrink-duration-seconds: 240
+  border-damage-per-second: 2.0
+  default-arena: "default"
+
+#
+# Ranked Point (RP) scoring and division thresholds.
+#
+scoring:
+  starting-rp: 1000
+  rp-per-kill: 8
+  rp-win-bonus: 40
+  rp-top3-bonus: 18
+  rp-death-penalty: 10
+  reward-money-winner: 2500.0
+  reward-money-top3: 1000.0
+  reward-level-exp-winner: 250
+  reward-guild-exp-winner: 500
+
+#
+# Automated daily schedules (24h HH:mm in configured timezone).
+# Kit modes: VANILLA (standard balanced gear snapshot) or OWN (player's own inventory).
+#
+schedules:
+  pvp_afternoon:
+    mode: "PVP"
+    time: "14:00"
+    arena: "default"
+    kit: "VANILLA"
+    max-per-guild: 1
+  pvp_evening:
+    mode: "PVP"
+    time: "19:00"
+    arena: "default"
+    kit: "OWN"
+    max-per-guild: 1
+  guild_prime:
+    mode: "GUILD"
+    time: "20:00"
+    arena: "default"
+    kit: "VANILLA"
+    max-per-guild: 4
+  guild_night:
+    mode: "GUILD"
+    time: "21:30"
+    arena: "default"
+    kit: "OWN"
+    max-per-guild: 4
+
+#
+# Standard Vanilla Kit loadouts used when kit mode is VANILLA.
+#
+vanilla-kit:
+  helmet: "DIAMOND_HELMET"
+  chestplate: "DIAMOND_CHESTPLATE"
+  leggings: "DIAMOND_LEGGINGS"
+  boots: "DIAMOND_BOOTS"
+  items:
+    - "DIAMOND_SWORD:1"
+    - "BOW:1"
+    - "SHIELD:1"
+    - "GOLDEN_APPLE:4"
+    - "COOKED_BEEF:16"
+    - "ARROW:32"
+    - "ENDER_PEARL:2"

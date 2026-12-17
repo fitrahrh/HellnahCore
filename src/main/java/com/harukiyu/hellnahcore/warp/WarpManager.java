@@ -51,7 +51,8 @@ public final class WarpManager {
                 continue;
             }
             String id = key.trim().toLowerCase(Locale.ROOT);
-            Material icon = Material.matchMaterial(sub.getString("icon", "COMPASS"));
+            String iconName = sub.getString("icon", "COMPASS");
+            Material icon = iconName != null ? Material.matchMaterial(iconName) : null;
             if (icon == null || icon.isAir()) {
                 icon = Material.COMPASS;
             }
@@ -143,7 +144,8 @@ public final class WarpManager {
                     Placeholder.unparsed("warp", rawId));
             return false;
         }
-        plugin.getTeleportManager().teleportWithWarmup(player, dest);
+        plugin.getTeleportManager().teleportWithWarmup(player, dest,
+                plugin.getTeleportManager().getWarpWarmupSeconds());
         return true;
     }
 }

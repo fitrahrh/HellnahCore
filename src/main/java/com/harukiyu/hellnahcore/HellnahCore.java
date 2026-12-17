@@ -11,10 +11,17 @@ import com.harukiyu.hellnahcore.combat.CombatCommands;
 import com.harukiyu.hellnahcore.combat.CombatTagManager;
 import com.harukiyu.hellnahcore.command.HellnahAdminCommand;
 import com.harukiyu.hellnahcore.config.ConfigManager;
+import com.harukiyu.hellnahcore.daily.DailyRewardCommand;
+import com.harukiyu.hellnahcore.daily.DailyRewardDialogMenu;
+import com.harukiyu.hellnahcore.daily.DailyRewardManager;
 import com.harukiyu.hellnahcore.database.DatabaseManager;
 import com.harukiyu.hellnahcore.database.PlayerDataManager;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
 import com.harukiyu.hellnahcore.economy.EconomyManager;
+import com.harukiyu.hellnahcore.guild.GuildCommands;
+import com.harukiyu.hellnahcore.guild.GuildDialogMenu;
+import com.harukiyu.hellnahcore.guild.GuildListener;
+import com.harukiyu.hellnahcore.guild.GuildManager;
 import com.harukiyu.hellnahcore.home.HomeCommands;
 import com.harukiyu.hellnahcore.home.HomeDialogMenu;
 import com.harukiyu.hellnahcore.home.HomeManager;
@@ -25,18 +32,34 @@ import com.harukiyu.hellnahcore.language.LanguageDialogMenu;
 import com.harukiyu.hellnahcore.language.LanguageManager;
 import com.harukiyu.hellnahcore.leaderboard.LeaderboardCommand;
 import com.harukiyu.hellnahcore.leaderboard.LeaderboardManager;
+import com.harukiyu.hellnahcore.level.LevelCommand;
+import com.harukiyu.hellnahcore.level.LevelDialogMenu;
+import com.harukiyu.hellnahcore.level.LevelListener;
+import com.harukiyu.hellnahcore.level.LevelManager;
 import com.harukiyu.hellnahcore.message.MessageService;
 import com.harukiyu.hellnahcore.permission.GroupPermissionService;
+import com.harukiyu.hellnahcore.quest.QuestCommand;
+import com.harukiyu.hellnahcore.quest.QuestDialogMenu;
+import com.harukiyu.hellnahcore.quest.QuestListener;
+import com.harukiyu.hellnahcore.quest.QuestManager;
+import com.harukiyu.hellnahcore.ranked.RankedCommand;
+import com.harukiyu.hellnahcore.ranked.RankedDialogMenu;
+import com.harukiyu.hellnahcore.ranked.RankedListener;
+import com.harukiyu.hellnahcore.ranked.RankedManager;
 import com.harukiyu.hellnahcore.rtp.RtpCommands;
 import com.harukiyu.hellnahcore.rtp.RtpDialogMenu;
 import com.harukiyu.hellnahcore.rtp.RtpManager;
 import com.harukiyu.hellnahcore.scoreboard.ScoreboardCommand;
+import com.harukiyu.hellnahcore.scoreboard.ScoreboardDialogMenu;
 import com.harukiyu.hellnahcore.scoreboard.ScoreboardManager;
 import com.harukiyu.hellnahcore.security.CommandProtectionListener;
 import com.harukiyu.hellnahcore.security.OreAnnouncerManager;
 import com.harukiyu.hellnahcore.session.SeenManager;
 import com.harukiyu.hellnahcore.session.SessionCommands;
 import com.harukiyu.hellnahcore.session.VanishManager;
+import com.harukiyu.hellnahcore.settings.SettingsCommand;
+import com.harukiyu.hellnahcore.settings.SettingsDialogMenu;
+import com.harukiyu.hellnahcore.settings.SettingsListener;
 import com.harukiyu.hellnahcore.shop.ShopBoostCommands;
 import com.harukiyu.hellnahcore.shop.ShopBoostManager;
 import com.harukiyu.hellnahcore.shop.ShopCommands;
@@ -71,6 +94,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.logging.Level;
 
 /*
  * Main plugin entrypoint for HellnahCore (Paper 26.3+ / Java 25).
@@ -94,7 +119,22 @@ public final class HellnahCore extends JavaPlugin {
     private BroadcastManager broadcastManager;
     private AutoBroadcastManager autoBroadcastManager;
     private ScoreboardManager scoreboardManager;
+    private ScoreboardDialogMenu scoreboardDialogMenu;
     private TabNametagManager tabNametagManager;
+    private GuildManager guildManager;
+    private GuildDialogMenu guildDialogMenu;
+    private GuildListener guildListener;
+    private SettingsDialogMenu settingsDialogMenu;
+    private SettingsListener settingsListener;
+    private LevelManager levelManager;
+    private LevelListener levelListener;
+    private LevelDialogMenu levelDialogMenu;
+    private QuestManager questManager;
+    private QuestListener questListener;
+    private QuestDialogMenu questDialogMenu;
+    private RankedManager rankedManager;
+    private RankedListener rankedListener;
+    private RankedDialogMenu rankedDialogMenu;
 
     private EconomyManager economyManager;
     private LeaderboardManager leaderboardManager;
@@ -128,6 +168,8 @@ public final class HellnahCore extends JavaPlugin {
     private AfkManager afkManager;
     private RedeemManager redeemManager;
     private RedeemDialogMenu redeemDialogMenu;
+    private DailyRewardManager dailyRewardManager;
+    private DailyRewardDialogMenu dailyRewardDialogMenu;
 
     private PlaceholderAPIHook placeholderAPIHook;
 
@@ -137,7 +179,7 @@ public final class HellnahCore extends JavaPlugin {
     @Override
     public void onEnable() {
         this.configManager = new ConfigManager(this);
-        this.permissionService = new GroupPermissionService(getConfig().getString("server-id", "survival"));
+        this.permissionService = new GroupPermissionService(Objects.requireNonNullElse(getConfig().getString("server-id"), "survival"));
         this.vaultHook = new VaultHook();
         this.databaseManager = new DatabaseManager(this);
         this.playerDataManager = new PlayerDataManager(this, databaseManager);
@@ -159,7 +201,22 @@ public final class HellnahCore extends JavaPlugin {
         this.broadcastManager = new BroadcastManager(this);
         this.autoBroadcastManager = new AutoBroadcastManager(this);
         this.scoreboardManager = new ScoreboardManager(this);
+        this.scoreboardDialogMenu = new ScoreboardDialogMenu(this);
         this.tabNametagManager = new TabNametagManager(this);
+        this.guildManager = new GuildManager(this, databaseManager);
+        this.guildDialogMenu = new GuildDialogMenu(this, guildManager);
+        this.guildListener = new GuildListener(this, guildManager);
+        this.settingsDialogMenu = new SettingsDialogMenu(this);
+        this.settingsListener = new SettingsListener(this);
+        this.levelManager = new LevelManager(this);
+        this.levelListener = new LevelListener(levelManager);
+        this.levelDialogMenu = new LevelDialogMenu(this, levelManager);
+        this.questManager = new QuestManager(this, databaseManager);
+        this.questListener = new QuestListener(questManager);
+        this.questDialogMenu = new QuestDialogMenu(this, questManager);
+        this.rankedManager = new RankedManager(this, databaseManager);
+        this.rankedListener = new RankedListener(this, rankedManager);
+        this.rankedDialogMenu = new RankedDialogMenu(this, rankedManager);
 
         this.spawnManager = new SpawnManager(this);
         this.teleportManager = new TeleportManager(this);
@@ -185,6 +242,8 @@ public final class HellnahCore extends JavaPlugin {
         this.changelogManager = new ChangelogManager(this);
         this.redeemManager = new RedeemManager(this, databaseManager);
         this.redeemDialogMenu = new RedeemDialogMenu(this);
+        this.dailyRewardManager = new DailyRewardManager(this, databaseManager);
+        this.dailyRewardDialogMenu = new DailyRewardDialogMenu(this, dailyRewardManager);
 
         registerListeners();
         registerCommands();
@@ -194,7 +253,7 @@ public final class HellnahCore extends JavaPlugin {
         this.scoreboardManager.start();
         this.tabNametagManager.start();
 
-        getLogger().info("HellnahCore v" + getPluginMeta().getVersion() + " enabled cleanly on Paper 26.3!");
+        getLogger().log(Level.INFO, "HellnahCore v{0} enabled cleanly on Paper 26.3!", getPluginMeta().getVersion());
     }
 
     /*
@@ -235,6 +294,18 @@ public final class HellnahCore extends JavaPlugin {
         if (sitManager != null) {
             sitManager.shutdown();
         }
+        if (guildManager != null) {
+            guildManager.shutdown();
+        }
+        if (questManager != null) {
+            questManager.shutdown();
+        }
+        if (rankedManager != null) {
+            rankedManager.shutdown();
+        }
+        if (dailyRewardManager != null) {
+            dailyRewardManager.shutdown();
+        }
         if (playerDataManager != null) {
             playerDataManager.saveAllSync();
         }
@@ -249,7 +320,7 @@ public final class HellnahCore extends JavaPlugin {
      */
     public void reloadAll() {
         configManager.reloadAll();
-        permissionService.setServerId(getConfig().getString("server-id", "survival"));
+        permissionService.setServerId(Objects.requireNonNullElse(getConfig().getString("server-id"), "survival"));
         languageManager.reload();
         economyManager.reloadCurrencies();
         spawnManager.reload();
@@ -263,6 +334,10 @@ public final class HellnahCore extends JavaPlugin {
         clearLagManager.reload();
         changelogManager.reload();
         oreAnnouncerManager.reload();
+        levelManager.reload();
+        questManager.reload();
+        rankedManager.reload();
+        dailyRewardManager.reload();
         scoreboardManager.start();
         tabNametagManager.start();
         vaultHook.refresh();
@@ -277,7 +352,13 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(chatFormatManager, this);
         pm.registerEvents(scoreboardManager, this);
         pm.registerEvents(tabNametagManager, this);
+        pm.registerEvents(spawnManager, this);
         pm.registerEvents(teleportManager, this);
+        pm.registerEvents(guildListener, this);
+        pm.registerEvents(settingsListener, this);
+        pm.registerEvents(levelListener, this);
+        pm.registerEvents(questListener, this);
+        pm.registerEvents(rankedListener, this);
         pm.registerEvents(combatTagManager, this);
         pm.registerEvents(vanishManager, this);
         pm.registerEvents(seenManager, this);
@@ -289,6 +370,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(changelogManager, this);
         pm.registerEvents(flyManager, this);
         pm.registerEvents(afkManager, this);
+        pm.registerEvents(dailyRewardManager, this);
     }
 
     /*
@@ -303,6 +385,7 @@ public final class HellnahCore extends JavaPlugin {
         SessionCommands sessionCmds = new SessionCommands(this);
         CoreUtilityCommands coreCmds = new CoreUtilityCommands(this);
         SurvivalUtilityCommands survivalCmds = new SurvivalUtilityCommands(this);
+        GuildCommands guildCmds = new GuildCommands(this);
         HellnahAdminCommand adminCmd = new HellnahAdminCommand(this, autoBcCmd, ecoCmd, shopBoostCmd, homeLimitCmd);
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
@@ -310,7 +393,14 @@ public final class HellnahCore extends JavaPlugin {
 
             reg.register("hellnah", "HellnahCore administrative command", List.of("hn", "hellnahcore"), adminCmd);
             reg.register("language", "Select your personal language", List.of("lang", "bahasa"), new LanguageCommand(this));
-            reg.register("scoreboard", "Toggle personal sidebar scoreboard", List.of("sb"), new ScoreboardCommand(this));
+            reg.register("scoreboard", "Customize or toggle personal sidebar scoreboard", List.of("sb"), new ScoreboardCommand(this));
+            reg.register("settings", "Open personal Survival settings hub", List.of("setting"), new SettingsCommand(this));
+            reg.register("guild", "Manage your Survival Guild", List.of("g"), guildCmds.guildCommand());
+            reg.register("gc", "Send or toggle Guild chat", List.of("guildchat"), guildCmds.guildChatCommand());
+            reg.register("level", "View personal Survival Level and Top Levels", List.of("lv"), new LevelCommand(this));
+            reg.register("quest", "Open Daily Quest Board (6 daily quests)", List.of("quests"), new QuestCommand(this));
+            reg.register("daily", "Open Monthly Daily Rewards calendar", List.of("absen", "dailyreward", "reward"), new DailyRewardCommand(this));
+            reg.register("ranked", "Open PvP Ranked and Guild Ranked Hub", new RankedCommand(this));
             reg.register("leaderboard", "View server leaderboards", List.of("lb", "top", "baltop"),
                     new LeaderboardCommand(this, LeaderboardManager.Category.MONEY));
 
@@ -370,6 +460,8 @@ public final class HellnahCore extends JavaPlugin {
             reg.register("craft", "Open portable crafting table", List.of("wb", "workbench"), coreCmds.craftCommand());
             reg.register("ec", "Open portable ender chest", List.of("enderchest"), coreCmds.enderChestCommand());
             reg.register("redeem", "Redeem a gift code via Dialog or instant code", coreCmds.redeemCommand());
+            reg.register("kill", "Kill yourself or a target player", coreCmds.killCommand());
+            reg.register("killall", "Remove mobs or entities by category or EntityType", coreCmds.killAllCommand());
 
             reg.register("sit", "Sit at your current location", survivalCmds.sitCommand());
             reg.register("lay", "Lay down in sleeping pose", survivalCmds.layCommand());
@@ -391,7 +483,7 @@ public final class HellnahCore extends JavaPlugin {
                 this.placeholderAPIHook.register();
                 getLogger().info("Registered PlaceholderAPI expansion (%hellnah_*%).");
             } catch (Throwable ex) {
-                getLogger().warning("PlaceholderAPI expansion registration failed: " + ex.getMessage());
+                getLogger().log(Level.WARNING, "PlaceholderAPI expansion registration failed: {0}", ex.getMessage());
             }
         }
     }
@@ -485,6 +577,76 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull ScoreboardManager getScoreboardManager() {
         return scoreboardManager;
+    }
+
+    /*
+     * Returns the personal scoreboard customization Dialog/Form presenter.
+     */
+    public @NotNull ScoreboardDialogMenu getScoreboardDialogMenu() {
+        return scoreboardDialogMenu;
+    }
+
+    /*
+     * Returns the Survival Guild manager.
+     */
+    public @NotNull GuildManager getGuildManager() {
+        return guildManager;
+    }
+
+    /*
+     * Returns the Survival Guild Dialog/Form presenter.
+     */
+    public @NotNull GuildDialogMenu getGuildDialogMenu() {
+        return guildDialogMenu;
+    }
+
+    /*
+     * Returns the /settings hub Dialog/Form presenter.
+     */
+    public @NotNull SettingsDialogMenu getSettingsDialogMenu() {
+        return settingsDialogMenu;
+    }
+
+    /*
+     * Returns the Player Level progression manager.
+     */
+    public @NotNull LevelManager getLevelManager() {
+        return levelManager;
+    }
+
+    /*
+     * Returns the /level Dialog/Form presenter.
+     */
+    public @NotNull LevelDialogMenu getLevelDialogMenu() {
+        return levelDialogMenu;
+    }
+
+    /*
+     * Returns the 150-quest Daily Quest manager.
+     */
+    public @NotNull QuestManager getQuestManager() {
+        return questManager;
+    }
+
+    /*
+     * Returns the /quest Dialog/Form presenter.
+     */
+    public @NotNull QuestDialogMenu getQuestDialogMenu() {
+        return questDialogMenu;
+    }
+
+    /*
+     * Returns the automated PvP Ranked and Guild Ranked manager.
+     */
+    public @NotNull RankedManager getRankedManager() {
+        return rankedManager;
+    }
+
+    /*
+     * Returns the /ranked Dialog/Form presenter.
+     */
+    public @NotNull RankedDialogMenu getRankedDialogMenu() {
+        return rankedDialogMenu;
     }
 
     /*
@@ -695,5 +857,19 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull RedeemDialogMenu getRedeemDialogMenu() {
         return redeemDialogMenu;
+    }
+
+    /*
+     * Returns the Monthly Daily Rewards and consecutive login streak manager.
+     */
+    public @NotNull DailyRewardManager getDailyRewardManager() {
+        return dailyRewardManager;
+    }
+
+    /*
+     * Returns the Monthly Daily Rewards Dialog / Bedrock Form presenter.
+     */
+    public @NotNull DailyRewardDialogMenu getDailyRewardDialogMenu() {
+        return dailyRewardDialogMenu;
     }
 }

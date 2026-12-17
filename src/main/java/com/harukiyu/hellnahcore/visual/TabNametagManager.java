@@ -1,20 +1,26 @@
 package com.harukiyu.hellnahcore.visual;
 
 import com.harukiyu.hellnahcore.HellnahCore;
-import com.harukiyu.hellnahcore.config.TabNametagConfig;
+import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
+import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
 import com.harukiyu.hellnahcore.hook.PlaceholderAPIHook;
+import com.harukiyu.hellnahcore.permission.RankGroup;
 import com.harukiyu.hellnahcore.scoreboard.FastPlayerBoard;
 import com.harukiyu.hellnahcore.util.TextUtil;
+import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.scoreboard.Criteria;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.jetbrains.annotations.NotNull;
@@ -24,17 +30,32 @@ import java.util.List;
 import java.util.Locale;
 
 /*
- * Unified Tablist & Overhead Nametag visual manager driven by tab-nametag.yml.
- * Syncs TAB header/footer, TAB entry formatting, and sorted overhead nametag teams
- * cleanly onto both main and per-player FastPlayerBoard scoreboards.
+ * Hardcoded unified Tablist, Overhead Nametag, and BelowName visual manager
+ * powered directly by the 24-rank RankGroup MiniMessage hierarchy, Guild badge, Money, and Health.
  */
 public final class TabNametagManager implements Listener {
+
+    private static final long REFRESH_TICKS = 20L;
+
+    private static final List<String> TAB_HEADER = List.of(
+            "",
+            "<bold><#ff2a2a>HELLNAH SURVIVAL</#ff2a2a></bold>",
+            "<gray>Online: <#FFFFF0>%server_online%</#FFFFF0> <dark_gray>|</dark_gray> Ping: <#FFFFF0>%player_ping%ms</#FFFFF0></gray>",
+            ""
+    );
+
+    private static final List<String> TAB_FOOTER = List.of(
+            "",
+            "<gray>Website: <#ff2a2a>www.hellnah.id</#ff2a2a></gray>",
+            "<gray>Gunakan <#FFFFF0>/quest</#FFFFF0>, <#FFFFF0>/guild</#FFFFF0>, <#FFFFF0>/ranked</#FFFFF0> & <#FFFFF0>/shop</#FFFFF0></gray>",
+            ""
+    );
 
     private final HellnahCore plugin;
     private @Nullable BukkitTask refreshTask;
 
     /*
-     * Creates the unified Tablist and Nametag manager.
+     * Creates the hardcoded Tablist and Nametag manager.
      */
     public TabNametagManager(@NotNull HellnahCore plugin) {
         this.plugin = plugin;
@@ -45,8 +66,7 @@ public final class TabNametagManager implements Listener {
      */
     public synchronized void start() {
         stop();
-        long ticks = plugin.getConfigManager().getTabNametagConfig().getRefreshIntervalTicks();
-        this.refreshTask = Bukkit.getScheduler().runTaskTimer(plugin, this::refreshAll, 20L, ticks);
+        this.refreshTask = Bukkit.getScheduler().runTaskTimer(plugin, this::refreshAll, 20L, REFRESH_TICKS);
         refreshAll();
     }
 
@@ -64,7 +84,7 @@ public final class TabNametagManager implements Listener {
      * Immediately refreshes visuals when a player joins.
      */
     @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
+    public void onJoin(@NotNull PlayerJoinEvent event) {
         Bukkit.getScheduler().runTaskLater(plugin, this::refreshAll, 10L);
     }
 
@@ -72,15 +92,10 @@ public final class TabNametagManager implements Listener {
      * Immediately refreshes TAB list entry and overhead nametags for a single player.
      */
     public void updatePlayer(@NotNull Player player) {
-        TabNametagConfig cfg = plugin.getConfigManager().getTabNametagConfig();
-        if (cfg.isTablistEnabled()) {
-            updateHeaderFooter(player, cfg);
-            updateTabListName(player, cfg);
-        }
-        if (cfg.isNametagEnabled()) {
-            for (Player viewer : Bukkit.getOnlinePlayers()) {
-                syncTeamsForViewer(viewer, cfg);
-            }
+        updateHeaderFooter(player);
+        updateTabListName(player);
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            syncTeamsForViewer(viewer);
         }
     }
 
@@ -88,53 +103,47 @@ public final class TabNametagManager implements Listener {
      * Refreshes TAB headers, footers, player list names, and overhead nametag teams for all online players.
      */
     public void refreshAll() {
-        TabNametagConfig cfg = plugin.getConfigManager().getTabNametagConfig();
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (!player.isOnline()) {
                 continue;
             }
-            if (cfg.isTablistEnabled()) {
-                updateHeaderFooter(player, cfg);
-                updateTabListName(player, cfg);
-            }
-            if (cfg.isNametagEnabled()) {
-                syncTeamsForViewer(player, cfg);
-            }
+            updateHeaderFooter(player);
+            updateTabListName(player);
+            syncTeamsForViewer(player);
         }
     }
 
     /*
      * Sends formatted PlaceholderAPI-aware TAB header and footer to a viewer.
      */
-    private void updateHeaderFooter(@NotNull Player viewer, @NotNull TabNametagConfig cfg) {
+    private void updateHeaderFooter(@NotNull Player viewer) {
         boolean bedrock = BedrockFormHook.isBedrockPlayer(viewer);
-        Component header = buildMultiLine(viewer, cfg.getHeaderLines(), bedrock);
-        Component footer = buildMultiLine(viewer, cfg.getFooterLines(), bedrock);
+        Component header = buildMultiLine(viewer, TAB_HEADER, bedrock);
+        Component footer = buildMultiLine(viewer, TAB_FOOTER, bedrock);
         viewer.sendPlayerListHeaderAndFooter(header, footer);
     }
 
     /*
-     * Updates a player's formatted TAB list entry name according to their LuckPerms group.
+     * Updates a player's formatted TAB list entry with Rank Prefix + Name Color + Guild Suffix.
      */
-    private void updateTabListName(@NotNull Player target, @NotNull TabNametagConfig cfg) {
-        String gName = plugin.getPermissionService().resolveGroupName(target);
-        String prefix = cfg.getTabPrefix(gName);
-        String suffix = cfg.getTabSuffix(gName);
+    private void updateTabListName(@NotNull Player target) {
+        RankGroup rank = plugin.getPermissionService().resolveDisplayGroup(
+                target, plugin.getPlayerDataManager().get(target.getUniqueId()));
+        Guild guild = plugin.getGuildManager().getPlayerGuild(target.getUniqueId());
+        String guildSuffix = guild != null ? guild.formatStyledSuffix(false) : "";
         String afkTag = plugin.getAfkManager().isAfk(target.getUniqueId()) ? " <gray>[AFK]</gray>" : "";
-        String formatted = cfg.getTabFormat(gName)
-                .replace("{prefix}", prefix)
-                .replace("{suffix}", suffix + afkTag)
-                .replace("{player}", TextUtil.escape(target.getName()))
-                .replace("{displayname}", TextUtil.escape(TextUtil.plain(target.displayName())));
-        String resolved = PlaceholderAPIHook.setPlaceholders(target, formatted);
-        Component comp = TextUtil.parse(resolved);
-        target.playerListName(comp);
+
+        String line = rank.getPrefix() + " "
+                + rank.getNameColorTag() + TextUtil.escape(target.getName()) + rank.getNameColorCloseTag()
+                + guildSuffix
+                + afkTag;
+        target.playerListName(TextUtil.parse(PlaceholderAPIHook.setPlaceholders(target, line)));
     }
 
     /*
-     * Synchronizes sorted Bukkit Teams onto the viewer's active Scoreboard for overhead nametags.
+     * Synchronizes sorted Bukkit Teams onto the viewer's active Scoreboard for overhead nametags and BelowName.
      */
-    private void syncTeamsForViewer(@NotNull Player viewer, @NotNull TabNametagConfig cfg) {
+    private void syncTeamsForViewer(@NotNull Player viewer) {
         FastPlayerBoard fastBoard = plugin.getScoreboardManager().getBoard(viewer.getUniqueId());
         Scoreboard board = fastBoard != null ? fastBoard.getBukkitScoreboard() : viewer.getScoreboard();
         if (board == null) {
@@ -143,9 +152,10 @@ public final class TabNametagManager implements Listener {
         boolean bedrock = BedrockFormHook.isBedrockPlayer(viewer);
 
         for (Player target : Bukkit.getOnlinePlayers()) {
-            String gName = plugin.getPermissionService().resolveGroupName(target);
-            int weight = cfg.getSortWeight(gName);
-            String teamName = String.format("hnt_%03d_%s", weight, sanitizeTeamKey(target.getName()));
+            RankGroup rank = plugin.getPermissionService().resolveDisplayGroup(
+                    target, plugin.getPlayerDataManager().get(target.getUniqueId()));
+            int weight = rank.getSortWeight();
+            String teamName = String.format("hnt_%02d_%s", weight, sanitizeTeamKey(target.getName()));
             if (teamName.length() > 16) {
                 teamName = teamName.substring(0, 16);
             }
@@ -163,23 +173,51 @@ public final class TabNametagManager implements Listener {
                 team.addEntry(target.getName());
             }
 
-            String rawPrefix = PlaceholderAPIHook.setPlaceholders(target, cfg.getNametagPrefix(gName));
-            String rawSuffix = PlaceholderAPIHook.setPlaceholders(target, cfg.getNametagSuffix(gName));
-            Component prefixComp = TextUtil.parse(rawPrefix);
-            Component suffixComp = TextUtil.parse(rawSuffix);
+            Component prefixComp = TextUtil.parse((bedrock ? rank.getBedrockPrefix() : rank.getPrefix()) + " ");
             if (bedrock) {
                 prefixComp = BedrockColorUtil.sanitizeChatComponentForBedrock(prefixComp);
-                suffixComp = BedrockColorUtil.sanitizeChatComponentForBedrock(suffixComp);
             }
-
             team.prefix(prefixComp);
-            team.suffix(suffixComp);
-            team.color(resolveNamedColor(cfg.getNameColor(gName)));
+            team.suffix(Component.empty());
+            team.color(rank.getTeamColor());
+        }
+
+        syncBelowNameForViewer(board, bedrock);
+    }
+
+    /*
+     * Renders the overhead BelowName line below the player's nametag displaying Money,
+     * optional Guild badge, and current HP (e.g. $100 namaguild ❤20 or $100 ❤20).
+     */
+    private void syncBelowNameForViewer(@NotNull Scoreboard board, boolean bedrock) {
+        Objective obj = board.getObjective("hn_belowname");
+        if (obj == null) {
+            obj = board.registerNewObjective("hn_belowname", Criteria.DUMMY, Component.empty());
+            obj.setDisplaySlot(DisplaySlot.BELOW_NAME);
+        }
+        CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
+        for (Player target : Bukkit.getOnlinePlayers()) {
+            String formattedMoney = primary.format(plugin.getEconomyManager().getBalance(target.getUniqueId(), primary.id()));
+            String moneyPart = "<#00E676>" + TextUtil.escape(formattedMoney) + "</#00E676>";
+
+            Guild guild = plugin.getGuildManager().getPlayerGuild(target.getUniqueId());
+            String guildPart = guild != null ? " " + guild.formatStyledBadge(bedrock) : "";
+
+            int hp = target.isDead() ? 0 : Math.max(1, (int) Math.ceil(target.getHealth()));
+            String hpPart = " <#ff2a2a>❤</#ff2a2a><#FFFFF0>" + hp + "</#FFFFF0>";
+
+            Component lineComp = TextUtil.parse(moneyPart + guildPart + hpPart);
+            if (bedrock) {
+                lineComp = BedrockColorUtil.sanitizeChatComponentForBedrock(lineComp);
+            }
+            Score score = obj.getScore(target.getName());
+            score.setScore(hp);
+            score.numberFormat(NumberFormat.fixed(lineComp));
         }
     }
 
     /*
-     * Joins configured YAML lines into a single multi-line Component with Bedrock sanitization.
+     * Joins hardcoded lines into a single multi-line Component with Bedrock sanitization.
      */
     private @NotNull Component buildMultiLine(@NotNull Player viewer, @NotNull List<String> lines, boolean bedrock) {
         if (lines.isEmpty()) {
@@ -192,21 +230,10 @@ public final class TabNametagManager implements Listener {
     }
 
     /*
-     * Resolves a NamedTextColor safely by uppercase or lowercase name.
-     */
-    public static @NotNull NamedTextColor resolveNamedColor(@Nullable String colorName) {
-        if (colorName == null || colorName.isBlank()) {
-            return NamedTextColor.WHITE;
-        }
-        NamedTextColor parsed = NamedTextColor.NAMES.value(colorName.trim().toLowerCase(Locale.ROOT));
-        return parsed != null ? parsed : NamedTextColor.WHITE;
-    }
-
-    /*
      * Strips non-alphanumeric characters to produce a compact team suffix.
      */
     private static @NotNull String sanitizeTeamKey(@NotNull String name) {
         String clean = name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
-        return clean.length() > 8 ? clean.substring(0, 8) : clean;
+        return clean.length() > 9 ? clean.substring(0, 9) : clean;
     }
 }

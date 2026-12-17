@@ -249,9 +249,12 @@ public final class KitManager {
             return false;
         }
         List<ItemStack> snapshot = new ArrayList<>();
-        for (ItemStack stack : admin.getInventory().getStorageContents()) {
-            if (stack != null && !stack.getType().isAir()) {
-                snapshot.add(new ItemStack(stack.getType(), stack.getAmount()));
+        ItemStack[] contents = admin.getInventory().getStorageContents();
+        if (contents != null) {
+            for (ItemStack stack : contents) {
+                if (stack != null && !stack.getType().isAir()) {
+                    snapshot.add(new ItemStack(stack.getType(), stack.getAmount()));
+                }
             }
         }
         if (snapshot.isEmpty()) {
@@ -292,9 +295,13 @@ public final class KitManager {
             SimpleForm.Builder fb = SimpleForm.builder()
                     .title(BedrockColorUtil.sanitizeTitleText(title))
                     .content(BedrockColorUtil.sanitizeBodyText(body));
+            String readyLabel = plugin.getLanguageManager().getRaw("dialog.kit_ready", player);
+            String lockedLabel = plugin.getLanguageManager().getRaw("dialog.locked_tag", player);
             for (KitDefinition kit : list) {
                 long rem = getRemainingCooldownSeconds(player.getUniqueId(), kit);
-                String status = rem > 0L ? " (" + TextUtil.formatDuration(rem) + ")" : " (Ready)";
+                boolean hasAccess = plugin.getPermissionService().hasAtLeast(player, kit.minGroup());
+                String status = !hasAccess ? " (" + lockedLabel + ")"
+                        : (rem > 0L ? " (" + TextUtil.formatDuration(rem) + ")" : " (" + readyLabel + ")");
                 Material mat = Material.matchMaterial(kit.icon());
                 fb.button(BedrockColorUtil.sanitizeButtonText(kit.displayName() + status),
                         FormImage.Type.URL, BedrockColorUtil.materialTexture(mat));
@@ -310,13 +317,15 @@ public final class KitManager {
             return;
         }
 
+        String readyLabel = plugin.getLanguageManager().getRaw("dialog.kit_ready", player);
+        String lockedLabel = plugin.getLanguageManager().getRaw("dialog.locked_tag", player);
         List<ActionButton> buttons = new ArrayList<>();
         for (KitDefinition kit : list) {
             long rem = getRemainingCooldownSeconds(player.getUniqueId(), kit);
             boolean hasAccess = plugin.getPermissionService().hasAtLeast(player, kit.minGroup());
             Material mat = Material.matchMaterial(kit.icon());
-            String stateText = !hasAccess ? "Locked (" + kit.minGroup().getName() + ")"
-                    : (rem > 0L ? "Cooldown: " + TextUtil.formatDuration(rem) : "Ready to Claim");
+            String stateText = !hasAccess ? lockedLabel
+                    : (rem > 0L ? "Cooldown: " + TextUtil.formatDuration(rem) : readyLabel);
             NamedTextColor color = !hasAccess ? NamedTextColor.RED : (rem > 0L ? NamedTextColor.YELLOW : NamedTextColor.GREEN);
             Component label = SpriteResolver.createButtonLabel(player, mat != null ? mat : Material.CHEST,
                     Component.text(kit.displayName(), color));

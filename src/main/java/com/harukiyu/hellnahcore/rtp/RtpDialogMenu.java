@@ -50,8 +50,10 @@ public final class RtpDialogMenu {
             Component label = SpriteResolver.createButtonLabel(player, dim.getIcon(),
                     Component.text(dim.getDisplayName(), unlocked ? NamedTextColor.WHITE : NamedTextColor.GRAY));
             Component tip = unlocked
-                    ? TextUtil.parse("<green>Unlocked</green>\n<gray>Click to randomly teleport in " + dim.getDisplayName() + "</gray>")
-                    : TextUtil.parse("<red>Locked</red>\n<gray>This dimension must be unlocked by an Admin.</gray>");
+                    ? TextUtil.parse(plugin.getLanguageManager().getRaw("dialog.rtp_unlocked_tip", player),
+                            net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("dimension", dim.getDisplayName()))
+                    : TextUtil.parse(plugin.getLanguageManager().getRaw("dialog.rtp_locked_tip", player),
+                            net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("dimension", dim.getDisplayName()));
             buttons.add(ActionButton.builder(label)
                     .width(120)
                     .tooltip(tip)
@@ -85,10 +87,11 @@ public final class RtpDialogMenu {
         String content = BedrockColorUtil.sanitizeBodyText(plugin.getLanguageManager().getRaw("dialog.rtp_body", player));
         RtpDimension[] dims = RtpDimension.values();
 
+        String lockedTag = plugin.getLanguageManager().getRaw("dialog.locked_tag", player);
         SimpleForm.Builder fb = SimpleForm.builder().title(title).content(content);
         for (RtpDimension dim : dims) {
             boolean unlocked = plugin.getRtpManager().isUnlocked(player.getUniqueId(), dim);
-            String text = dim.getDisplayName() + (unlocked ? "" : " (Locked)");
+            String text = dim.getDisplayName() + (unlocked ? "" : " (" + lockedTag + ")");
             fb.button(BedrockColorUtil.sanitizeButtonText(text),
                     FormImage.Type.URL, BedrockColorUtil.materialTexture(dim.getIcon()));
         }
