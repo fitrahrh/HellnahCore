@@ -225,7 +225,8 @@ public final class ShopManager {
     }
 
     /*
-     * Detects whether an ItemStack has custom display name, enchantments, lore, or persistent data.
+     * Detects whether an ItemStack has custom display name, enchantments, real lore, or persistent data.
+     * Empty lore lists or leaked virtual Worth lines are ignored so normal shop items remain sellable.
      */
     public boolean isProtectedCustomItem(@NotNull ItemStack stack) {
         if (!stack.hasItemMeta()) {
@@ -235,8 +236,19 @@ public final class ShopManager {
         if (meta == null) {
             return false;
         }
-        if (meta.hasDisplayName() || meta.hasEnchants() || meta.hasLore()) {
+        if (meta.hasDisplayName() || meta.hasEnchants()) {
             return true;
+        }
+        if (meta.hasLore()) {
+            List<net.kyori.adventure.text.Component> lore = meta.lore();
+            if (lore != null) {
+                for (net.kyori.adventure.text.Component line : lore) {
+                    String plain = com.harukiyu.hellnahcore.util.TextUtil.plain(line);
+                    if (!plain.isBlank() && !plain.contains("Worth:")) {
+                        return true;
+                    }
+                }
+            }
         }
         return !meta.getPersistentDataContainer().getKeys().isEmpty();
     }

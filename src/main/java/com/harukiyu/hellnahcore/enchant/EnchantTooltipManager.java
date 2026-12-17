@@ -8,6 +8,8 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCreativeInventoryAction;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetCursorItem;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPlayerInventory;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
 import com.harukiyu.hellnahcore.HellnahCore;
@@ -30,6 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.logging.Level;
 
 /*
@@ -138,23 +141,46 @@ public final class EnchantTooltipManager {
         } else if (event.getPacketType() == PacketType.Play.Server.WINDOW_ITEMS) {
             WrapperPlayServerWindowItems packet = new WrapperPlayServerWindowItems(event);
             List<com.github.retrooper.packetevents.protocol.item.ItemStack> items = packet.getItems();
-            if (items == null || items.isEmpty()) {
-                return;
-            }
             int windowId = packet.getWindowId();
             boolean changed = false;
-            for (int i = 0; i < items.size(); i++) {
-                if (windowId == 0 && i == 0) {
-                    continue;
+            if (items != null && !items.isEmpty()) {
+                for (int i = 0; i < items.size(); i++) {
+                    if (windowId == 0 && i == 0) {
+                        continue;
+                    }
+                    com.github.retrooper.packetevents.protocol.item.ItemStack modified = processItem(player, items.get(i));
+                    if (modified != null) {
+                        items.set(i, modified);
+                        changed = true;
+                    }
                 }
-                com.github.retrooper.packetevents.protocol.item.ItemStack modified = processItem(player, items.get(i));
-                if (modified != null) {
-                    items.set(i, modified);
+                if (changed) {
+                    packet.setItems(items);
+                }
+            }
+            Optional<com.github.retrooper.packetevents.protocol.item.ItemStack> carried = packet.getCarriedItem();
+            if (carried.isPresent()) {
+                com.github.retrooper.packetevents.protocol.item.ItemStack modifiedCarried = processItem(player, carried.get());
+                if (modifiedCarried != null) {
+                    packet.setCarriedItem(modifiedCarried);
                     changed = true;
                 }
             }
             if (changed) {
-                packet.setItems(items);
+                event.markForReEncode(true);
+            }
+        } else if (event.getPacketType() == PacketType.Play.Server.SET_PLAYER_INVENTORY) {
+            WrapperPlayServerSetPlayerInventory packet = new WrapperPlayServerSetPlayerInventory(event);
+            com.github.retrooper.packetevents.protocol.item.ItemStack modified = processItem(player, packet.getStack());
+            if (modified != null) {
+                packet.setStack(modified);
+                event.markForReEncode(true);
+            }
+        } else if (event.getPacketType() == PacketType.Play.Server.SET_CURSOR_ITEM) {
+            WrapperPlayServerSetCursorItem packet = new WrapperPlayServerSetCursorItem(event);
+            com.github.retrooper.packetevents.protocol.item.ItemStack modified = processItem(player, packet.getStack());
+            if (modified != null) {
+                packet.setStack(modified);
                 event.markForReEncode(true);
             }
         }
