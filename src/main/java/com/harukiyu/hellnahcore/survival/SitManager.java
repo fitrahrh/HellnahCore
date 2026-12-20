@@ -279,8 +279,9 @@ public final class SitManager implements Listener {
         if (seat == null) {
             return;
         }
-        if (seat.spinTask() != null) {
-            seat.spinTask().cancel();
+        ScheduledTask spinTask = seat.spinTask();
+        if (spinTask != null) {
+            spinTask.cancel();
         }
         player.setPose(Pose.STANDING, false);
         Entity stand = Bukkit.getEntity(seat.seatEntityUuid());
@@ -304,8 +305,9 @@ public final class SitManager implements Listener {
         if (crawl == null) {
             return;
         }
-        if (crawl.fakeBarrierLoc != null && crawl.fakeBarrierLoc.getWorld() != null) {
-            player.sendBlockChange(crawl.fakeBarrierLoc, crawl.fakeBarrierLoc.getBlock().getBlockData());
+        Location prevBarrier = crawl.fakeBarrierLoc;
+        if (prevBarrier != null && prevBarrier.getWorld() != null) {
+            player.sendBlockChange(prevBarrier, prevBarrier.getBlock().getBlockData());
             crawl.fakeBarrierLoc = null;
         }
         player.setPose(Pose.STANDING, false);
@@ -578,8 +580,9 @@ public final class SitManager implements Listener {
             } else {
                 ActiveSeat s = activeSeats.remove(uuid);
                 if (s != null) {
-                    if (s.spinTask() != null) {
-                        s.spinTask().cancel();
+                    ScheduledTask spinTask = s.spinTask();
+                    if (spinTask != null) {
+                        spinTask.cancel();
                     }
                     Entity e = Bukkit.getEntity(s.seatEntityUuid());
                     if (e != null) {
@@ -651,11 +654,12 @@ public final class SitManager implements Listener {
 
     private void updateCrawlBarrier(@NotNull Player player, @NotNull Location loc, @NotNull ActiveCrawl crawl) {
         Location newAbove = loc.getBlock().getRelative(BlockFace.UP).getLocation();
-        if (crawl.fakeBarrierLoc != null && crawl.fakeBarrierLoc.equals(newAbove)) {
+        Location prevBarrier = crawl.fakeBarrierLoc;
+        if (prevBarrier != null && prevBarrier.equals(newAbove)) {
             return;
         }
-        if (crawl.fakeBarrierLoc != null && crawl.fakeBarrierLoc.getWorld() != null) {
-            player.sendBlockChange(crawl.fakeBarrierLoc, crawl.fakeBarrierLoc.getBlock().getBlockData());
+        if (prevBarrier != null && prevBarrier.getWorld() != null) {
+            player.sendBlockChange(prevBarrier, prevBarrier.getBlock().getBlockData());
         }
         if (newAbove.getBlock().isPassable()) {
             player.sendBlockChange(newAbove, Material.BARRIER.createBlockData());

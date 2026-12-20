@@ -58,7 +58,8 @@ public final class FishingHologramManager {
                 td.setShadowed(true);
                 td.setSeeThrough(false);
                 td.setDefaultBackground(false);
-                td.setBackgroundColor(Color.fromARGB(130, 12, 16, 26));
+                td.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+                td.setBrightness(new Display.Brightness(15, 15));
                 td.setLineWidth(240);
                 td.setPersistent(false);
                 td.getPersistentDataContainer().set(KEY_HOLOGRAM, PersistentDataType.BYTE, (byte) 1);
@@ -114,7 +115,7 @@ public final class FishingHologramManager {
      */
     private @NotNull Component buildHologramComponent() {
         StringBuilder sb = new StringBuilder();
-        sb.append("<#48CAE4><bold>✦ FISHING TOURNAMENT ✦</bold></#48CAE4>\n");
+        sb.append("<#48CAE4><bold>FISHING TOURNAMENT</bold></#48CAE4>\n");
         if (manager.isTournamentActive()) {
             sb.append("<#00E676>ACTIVE</#00E676> <dark_gray>|</dark_gray> <white>")
                     .append(manager.getActiveMode().getLabel(false)).append("</white>\n")

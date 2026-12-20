@@ -1,6 +1,8 @@
 package com.harukiyu.hellnahcore.fishing;
 
 import com.harukiyu.hellnahcore.util.TextUtil;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
@@ -69,18 +71,21 @@ public final class FishData {
             }
 
             List<Component> lore = new ArrayList<>();
-            lore.add(noItalic(TextUtil.parse("<gray>" + (indonesian ? "Rarity: " : "Rarity: ")
+            lore.add(noItalic(TextUtil.parse("<gray>Rarity: "
                     + rarity.getColorTag() + rarity.getDisplayName() + rarity.getColorCloseTag() + "</gray>")));
             lore.add(noItalic(TextUtil.parse("<gray>" + (indonesian ? "Berat: " : "Weight: ")
                     + "<#FFFFF0>" + formatWeight(cleanWeight) + "</#FFFFF0></gray>")));
-            lore.add(noItalic(TextUtil.parse("<gray>" + (indonesian ? "Nilai Jual: " : "Sell Worth: ")
-                    + "<#00E676>" + TextUtil.escape(formattedWorth) + "</#00E676></gray>")));
             lore.add(Component.empty());
             lore.add(noItalic(TextUtil.parse("<dark_gray>" + (indonesian ? "Ditangkap oleh: " : "Caught by: ")
                     + "<gray>" + TextUtil.escape(safeCatcher) + "</gray></dark_gray>")));
             lore.add(noItalic(TextUtil.parse("<yellow>" + (indonesian ? "Jual di Fish Market (/fish shop)" : "Sell at Fish Market (/fish shop)") + "</yellow>")));
+            lore.add(Component.empty());
+            lore.add(noItalic(TextUtil.parse("<gray>" + (indonesian ? "Nilai Jual: " : "Sell Worth: ")
+                    + "<#00E676>" + TextUtil.escape(formattedWorth) + "</#00E676></gray>")));
             meta.lore(lore);
             item.setItemMeta(meta);
+            item.setData(DataComponentTypes.TOOLTIP_DISPLAY,
+                    TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.ATTRIBUTE_MODIFIERS).build());
         }
         return item;
     }
