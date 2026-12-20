@@ -836,6 +836,13 @@ public final class HellnahAdminCommand implements BasicCommand {
                 }
                 plugin.getEnchantDialogMenu().openMain(target);
             }
+            case "openshop" -> {
+                if (!plugin.getCustomEnchantManager().isEnabled()) {
+                    plugin.getMessageService().sendKey(target, "enchant.disabled");
+                    return;
+                }
+                plugin.getEnchantDialogMenu().openRandomBookShop(target);
+            }
             case "givebook" -> {
                 if (args.length < 3) {
                     plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
@@ -910,7 +917,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             }
             default -> plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
                     "Usage: " + MessageService.hl(MessageStatus.INFO,
-                            "/hellnah enchant <openmenu <player> | givebook <player> <enchant> [lvl] | giverandombook <player> <rarity> [amt] | givecharm <player> [amt] | setupgrade <player> <0..10> | reload>"));
+                            "/hellnah enchant <openmenu <player> | openshop <player> | givebook <player> <enchant> [lvl] | giverandombook <player> <rarity> [amt] | givecharm <player> [amt] | setupgrade <player> <0..10> | reload>"));
         }
     }
 
@@ -919,7 +926,7 @@ public final class HellnahAdminCommand implements BasicCommand {
      */
     private @NotNull List<String> suggestEnchantAdmin(@NotNull String[] args) {
         if (args.length <= 1) {
-            return filterPrefix(List.of("openmenu", "givebook", "giverandombook", "givecharm", "setupgrade", "reload"), args.length == 0 ? "" : args[0]);
+            return filterPrefix(List.of("openmenu", "openshop", "givebook", "giverandombook", "givecharm", "setupgrade", "reload"), args.length == 0 ? "" : args[0]);
         }
         String action = args[0].toLowerCase(Locale.ROOT);
         if (action.equals("reload")) {

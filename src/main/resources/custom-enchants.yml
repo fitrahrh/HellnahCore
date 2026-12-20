@@ -193,3 +193,31 @@ enchant-upgrade:
       exp-levels: 25
       material: "NETHERITE_SCRAP"
       amount: 1
+
+#
+# Random Enchantment Book Shop prices (instant gacha Firework Star purchased with Money + Vanilla EXP).
+# Opened via NPC or Console using: /hellnah enchant openshop <player>
+#
+random-book-shop:
+  tiers:
+    COMMON:
+      money: 1200
+      exp-levels: 5
+    UNCOMMON:
+      money: 2500
+      exp-levels: 10
+    RARE:
+      money: 5000
+      exp-levels: 15
+    EPIC:
+      money: 10000
+      exp-levels: 22
+    LEGENDARY:
+      money: 20000
+      exp-levels: 30
+    MYTHIC:
+      money: 35000
+      exp-levels: 40
+    DIVINE:
+      money: 60000
+      exp-levels: 50

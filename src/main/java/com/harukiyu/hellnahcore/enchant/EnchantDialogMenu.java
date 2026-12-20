@@ -839,6 +839,84 @@ public final class EnchantDialogMenu {
     }
 
     /*
+     * Opens the Random Enchantment Book Shop (all 7 MMORPG rarities) triggered via NPC or admin command.
+     */
+    public void openRandomBookShop(@NotNull Player player) {
+        openRandomBookShop(player, null);
+    }
+
+    /*
+     * Renders the Random Enchantment Book Shop for Java Native Dialog or Bedrock Cumulus SimpleForm.
+     */
+    private void openRandomBookShop(@NotNull Player player, @Nullable ActionFeedback feedback) {
+        CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
+        double bal = plugin.getEconomyManager().getBalance(player.getUniqueId(), primary.id());
+        int expLvl = player.getLevel();
+
+        StringBuilder body = new StringBuilder();
+        appendFeedback(body, feedback);
+        body.append(lm("dialog.enchant_shop_body", player)
+                .replace("<balance>", primary.format(bal))
+                .replace("<exp>", String.valueOf(expLvl)));
+
+        EnchantGroup[] groups = EnchantGroup.values();
+        if (BedrockFormHook.isBedrockPlayer(player)) {
+            SimpleForm.Builder fb = SimpleForm.builder()
+                    .title(BedrockColorUtil.sanitizeTitleText(lm("dialog.enchant_shop_title", player)))
+                    .content(BedrockColorUtil.sanitizeBodyText(body.toString()));
+            for (EnchantGroup g : groups) {
+                CustomEnchantManager.RandomBookShopPrice price = manager.getRandomBookShopPrice(g);
+                String btn = g.getDisplayName() + " (" + primary.format(price.moneyCost()) + " + " + price.expLevels() + " Lvl)";
+                fb.button(BedrockColorUtil.sanitizeButtonText(btn),
+                        FormImage.Type.PATH, "textures/items/fireworks_charge.png");
+            }
+            fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.close", player)));
+            fb.closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player));
+            fb.validResultHandler(res -> {
+                int idx = res.clickedButtonId();
+                if (idx >= 0 && idx < groups.length) {
+                    ActionFeedback out = manager.purchaseRandomBook(player, groups[idx]);
+                    openRandomBookShop(player, out);
+                } else {
+                    BedrockFormHook.forceCloseScreen(player);
+                }
+            });
+            BedrockFormHook.sendForm(player, fb.build());
+            return;
+        }
+
+        List<ActionButton> buttons = new ArrayList<>();
+        for (EnchantGroup g : groups) {
+            CustomEnchantManager.RandomBookShopPrice price = manager.getRandomBookShopPrice(g);
+            String coloredRarity = g.getColorTag() + g.getDisplayName() + g.getColorCloseTag();
+            String tipRaw = lm("dialog.enchant_shop_tip", player)
+                    .replace("<rarity>", coloredRarity)
+                    .replace("<money>", primary.format(price.moneyCost()))
+                    .replace("<exp>", String.valueOf(price.expLevels()));
+            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, g.getBookIcon(),
+                            TextUtil.parse(coloredRarity + " <gray>- " + primary.format(price.moneyCost()) + "</gray>")))
+                    .width(MAIN_BTN_WIDTH)
+                    .tooltip(TextUtil.parse(tipRaw))
+                    .action(DialogAction.customClick((v, a) -> {
+                        if (a instanceof Player p) {
+                            ActionFeedback out = manager.purchaseRandomBook(p, g);
+                            openRandomBookShop(p, out);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+
+        ActionButton close = DialogButtons.closeButton(plugin, player, 185);
+        DialogBase base = DialogBase.builder(Component.text(lm("dialog.enchant_shop_title", player), NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(TextUtil.parse(body.toString()))))
+                .build();
+        player.showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons, close, 2))));
+    }
+
+    /*
      * Appends an optional inline feedback banner at the top of dialog body text.
      */
     private static void appendFeedback(@NotNull StringBuilder body, @Nullable ActionFeedback feedback) {
