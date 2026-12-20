@@ -124,6 +124,51 @@ public final class BountyCommand implements BasicCommand {
                     plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING, "No active bounty found on " + args[1] + ".");
                 }
             }
+            case "poster" -> {
+                if (!plugin.getPermissionService().isAdminOrAbove(sender)) {
+                    plugin.getMessageService().sendKey(sender, "general.no_permission");
+                    return;
+                }
+                if (!(sender instanceof Player player)) {
+                    plugin.getMessageService().sendKey(Objects.requireNonNull(sender), "general.only_players");
+                    return;
+                }
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(player, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/bounty poster <top <rank> | player <name>>"));
+                    return;
+                }
+                String mode = args[1].toLowerCase(Locale.ROOT);
+                BountyPosterManager posterMgr = plugin.getBountyPosterManager();
+                if (mode.equals("top")) {
+                    int rank;
+                    try {
+                        rank = Math.max(1, Math.min(50, Integer.parseInt(args[2].trim())));
+                    } catch (NumberFormatException ex) {
+                        plugin.getMessageService().sendKey(player, "general.invalid_input");
+                        return;
+                    }
+                    org.bukkit.inventory.ItemStack poster = posterMgr.createTopPosterItem(player.getWorld(), rank);
+                    player.getInventory().addItem(poster);
+                    plugin.getMessageService().sendStatus(player, MessageStatus.SUCCESS,
+                            "Given " + MessageService.hl(MessageStatus.SUCCESS, "Wanted Poster Top #" + rank)
+                                    + ". Place in an Item Frame at spawn!");
+                } else if (mode.equals("player")) {
+                    Player online = Bukkit.getPlayerExact(args[2]);
+                    OfflinePlayer target = online != null ? online : Bukkit.getOfflinePlayer(args[2]);
+                    String targetName = target.getName() != null ? target.getName() : args[2];
+                    BountyEntry entry = manager.getBounty(target.getUniqueId());
+                    double amt = entry != null ? entry.getTotalAmount() : 0.0;
+                    org.bukkit.inventory.ItemStack poster = posterMgr.createPlayerPosterItem(
+                            player.getWorld(), target.getUniqueId(), targetName, amt);
+                    player.getInventory().addItem(poster);
+                    plugin.getMessageService().sendStatus(player, MessageStatus.SUCCESS,
+                            "Given Wanted Poster for " + MessageService.hl(MessageStatus.SUCCESS, targetName) + ".");
+                } else {
+                    plugin.getMessageService().sendStatus(player, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/bounty poster <top <rank> | player <name>>"));
+                }
+            }
             case "reload" -> {
                 if (!plugin.getPermissionService().isAdminOrAbove(sender)) {
                     plugin.getMessageService().sendKey(sender, "general.no_permission");
@@ -149,12 +194,34 @@ public final class BountyCommand implements BasicCommand {
         boolean admin = plugin.getPermissionService().isAdminOrAbove(sender);
         if (args.length <= 1) {
             List<String> base = admin
-                    ? List.of("set", "track", "stoptrack", "list", "remove", "reload")
+                    ? List.of("set", "track", "stoptrack", "list", "poster", "remove", "reload")
                     : List.of("set", "track", "stoptrack", "list");
             String pfx = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
             return base.stream().filter(s -> s.startsWith(pfx)).toList();
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("poster") && admin) {
+            if (args.length == 2) {
+                String pfx = args[1].toLowerCase(Locale.ROOT);
+                return List.of("top", "player").stream().filter(s -> s.startsWith(pfx)).toList();
+            }
+            if (args.length == 3) {
+                if (args[1].equalsIgnoreCase("top")) {
+                    return List.of("1", "2", "3", "4", "5");
+                }
+                if (args[1].equalsIgnoreCase("player")) {
+                    String pfx = args[2].toLowerCase(Locale.ROOT);
+                    List<String> names = new ArrayList<>();
+                    for (Player p : Bukkit.getOnlinePlayers()) {
+                        if (p.getName().toLowerCase(Locale.ROOT).startsWith(pfx)) {
+                            names.add(p.getName());
+                        }
+                    }
+                    return names;
+                }
+            }
+            return List.of();
+        }
         if (args.length == 2 && (sub.equals("set") || sub.equals("track") || sub.equals("remove"))) {
             String pfx = args[1].toLowerCase(Locale.ROOT);
             List<String> names = new ArrayList<>();

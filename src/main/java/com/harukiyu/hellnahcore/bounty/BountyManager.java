@@ -307,6 +307,7 @@ public final class BountyManager {
             plugin.getMessageService().sendStatus(p, MessageStatus.WARNING, msg);
         }
         placer.playSound(placer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.1f);
+        notifyPosterUpdate();
         return true;
     }
 
@@ -345,6 +346,7 @@ public final class BountyManager {
         deleteEntryAsync(victim.getUniqueId());
         applyTargetVisual(victim, false);
         stopTrackersTargeting(victim.getUniqueId());
+        notifyPosterUpdate();
 
         CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
         double reward = primary.normalize(removed.getTotalAmount());
@@ -459,7 +461,15 @@ public final class BountyManager {
             applyTargetVisual(online, false);
         }
         stopTrackersTargeting(targetUuid);
+        notifyPosterUpdate();
         return true;
+    }
+
+    /*
+     * Notifies BountyPosterManager to refresh all placed Wanted Posters if initialized.
+     */
+    private void notifyPosterUpdate() {
+        plugin.getBountyPosterManager().updateAllPosters();
     }
 
     /*

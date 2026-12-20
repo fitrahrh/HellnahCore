@@ -361,7 +361,7 @@ public final class ScoreboardManager implements Listener {
             Object ownerObj = claim.getClass().getMethod("getOwnerName").invoke(claim);
             String owner = ownerObj != null ? ownerObj.toString().trim() : "";
             return owner.isEmpty() ? "Admin" : owner;
-        } catch (Throwable ignored) {
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
             return null;
         }
     }
@@ -388,7 +388,7 @@ public final class ScoreboardManager implements Listener {
                 return NumberFormat.getIntegerInstance(Locale.US).format(Math.max(0L, num.longValue()));
             }
             return null;
-        } catch (Throwable ignored) {
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
             return null;
         }
     }
@@ -396,7 +396,7 @@ public final class ScoreboardManager implements Listener {
     /*
      * Resolves GriefPrevention.instance.dataStore safely via reflection.
      */
-    private static @Nullable Object getGriefPreventionDataStore() throws Exception {
+    private static @Nullable Object getGriefPreventionDataStore() throws ReflectiveOperationException {
         Class<?> gpClass = Class.forName("me.ryanhamshire.GriefPrevention.GriefPrevention");
         Object instance = gpClass.getField("instance").get(null);
         if (instance == null) {

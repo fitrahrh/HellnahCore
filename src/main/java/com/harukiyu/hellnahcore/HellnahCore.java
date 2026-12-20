@@ -13,6 +13,7 @@ import com.harukiyu.hellnahcore.bounty.BountyCommand;
 import com.harukiyu.hellnahcore.bounty.BountyDialogMenu;
 import com.harukiyu.hellnahcore.bounty.BountyListener;
 import com.harukiyu.hellnahcore.bounty.BountyManager;
+import com.harukiyu.hellnahcore.bounty.BountyPosterManager;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastCommands;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastManager;
 import com.harukiyu.hellnahcore.chat.BroadcastCommands;
@@ -146,6 +147,7 @@ public final class HellnahCore extends JavaPlugin {
     private PortalListener portalListener;
     private BountyManager bountyManager;
     private BountyListener bountyListener;
+    private BountyPosterManager bountyPosterManager;
     private BountyDialogMenu bountyDialogMenu;
     private FishingManager fishingManager;
     private FishingListener fishingListener;
@@ -242,6 +244,7 @@ public final class HellnahCore extends JavaPlugin {
         this.portalListener = new PortalListener(this, portalManager);
         this.bountyManager = new BountyManager(this, databaseManager);
         this.bountyListener = new BountyListener(bountyManager);
+        this.bountyPosterManager = new BountyPosterManager(this, bountyManager);
         this.bountyDialogMenu = new BountyDialogMenu(this, bountyManager);
         this.fishingManager = new FishingManager(this);
         this.fishingListener = new FishingListener(this, fishingManager);
@@ -392,6 +395,9 @@ public final class HellnahCore extends JavaPlugin {
         if (fishingManager != null) {
             fishingManager.shutdown();
         }
+        if (bountyPosterManager != null) {
+            bountyPosterManager.shutdown();
+        }
         if (bountyManager != null) {
             bountyManager.shutdown();
         }
@@ -481,6 +487,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(playerPointsBridge, this);
         pm.registerEvents(portalListener, this);
         pm.registerEvents(bountyListener, this);
+        pm.registerEvents(bountyPosterManager, this);
         pm.registerEvents(fishingListener, this);
         pm.registerEvents(afkZoneListener, this);
         pm.registerEvents(sellWandListener, this);
@@ -1042,6 +1049,13 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull BountyManager getBountyManager() {
         return bountyManager;
+    }
+
+    /*
+     * Returns the Bounty Wanted Poster manager.
+     */
+    public @NotNull BountyPosterManager getBountyPosterManager() {
+        return bountyPosterManager;
     }
 
     /*
