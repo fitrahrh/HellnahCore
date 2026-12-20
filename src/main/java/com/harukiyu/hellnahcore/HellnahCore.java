@@ -2,6 +2,8 @@ package com.harukiyu.hellnahcore;
 
 import com.harukiyu.hellnahcore.afkzone.AfkZoneListener;
 import com.harukiyu.hellnahcore.afkzone.AfkZoneManager;
+import com.harukiyu.hellnahcore.sellwand.SellWandListener;
+import com.harukiyu.hellnahcore.sellwand.SellWandManager;
 import com.harukiyu.hellnahcore.bounty.BountyCommand;
 import com.harukiyu.hellnahcore.bounty.BountyDialogMenu;
 import com.harukiyu.hellnahcore.bounty.BountyListener;
@@ -145,6 +147,8 @@ public final class HellnahCore extends JavaPlugin {
     private FishingDialogMenu fishingDialogMenu;
     private AfkZoneManager afkZoneManager;
     private AfkZoneListener afkZoneListener;
+    private SellWandManager sellWandManager;
+    private SellWandListener sellWandListener;
     private PrivateMessageManager privateMessageManager;
     private BroadcastManager broadcastManager;
     private AutoBroadcastManager autoBroadcastManager;
@@ -235,6 +239,8 @@ public final class HellnahCore extends JavaPlugin {
         this.fishingDialogMenu = new FishingDialogMenu(this, fishingManager);
         this.afkZoneManager = new AfkZoneManager(this);
         this.afkZoneListener = new AfkZoneListener(this, afkZoneManager);
+        this.sellWandManager = new SellWandManager(this);
+        this.sellWandListener = new SellWandListener(sellWandManager);
         this.leaderboardManager = new LeaderboardManager(this);
 
         this.vanishManager = new VanishManager(this);
@@ -364,6 +370,9 @@ public final class HellnahCore extends JavaPlugin {
         if (afkZoneManager != null) {
             afkZoneManager.shutdown();
         }
+        if (sellWandManager != null) {
+            sellWandManager.shutdown();
+        }
         if (fishingManager != null) {
             fishingManager.shutdown();
         }
@@ -398,6 +407,7 @@ public final class HellnahCore extends JavaPlugin {
         bountyManager.reload();
         fishingManager.reload();
         afkZoneManager.reload();
+        sellWandManager.reload();
         spawnManager.reload();
         warpManager.reload();
         rtpManager.reload();
@@ -455,6 +465,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(bountyListener, this);
         pm.registerEvents(fishingListener, this);
         pm.registerEvents(afkZoneListener, this);
+        pm.registerEvents(sellWandListener, this);
     }
 
     /*
@@ -1032,5 +1043,12 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull AfkZoneManager getAfkZoneManager() {
         return afkZoneManager;
+    }
+
+    /*
+     * Returns the Sell Wand manager.
+     */
+    public @NotNull SellWandManager getSellWandManager() {
+        return sellWandManager;
     }
 }

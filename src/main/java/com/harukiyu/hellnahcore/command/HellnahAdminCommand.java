@@ -5,6 +5,8 @@ import com.harukiyu.hellnahcore.afkzone.AfkZoneManager;
 import com.harukiyu.hellnahcore.afkzone.AfkZoneRarity;
 import com.harukiyu.hellnahcore.afkzone.AfkZoneRegion;
 import com.harukiyu.hellnahcore.afkzone.AfkZoneReward;
+import com.harukiyu.hellnahcore.sellwand.SellWandManager;
+import com.harukiyu.hellnahcore.sellwand.SellWandTier;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastCommands;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
@@ -41,6 +43,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -55,7 +58,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             "autobroadcast",
             "currency", "eco", "hnsaldo", "shopboost", "rtp", "fly",
             "homelimit", "kit", "changelog", "redeem",
-            "level", "ranked", "daily", "enchant", "fish", "afkzone", "reload"
+            "level", "ranked", "daily", "enchant", "fish", "afkzone", "sellwand", "reload"
     );
 
     private final HellnahCore plugin;
@@ -118,6 +121,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "enchant" -> handleEnchantAdmin(sender, tail);
             case "fish" -> handleFishAdmin(sender, tail);
             case "afkzone" -> handleAfkZoneAdmin(sender, tail);
+            case "sellwand" -> handleSellWandAdmin(sender, tail);
             case "reload" -> handleReload(sender);
             default -> sendHelp(sender);
         }
@@ -175,6 +179,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "enchant" -> suggestEnchantAdmin(tail);
             case "fish" -> suggestFishAdmin(tail);
             case "afkzone" -> suggestAfkZoneAdmin(tail);
+            case "sellwand" -> suggestSellWandAdmin(tail);
             default -> List.of();
         };
     }
@@ -1609,6 +1614,169 @@ public final class HellnahAdminCommand implements BasicCommand {
     }
 
     /*
+     * Handles /hellnah sellwand administrative commands (give, live multiplier/uses/cooldown tuning, list, reload).
+     */
+    private void handleSellWandAdmin(@NotNull CommandSender sender, @NotNull String[] args) {
+        SellWandManager swm = plugin.getSellWandManager();
+        if (args.length == 0) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING,
+                            "/hellnah sellwand <give <player> <tier> [uses] [mult] | setmultiplier <tier> <mult> | setuses <tier> <uses|-1> | setcooldown <tier> <ms> | list | reload>"));
+            return;
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "give" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah sellwand give <player> <tier> [uses] [multiplier]"));
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Player not found: " + args[1]);
+                    return;
+                }
+                SellWandTier tier = swm.getTier(args[2]);
+                if (tier == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Unknown Sell Wand tier: " + args[2]);
+                    return;
+                }
+                Integer usesOverride = args.length >= 4 ? parseInt(args[3], tier.getDefaultUses()) : null;
+                Double multOverride = args.length >= 5 ? parseDouble(args[4], -1.0) : null;
+                if (multOverride != null && multOverride <= 0.0) {
+                    multOverride = null;
+                }
+                ItemStack wand = swm.createSellWand(tier, usesOverride, multOverride, target);
+                Map<Integer, ItemStack> overflow = target.getInventory().addItem(wand);
+                for (ItemStack drop : overflow.values()) {
+                    target.getWorld().dropItemNaturally(target.getLocation(), drop);
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Gave " + tier.getColorTag() + tier.getDisplayName() + " Sell Wand" + tier.getColorCloseTag()
+                                + " to " + MessageService.hl(MessageStatus.SUCCESS, target.getName()) + ".");
+            }
+            case "setmultiplier" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah sellwand setmultiplier <tier> <multiplier>"));
+                    return;
+                }
+                double mult = parseDouble(args[2], -1.0);
+                if (mult < 0.1 || mult > 20.0) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Multiplier must be between 0.1 and 20.0.");
+                    return;
+                }
+                if (!swm.setTierMultiplier(args[1], mult)) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Unknown Sell Wand tier: " + args[1]);
+                    return;
+                }
+                SellWandTier updated = swm.getTier(args[1]);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Updated " + (updated != null ? updated.getDisplayName() : args[1]) + " Sell Wand multiplier to "
+                                + MessageService.hl(MessageStatus.SUCCESS, com.harukiyu.hellnahcore.shop.ShopBoostManager.formatMult(mult) + "x")
+                                + " (online wands refreshed automatically).");
+            }
+            case "setuses" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah sellwand setuses <tier> <uses|-1>"));
+                    return;
+                }
+                int uses = parseInt(args[2], -2);
+                if (uses < -1 || uses == 0) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Uses must be -1 (unlimited) or >= 1.");
+                    return;
+                }
+                if (!swm.setTierDefaultUses(args[1], uses)) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Unknown Sell Wand tier: " + args[1]);
+                    return;
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Updated default uses for tier " + MessageService.hl(MessageStatus.SUCCESS, args[1])
+                                + " to " + MessageService.hl(MessageStatus.SUCCESS, uses < 0 ? "Unlimited" : String.valueOf(uses)) + ".");
+            }
+            case "setcooldown" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah sellwand setcooldown <tier> <milliseconds>"));
+                    return;
+                }
+                long cd = Math.max(0L, parseInt(args[2], 0));
+                if (!swm.setTierCooldown(args[1], cd)) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Unknown Sell Wand tier: " + args[1]);
+                    return;
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Updated cooldown for tier " + MessageService.hl(MessageStatus.SUCCESS, args[1])
+                                + " to " + MessageService.hl(MessageStatus.SUCCESS, cd + "ms") + ".");
+            }
+            case "list" -> {
+                StringBuilder sb = new StringBuilder("<bold>Sell Wand Tiers:</bold>");
+                for (SellWandTier t : swm.getTiers()) {
+                    sb.append("<newline>- ").append(t.getColorTag()).append(t.getDisplayName()).append(t.getColorCloseTag())
+                            .append(" <gray>(").append(t.getId()).append(") | Mult: </gray><white>")
+                            .append(com.harukiyu.hellnahcore.shop.ShopBoostManager.formatMult(t.getMultiplier())).append("x</white>")
+                            .append("<gray> | Uses: </gray><white>")
+                            .append(t.getDefaultUses() < 0 ? "Unlimited" : t.getDefaultUses()).append("</white>")
+                            .append("<gray> | Cooldown: </gray><white>").append(t.getCooldownMs()).append("ms</white>");
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO, sb.toString());
+            }
+            case "reload" -> {
+                swm.reload();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Reloaded " + MessageService.hl(MessageStatus.SUCCESS, "sellwands.yml") + " and synced online wands.");
+            }
+            default -> plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING,
+                            "/hellnah sellwand <give|setmultiplier|setuses|setcooldown|list|reload>"));
+        }
+    }
+
+    /*
+     * Provides tab completion for /hellnah sellwand administrative subcommands.
+     */
+    private @NotNull List<String> suggestSellWandAdmin(@NotNull String[] args) {
+        if (args.length <= 1) {
+            return filterPrefix(List.of("give", "setmultiplier", "setuses", "setcooldown", "list", "reload"),
+                    args.length == 0 ? "" : args[0]);
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("give")) {
+            if (args.length == 2) {
+                return onlineNames(args[1]);
+            }
+            if (args.length == 3) {
+                String pfx = args[2].toLowerCase(Locale.ROOT);
+                return plugin.getSellWandManager().getTiers().stream().map(SellWandTier::getId)
+                        .filter(id -> id.startsWith(pfx)).toList();
+            }
+            if (args.length == 4) {
+                return List.of("100", "250", "500", "1000", "-1");
+            }
+            if (args.length == 5) {
+                return List.of("1.0", "1.25", "1.5", "2.0");
+            }
+        }
+        if ((action.equals("setmultiplier") || action.equals("setuses") || action.equals("setcooldown")) && args.length == 2) {
+            String pfx = args[1].toLowerCase(Locale.ROOT);
+            return plugin.getSellWandManager().getTiers().stream().map(SellWandTier::getId)
+                    .filter(id -> id.startsWith(pfx)).toList();
+        }
+        if (action.equals("setmultiplier") && args.length == 3) {
+            return List.of("1.0", "1.1", "1.25", "1.4", "1.5", "1.6", "2.0");
+        }
+        if (action.equals("setuses") && args.length == 3) {
+            return List.of("-1", "100", "250", "500", "1000");
+        }
+        if (action.equals("setcooldown") && args.length == 3) {
+            return List.of("0", "500", "1000", "1500", "2000");
+        }
+        return List.of();
+    }
+
+    /*
      * Hot-reloads all HellnahCore YAML files, languages, catalogs, and refresh tasks.
      */
     private void handleReload(@NotNull CommandSender sender) {
@@ -1627,7 +1795,7 @@ public final class HellnahAdminCommand implements BasicCommand {
                 "<bold>HellnahCore Admin Commands:</bold><newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah createwarp|delwarp|listwarps|setwarmup") + "<newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|currency|eco|hnsaldo|shopboost|rtp|fly|homelimit") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|fish|afkzone|reload"));
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|fish|afkzone|sellwand|reload"));
     }
 
     /*
@@ -1636,6 +1804,17 @@ public final class HellnahAdminCommand implements BasicCommand {
     private int parseInt(@NotNull String raw, int fallback) {
         try {
             return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    /*
+     * Parses a double with a safe default fallback.
+     */
+    private double parseDouble(@NotNull String raw, double fallback) {
+        try {
+            return Double.parseDouble(raw.trim());
         } catch (NumberFormatException e) {
             return fallback;
         }
