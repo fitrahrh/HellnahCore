@@ -161,12 +161,10 @@ public final class BountyDialogMenu {
                     .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.back", player)))
                     .closedOrInvalidResultHandler(() -> openMain(player))
                     .validResultHandler(res -> {
-                        if (res.clickedButtonId() == 0) {
-                            manager.startTracker(player, entry.getTargetUuid());
-                        } else if (res.clickedButtonId() == 1) {
-                            openPlaceDialog(player, entry.getTargetName());
-                        } else {
-                            openMain(player);
+                        switch (res.clickedButtonId()) {
+                            case 0 -> manager.startTracker(player, entry.getTargetUuid());
+                            case 1 -> openPlaceDialog(player, entry.getTargetName());
+                            default -> openMain(player);
                         }
                     })
                     .build();

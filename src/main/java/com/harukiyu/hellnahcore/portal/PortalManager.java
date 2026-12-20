@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
@@ -336,7 +337,7 @@ public final class PortalManager {
 
             try {
                 portal.setActionType(CustomPortal.ActionType.valueOf(
-                        pSec.getString("action-type", "NONE").trim().toUpperCase(Locale.ROOT)));
+                        Objects.requireNonNullElse(pSec.getString("action-type"), "NONE").trim().toUpperCase(Locale.ROOT)));
             } catch (IllegalArgumentException ignored) {
                 portal.setActionType(CustomPortal.ActionType.NONE);
             }

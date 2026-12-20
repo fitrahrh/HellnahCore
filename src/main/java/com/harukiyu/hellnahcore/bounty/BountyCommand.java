@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /*
  * Player and Admin /bounty command supporting the Bounty Board dialog, placing bounties,
@@ -40,7 +41,7 @@ public final class BountyCommand implements BasicCommand {
 
     @Override
     public void execute(@NotNull CommandSourceStack source, @NotNull String[] args) {
-        CommandSender sender = source.getSender();
+        CommandSender sender = Objects.requireNonNull(source.getSender());
         if (!manager.isEnabled()) {
             plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING, "The Bounty system is currently disabled.");
             return;

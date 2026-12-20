@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /*
  * Administrative /portal command for creating, configuring, filling, and managing Custom Portals.
@@ -38,7 +39,7 @@ public final class PortalCommand implements BasicCommand {
 
     @Override
     public void execute(@NotNull CommandSourceStack source, @NotNull String[] args) {
-        CommandSender sender = source.getSender();
+        CommandSender sender = Objects.requireNonNull(source.getSender());
         if (!plugin.getPermissionService().isAdminOrAbove(sender)) {
             plugin.getMessageService().sendKey(sender, "general.no_permission");
             return;
@@ -51,7 +52,7 @@ public final class PortalCommand implements BasicCommand {
         switch (sub) {
             case "wand" -> {
                 if (!(sender instanceof Player player)) {
-                    plugin.getMessageService().sendKey(sender, "general.only_players");
+                    plugin.getMessageService().sendKey(Objects.requireNonNull(sender), "general.only_players");
                     return;
                 }
                 player.getInventory().addItem(manager.createSelectionWand());
@@ -60,7 +61,7 @@ public final class PortalCommand implements BasicCommand {
             }
             case "create" -> {
                 if (!(sender instanceof Player player)) {
-                    plugin.getMessageService().sendKey(sender, "general.only_players");
+                    plugin.getMessageService().sendKey(Objects.requireNonNull(sender), "general.only_players");
                     return;
                 }
                 if (args.length < 2) {
@@ -134,7 +135,7 @@ public final class PortalCommand implements BasicCommand {
             }
             case "setdest" -> {
                 if (!(sender instanceof Player player)) {
-                    plugin.getMessageService().sendKey(sender, "general.only_players");
+                    plugin.getMessageService().sendKey(Objects.requireNonNull(sender), "general.only_players");
                     return;
                 }
                 CustomPortal p = requirePortal(sender, args);
@@ -219,14 +220,11 @@ public final class PortalCommand implements BasicCommand {
                     return;
                 }
                 int filled = manager.fillPortal(p);
-                if (filled == -1) {
-                    manager.sendAdminStatus(sender, MessageStatus.WARNING, "Trigger ANY has no placement material.");
-                } else if (filled == -2) {
-                    manager.sendAdminStatus(sender, MessageStatus.ERROR, "Portal volume exceeds 5000 blocks.");
-                } else if (filled == -3) {
-                    manager.sendAdminStatus(sender, MessageStatus.ERROR, "Portal world is not loaded.");
-                } else {
-                    manager.sendAdminStatus(sender, MessageStatus.SUCCESS,
+                switch (filled) {
+                    case -1 -> manager.sendAdminStatus(sender, MessageStatus.WARNING, "Trigger ANY has no placement material.");
+                    case -2 -> manager.sendAdminStatus(sender, MessageStatus.ERROR, "Portal volume exceeds 5000 blocks.");
+                    case -3 -> manager.sendAdminStatus(sender, MessageStatus.ERROR, "Portal world is not loaded.");
+                    default -> manager.sendAdminStatus(sender, MessageStatus.SUCCESS,
                             "Filled " + filled + " blocks in portal " + MessageService.hl(MessageStatus.SUCCESS, p.getName()) + ".");
                 }
             }

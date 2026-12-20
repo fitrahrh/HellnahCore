@@ -17,6 +17,8 @@ import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
 import com.harukiyu.hellnahcore.util.TextUtil;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.GameMode;
@@ -335,7 +337,7 @@ public final class EnchantTooltipManager {
                 : group.getColorTag() + "<bold>" + group.getDisplayName() + " Random Book</bold>" + group.getColorCloseTag() + " <gray>(Right Click)</gray>";
         Component nameComp = noItalic(TextUtil.parse(title));
         meta.displayName(bedrock ? BedrockColorUtil.sanitizeChatComponentForBedrock(nameComp) : nameComp);
-        meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP, ItemFlag.HIDE_ATTRIBUTES);
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
 
         List<Component> lore = new ArrayList<>();
         lore.add(cleanLine("<gray>Tier: " + group.getColorTag() + group.getDisplayName() + group.getColorCloseTag() + "</gray>", bedrock));
@@ -350,6 +352,8 @@ public final class EnchantTooltipManager {
 
         meta.lore(lore);
         item.setItemMeta(meta);
+        item.setData(DataComponentTypes.TOOLTIP_DISPLAY,
+                TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.FIREWORK_EXPLOSION).build());
     }
 
     /*

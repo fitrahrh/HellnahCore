@@ -1,6 +1,8 @@
 package com.harukiyu.hellnahcore.enchant;
 
 import com.harukiyu.hellnahcore.util.TextUtil;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -280,13 +282,15 @@ public final class CustomEnchantData {
         ItemMeta meta = star.getItemMeta();
         if (meta instanceof FireworkEffectMeta fwMeta) {
             fwMeta.setEffect(FireworkEffect.builder().withColor(group.getFireworkColor()).build());
-            fwMeta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP, ItemFlag.HIDE_ATTRIBUTES);
+            fwMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             fwMeta.getPersistentDataContainer().set(KEY_RANDOM_BOOK, PersistentDataType.STRING, group.name());
             String title = group.getColorTag() + "<bold>" + group.getDisplayName() + " Random Book</bold>"
                     + group.getColorCloseTag() + " <gray>(Right Click)</gray>";
             fwMeta.displayName(TextUtil.parse(title)
                     .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
             star.setItemMeta(fwMeta);
+            star.setData(DataComponentTypes.TOOLTIP_DISPLAY,
+                    TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.FIREWORK_EXPLOSION).build());
         }
         return star;
     }

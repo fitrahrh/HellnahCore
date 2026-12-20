@@ -144,22 +144,24 @@ public final class InteractiveChatManager implements Listener {
             UUID viewerId = viewer.getUniqueId();
             TextComponent.Builder out = Component.text();
             for (Segment seg : segments) {
-                if (seg instanceof TextSegment ts) {
-                    String formatted = allowColor ? TextUtil.convertLegacyToMiniMessage(ts.rawText()) : TextUtil.escape(ts.rawText());
-                    Component parsed = TextUtil.parse(msgColorOpen + formatted + msgColorClose);
-                    out.append(bedrock ? BedrockColorUtil.sanitizeChatComponentForBedrock(parsed) : TextUtil.toSmallCapsComponent(parsed));
-                } else if (seg instanceof StaticTagSegment st) {
-                    out.append(bedrock ? st.bedrockComponent() : st.javaComponent());
-                } else if (seg instanceof MentionSegment ms) {
-                    boolean isTarget = ms.targetUuids().contains(viewerId);
-                    String color = isTarget ? "<#FFD166><bold>" : "<#48CAE4>";
-                    String close = isTarget ? "</bold></#FFD166>" : "</#48CAE4>";
-                    Component comp = TextUtil.parse(color + TextUtil.escape(ms.displayToken()) + close);
-                    if (!bedrock && isTarget) {
-                        comp = comp.hoverEvent(HoverEvent.showText(
-                                TextUtil.parse("<#FFD166>" + TextUtil.escape(ms.senderName()) + " mentioned you!</#FFD166>")));
+                switch (seg) {
+                    case TextSegment ts -> {
+                        String formatted = allowColor ? TextUtil.convertLegacyToMiniMessage(ts.rawText()) : TextUtil.escape(ts.rawText());
+                        Component parsed = TextUtil.parse(msgColorOpen + formatted + msgColorClose);
+                        out.append(bedrock ? BedrockColorUtil.sanitizeChatComponentForBedrock(parsed) : TextUtil.toSmallCapsComponent(parsed));
                     }
-                    out.append(bedrock ? BedrockColorUtil.sanitizeChatComponentForBedrock(comp) : comp);
+                    case StaticTagSegment st -> out.append(bedrock ? st.bedrockComponent() : st.javaComponent());
+                    case MentionSegment ms -> {
+                        boolean isTarget = ms.targetUuids().contains(viewerId);
+                        String color = isTarget ? "<#FFD166><bold>" : "<#48CAE4>";
+                        String close = isTarget ? "</bold></#FFD166>" : "</#48CAE4>";
+                        Component comp = TextUtil.parse(color + TextUtil.escape(ms.displayToken()) + close);
+                        if (!bedrock && isTarget) {
+                            comp = comp.hoverEvent(HoverEvent.showText(
+                                    TextUtil.parse("<#FFD166>" + TextUtil.escape(ms.senderName()) + " mentioned you!</#FFD166>")));
+                        }
+                        out.append(bedrock ? BedrockColorUtil.sanitizeChatComponentForBedrock(comp) : comp);
+                    }
                 }
             }
             return out.build();
@@ -171,12 +173,10 @@ public final class InteractiveChatManager implements Listener {
         public @NotNull Component renderConsole() {
             TextComponent.Builder out = Component.text();
             for (Segment seg : segments) {
-                if (seg instanceof TextSegment ts) {
-                    out.append(Component.text(ts.rawText()));
-                } else if (seg instanceof StaticTagSegment st) {
-                    out.append(st.bedrockComponent());
-                } else if (seg instanceof MentionSegment ms) {
-                    out.append(Component.text(ms.displayToken(), NamedTextColor.AQUA));
+                switch (seg) {
+                    case TextSegment ts -> out.append(Component.text(ts.rawText()));
+                    case StaticTagSegment st -> out.append(st.bedrockComponent());
+                    case MentionSegment ms -> out.append(Component.text(ms.displayToken(), NamedTextColor.AQUA));
                 }
             }
             return out.build();
@@ -556,11 +556,13 @@ public final class InteractiveChatManager implements Listener {
         }
 
         ItemStack[] storage = sender.getInventory().getStorageContents();
-        for (int i = 0; i < Math.min(36, storage.length); i++) {
-            ItemStack item = storage[i];
-            if (item != null && !item.getType().isAir()) {
-                int targetSlot = i < 9 ? (45 + i) : (9 + i);
-                map.put(targetSlot, item.clone());
+        if (storage != null) {
+            for (int i = 0; i < Math.min(36, storage.length); i++) {
+                ItemStack item = storage[i];
+                if (item != null && !item.getType().isAir()) {
+                    int targetSlot = i < 9 ? (45 + i) : (9 + i);
+                    map.put(targetSlot, item.clone());
+                }
             }
         }
 
@@ -579,10 +581,12 @@ public final class InteractiveChatManager implements Listener {
     private @NotNull Segment buildEnderChestTag(@NotNull Player sender) {
         Map<Integer, ItemStack> map = new ConcurrentHashMap<>();
         ItemStack[] contents = sender.getEnderChest().getContents();
-        for (int i = 0; i < Math.min(27, contents.length); i++) {
-            ItemStack item = contents[i];
-            if (item != null && !item.getType().isAir()) {
-                map.put(i, item.clone());
+        if (contents != null) {
+            for (int i = 0; i < Math.min(27, contents.length); i++) {
+                ItemStack item = contents[i];
+                if (item != null && !item.getType().isAir()) {
+                    map.put(i, item.clone());
+                }
             }
         }
 
