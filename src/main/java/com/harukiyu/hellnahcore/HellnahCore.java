@@ -28,6 +28,10 @@ import com.harukiyu.hellnahcore.enchant.CustomEnchantManager;
 import com.harukiyu.hellnahcore.enchant.EnchantDialogMenu;
 import com.harukiyu.hellnahcore.enchant.EnchantExecutionListener;
 import com.harukiyu.hellnahcore.enchant.EnchantTooltipManager;
+import com.harukiyu.hellnahcore.fishing.FishingCommand;
+import com.harukiyu.hellnahcore.fishing.FishingDialogMenu;
+import com.harukiyu.hellnahcore.fishing.FishingListener;
+import com.harukiyu.hellnahcore.fishing.FishingManager;
 import com.harukiyu.hellnahcore.guild.GuildCommands;
 import com.harukiyu.hellnahcore.guild.GuildDialogMenu;
 import com.harukiyu.hellnahcore.guild.GuildListener;
@@ -134,6 +138,9 @@ public final class HellnahCore extends JavaPlugin {
     private BountyManager bountyManager;
     private BountyListener bountyListener;
     private BountyDialogMenu bountyDialogMenu;
+    private FishingManager fishingManager;
+    private FishingListener fishingListener;
+    private FishingDialogMenu fishingDialogMenu;
     private PrivateMessageManager privateMessageManager;
     private BroadcastManager broadcastManager;
     private AutoBroadcastManager autoBroadcastManager;
@@ -219,6 +226,9 @@ public final class HellnahCore extends JavaPlugin {
         this.bountyManager = new BountyManager(this, databaseManager);
         this.bountyListener = new BountyListener(bountyManager);
         this.bountyDialogMenu = new BountyDialogMenu(this, bountyManager);
+        this.fishingManager = new FishingManager(this);
+        this.fishingListener = new FishingListener(this, fishingManager);
+        this.fishingDialogMenu = new FishingDialogMenu(this, fishingManager);
         this.leaderboardManager = new LeaderboardManager(this);
 
         this.vanishManager = new VanishManager(this);
@@ -345,6 +355,9 @@ public final class HellnahCore extends JavaPlugin {
         if (dailyRewardManager != null) {
             dailyRewardManager.shutdown();
         }
+        if (fishingManager != null) {
+            fishingManager.shutdown();
+        }
         if (bountyManager != null) {
             bountyManager.shutdown();
         }
@@ -374,6 +387,7 @@ public final class HellnahCore extends JavaPlugin {
         playerPointsBridge.reload();
         portalManager.load();
         bountyManager.reload();
+        fishingManager.reload();
         spawnManager.reload();
         warpManager.reload();
         rtpManager.reload();
@@ -429,6 +443,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(playerPointsBridge, this);
         pm.registerEvents(portalListener, this);
         pm.registerEvents(bountyListener, this);
+        pm.registerEvents(fishingListener, this);
     }
 
     /*
@@ -462,6 +477,7 @@ public final class HellnahCore extends JavaPlugin {
             reg.register("ranked", "Open PvP Ranked and Guild Ranked Hub", new RankedCommand(this));
             reg.register("portal", "Manage Custom Portals (Admin)", new PortalCommand(this, portalManager));
             reg.register("bounty", "View, place, or track player bounties", List.of("bounties"), new BountyCommand(this, bountyManager, bountyDialogMenu));
+            reg.register("fish", "Open Custom Fishing Hub, Fish Market, and Tournament standings", List.of("fishing"), new FishingCommand(this, fishingManager, fishingDialogMenu));
             reg.register("leaderboard", "View server leaderboards", List.of("lb", "top", "baltop"),
                     new LeaderboardCommand(this, LeaderboardManager.Category.MONEY));
 
@@ -981,5 +997,19 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull BountyManager getBountyManager() {
         return bountyManager;
+    }
+
+    /*
+     * Returns the Custom Fishing, Fish Market, and Spawn Tournament manager.
+     */
+    public @NotNull FishingManager getFishingManager() {
+        return fishingManager;
+    }
+
+    /*
+     * Returns the Fishing Dialog UI presenter.
+     */
+    public @NotNull FishingDialogMenu getFishingDialogMenu() {
+        return fishingDialogMenu;
     }
 }

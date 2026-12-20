@@ -51,6 +51,7 @@ public final class ConfigManager {
         ensureResource("enchantments.yml");
         ensureResource("playerpoints.yml");
         ensureResource("bounty.yml");
+        ensureResource("fishing.yml");
 
         this.commandProtectionConfig = new CommandProtectionConfig(new File(plugin.getDataFolder(), "command-protection.yml"));
     }

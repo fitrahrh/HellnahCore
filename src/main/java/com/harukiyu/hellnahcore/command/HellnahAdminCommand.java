@@ -9,6 +9,7 @@ import com.harukiyu.hellnahcore.enchant.CustomEnchantData;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantType;
 import com.harukiyu.hellnahcore.enchant.EnchantGroup;
 import com.harukiyu.hellnahcore.enchant.EnchantTargetCategory;
+import com.harukiyu.hellnahcore.fishing.FishingManager;
 import com.harukiyu.hellnahcore.home.HomeCommands;
 import com.harukiyu.hellnahcore.message.MessageService;
 import com.harukiyu.hellnahcore.message.MessageStatus;
@@ -50,7 +51,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             "autobroadcast",
             "currency", "eco", "hnsaldo", "shopboost", "rtp", "fly",
             "homelimit", "kit", "changelog", "redeem",
-            "level", "ranked", "daily", "enchant", "reload"
+            "level", "ranked", "daily", "enchant", "fish", "reload"
     );
 
     private final HellnahCore plugin;
@@ -111,6 +112,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "ranked" -> RankedAdminHandler.handle(plugin, sender, tail);
             case "daily" -> handleDailyAdmin(sender, tail);
             case "enchant" -> handleEnchantAdmin(sender, tail);
+            case "fish" -> handleFishAdmin(sender, tail);
             case "reload" -> handleReload(sender);
             default -> sendHelp(sender);
         }
@@ -166,6 +168,7 @@ public final class HellnahAdminCommand implements BasicCommand {
                     ? filterPrefix(List.of("reset", "setstreak", "reload"), tail[0])
                     : (tail.length == 2 && !tail[0].equalsIgnoreCase("reload") ? onlineNames(tail[1]) : List.of());
             case "enchant" -> suggestEnchantAdmin(tail);
+            case "fish" -> suggestFishAdmin(tail);
             default -> List.of();
         };
     }
@@ -1111,6 +1114,173 @@ public final class HellnahAdminCommand implements BasicCommand {
     }
 
     /*
+     * Manages Custom Fishing worlds, Spawn Tournament schedules, manual start/stop, Fish Market NPC opens, and Hologram.
+     */
+    private void handleFishAdmin(@NotNull CommandSender sender, @NotNull String[] args) {
+        FishingManager fm = plugin.getFishingManager();
+        if (args.length < 1) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    "Usage: " + MessageService.hl(MessageStatus.INFO,
+                            "/hellnah fish <openshop <player> | start [mins] [largest|total] | stop | addschedule <HH:mm> <mins> [largest|total] | removeschedule <HH:mm> | listschedules | sethologram | removehologram | addworld <world> | removeworld <world> | reload>"));
+            return;
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "openshop" -> {
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah fish openshop <player>"));
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null || !target.isOnline()) {
+                    plugin.getMessageService().sendKey(sender, "general.player_not_found",
+                            Placeholder.unparsed("player", args[1]));
+                    return;
+                }
+                plugin.getFishingDialogMenu().openShop(target);
+            }
+            case "start" -> {
+                int mins = args.length >= 2 ? Math.max(1, parseInt(args[1], 15)) : 15;
+                FishingManager.TournamentMode mode = args.length >= 3
+                        ? FishingManager.TournamentMode.fromInput(args[2])
+                        : FishingManager.TournamentMode.LARGEST_FISH;
+                if (fm.startTournament(mins, mode)) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                            "Started Fishing Tournament (" + mode.name() + ", " + mins + "m).");
+                } else {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING, "A Fishing Tournament is already running.");
+                }
+            }
+            case "stop" -> {
+                if (fm.stopTournament(true)) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS, "Stopped active Fishing Tournament and paid rewards.");
+                } else {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING, "No active Fishing Tournament to stop.");
+                }
+            }
+            case "addschedule" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah fish addschedule <HH:mm> <duration_minutes> [largest|total]"));
+                    return;
+                }
+                int mins = Math.max(1, parseInt(args[2], 15));
+                FishingManager.TournamentMode mode = args.length >= 4
+                        ? FishingManager.TournamentMode.fromInput(args[3])
+                        : FishingManager.TournamentMode.LARGEST_FISH;
+                if (fm.addSchedule(args[1], mins, mode)) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                            "Scheduled Fishing Tournament at " + MessageService.hl(MessageStatus.SUCCESS, args[1])
+                                    + " (" + mins + "m, " + mode.name() + ").");
+                } else {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Invalid time format! Use HH:mm (e.g. 19:30).");
+                }
+            }
+            case "removeschedule" -> {
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah fish removeschedule <HH:mm>"));
+                    return;
+                }
+                if (fm.removeSchedule(args[1])) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                            "Removed fishing schedule " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + ".");
+                } else {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING, "No schedule found at " + args[1] + ".");
+                }
+            }
+            case "listschedules" -> {
+                List<FishingManager.TournamentSchedule> all = fm.getSchedules();
+                if (all.isEmpty()) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.INFO, "No fishing tournament schedules configured.");
+                    return;
+                }
+                StringBuilder sb = new StringBuilder("Fishing Tournament Schedules (" + all.size() + "):");
+                for (FishingManager.TournamentSchedule sc : all) {
+                    sb.append("<newline>- ").append(MessageService.hl(MessageStatus.INFO, sc.timeHHmm()))
+                            .append(" (").append(sc.durationMinutes()).append("m, ").append(sc.mode().name()).append(")");
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO, sb.toString());
+            }
+            case "sethologram" -> {
+                if (!(sender instanceof Player player)) {
+                    plugin.getMessageService().sendKey(sender, "general.only_players");
+                    return;
+                }
+                fm.setHologramLocation(player.getLocation().add(0, 1.5, 0));
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Spawned Fishing Tournament Leaderboard Hologram at your location.");
+            }
+            case "removehologram" -> {
+                fm.removeHologram();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS, "Removed Fishing Tournament Hologram.");
+            }
+            case "addworld" -> {
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah fish addworld <world>"));
+                    return;
+                }
+                fm.addAllowedWorld(args[1]);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Enabled Custom Fishing in world " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + ".");
+            }
+            case "removeworld" -> {
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah fish removeworld <world>"));
+                    return;
+                }
+                fm.removeAllowedWorld(args[1]);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Disabled Custom Fishing in world " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + ".");
+            }
+            case "reload" -> {
+                fm.reload();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Reloaded " + MessageService.hl(MessageStatus.SUCCESS, "fishing.yml") + ".");
+            }
+            default -> plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    "Usage: " + MessageService.hl(MessageStatus.INFO,
+                            "/hellnah fish <openshop|start|stop|addschedule|removeschedule|listschedules|sethologram|removehologram|addworld|removeworld|reload>"));
+        }
+    }
+
+    /*
+     * Provides tab completion for /hellnah fish administrative subcommands.
+     */
+    private @NotNull List<String> suggestFishAdmin(@NotNull String[] args) {
+        if (args.length <= 1) {
+            return filterPrefix(List.of("openshop", "start", "stop", "addschedule", "removeschedule",
+                    "listschedules", "sethologram", "removehologram", "addworld", "removeworld", "reload"),
+                    args.length == 0 ? "" : args[0]);
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("openshop") && args.length == 2) {
+            return onlineNames(args[1]);
+        }
+        if (action.equals("start")) {
+            return args.length == 2 ? List.of("10", "15", "20", "30") : (args.length == 3 ? List.of("largest", "total") : List.of());
+        }
+        if (action.equals("addschedule")) {
+            return switch (args.length) {
+                case 2 -> List.of("13:00", "17:00", "20:00");
+                case 3 -> List.of("15", "20", "30");
+                case 4 -> List.of("largest", "total");
+                default -> List.of();
+            };
+        }
+        if (action.equals("removeschedule") && args.length == 2) {
+            return plugin.getFishingManager().getSchedules().stream().map(FishingManager.TournamentSchedule::timeHHmm).toList();
+        }
+        if ((action.equals("addworld") || action.equals("removeworld")) && args.length == 2) {
+            return Bukkit.getWorlds().stream().map(org.bukkit.World::getName).toList();
+        }
+        return List.of();
+    }
+
+    /*
      * Hot-reloads all HellnahCore YAML files, languages, catalogs, and refresh tasks.
      */
     private void handleReload(@NotNull CommandSender sender) {
@@ -1129,7 +1299,7 @@ public final class HellnahAdminCommand implements BasicCommand {
                 "<bold>HellnahCore Admin Commands:</bold><newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah createwarp|delwarp|listwarps|setwarmup") + "<newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|currency|eco|hnsaldo|shopboost|rtp|fly|homelimit") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|reload"));
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|fish|reload"));
     }
 
     /*
