@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /*
  * Resolves vanilla Minecraft item and block textures into Adventure Sprite ObjectComponents
@@ -28,6 +29,7 @@ public final class SpriteResolver {
 
     private static final Map<Material, Component> SPRITE_CACHE = new EnumMap<>(Material.class);
     private static final Map<Material, Component> LEGACY_SPRITE_CACHE = new EnumMap<>(Material.class);
+    private static final Map<String, Component> CUSTOM_HEAD_CACHE = new ConcurrentHashMap<>();
     private static final Key ATLAS_BLOCKS = Key.key("minecraft", "blocks");
     private static final Key ATLAS_ITEMS = Key.key("minecraft", "items");
 
@@ -192,6 +194,41 @@ public final class SpriteResolver {
             Component fallback = HEAD_COMPONENTS.get(Material.PLAYER_HEAD);
             return fallback != null ? fallback : Component.empty();
         }
+    }
+
+    /*
+     * Renders a custom Base64 player head texture as an ObjectComponent, falling back to a vanilla sprite if unavailable.
+     */
+    public static @NotNull Component renderTextureHead(@Nullable Player player,
+                                                       @Nullable String base64Texture,
+                                                       @Nullable Material fallback) {
+        if (base64Texture == null || base64Texture.isBlank() || ClientVersionHook.isUltraLegacyClient(player)) {
+            return renderItemSprite(player, fallback);
+        }
+        try {
+            return CUSTOM_HEAD_CACHE.computeIfAbsent(base64Texture, tex -> Component.object(
+                    ObjectContents.playerHead()
+                            .profileProperty(PlayerHeadObjectContents.property("textures", tex))
+                            .hat(true)
+                            .build()
+            ));
+        } catch (Throwable ignored) {
+            return renderItemSprite(player, fallback);
+        }
+    }
+
+    /*
+     * Builds a composite ActionButton label with a custom player head texture (or fallback sprite) followed by a space and text.
+     */
+    public static @NotNull Component createHeadButtonLabel(@Nullable Player player,
+                                                           @Nullable String base64Texture,
+                                                           @Nullable Material fallback,
+                                                           @NotNull Component text) {
+        Component icon = renderTextureHead(player, base64Texture, fallback);
+        if (icon.equals(Component.empty())) {
+            return text;
+        }
+        return icon.append(Component.space()).append(text);
     }
 
     /*

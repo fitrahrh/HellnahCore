@@ -385,7 +385,7 @@ public final class EnchantDialogMenu {
             String label = group.getColorTag() + group.getDisplayName() + group.getColorCloseTag();
             String tip = lm("dialog.enchant_tier_cat_tip", player)
                     .replace("<tier>", group.getDisplayName());
-            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, group.getBookIcon(), TextUtil.parse(label)))
+            buttons.add(ActionButton.builder(SpriteResolver.createHeadButtonLabel(player, group.getHeadTextureBase64(), group.getBookIcon(), TextUtil.parse(label)))
                     .width(ITEM_BTN_WIDTH)
                     .tooltip(TextUtil.parse(tip))
                     .action(DialogAction.customClick((v, a) -> {
@@ -893,7 +893,7 @@ public final class EnchantDialogMenu {
                     .replace("<rarity>", coloredRarity)
                     .replace("<money>", primary.format(price.moneyCost()))
                     .replace("<exp>", String.valueOf(price.expLevels()));
-            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, g.getBookIcon(),
+            buttons.add(ActionButton.builder(SpriteResolver.createHeadButtonLabel(player, g.getHeadTextureBase64(), g.getBookIcon(),
                             TextUtil.parse(coloredRarity + " <gray>- " + primary.format(price.moneyCost()) + "</gray>")))
                     .width(MAIN_BTN_WIDTH)
                     .tooltip(TextUtil.parse(tipRaw))
