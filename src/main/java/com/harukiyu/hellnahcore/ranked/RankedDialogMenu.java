@@ -132,12 +132,22 @@ public final class RankedDialogMenu {
                     }
                 }, DialogButtons.CALLBACK_OPTIONS))
                 .build());
-        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.WHITE_BANNER,
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.NETHER_STAR,
                         Component.text(lm("dialog.ranked_btn_top_guild", player), NamedTextColor.GOLD)))
                 .width(175)
                 .action(DialogAction.customClick((v, a) -> {
                     if (a instanceof Player p) {
                         openLeaderboard(p, RankedMode.GUILD);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.BOOK,
+                        Component.text(lm("dialog.ranked_btn_guide", player), NamedTextColor.WHITE)))
+                .width(175)
+                .tooltip(TextUtil.parse(lm("dialog.ranked_tip_guide", player)))
+                .action(DialogAction.customClick((v, a) -> {
+                    if (a instanceof Player p) {
+                        openGuide(p);
                     }
                 }, DialogButtons.CALLBACK_OPTIONS))
                 .build());
@@ -179,6 +189,8 @@ public final class RankedDialogMenu {
         actions.add(() -> openLeaderboard(player, RankedMode.PVP));
         fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.ranked_btn_top_guild", player)));
         actions.add(() -> openLeaderboard(player, RankedMode.GUILD));
+        fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.ranked_btn_guide", player)));
+        actions.add(() -> openGuide(player));
         fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.close", player)));
         actions.add(() -> BedrockFormHook.forceCloseScreen(player));
 
@@ -245,6 +257,47 @@ public final class RankedDialogMenu {
                 .pause(false)
                 .afterAction(DialogBase.DialogAfterAction.NONE)
                 .body(List.of(DialogBody.plainMessage(TextUtil.parse(sb.toString()))))
+                .build();
+        Dialog dialog = Dialog.create(b -> b.empty().base(base)
+                .type(DialogType.notice(DialogButtons.backButton(plugin, player, 160, () -> openMain(player)))));
+        player.showDialog(dialog);
+    }
+
+    /*
+     * Opens the Ranked Arena Guide dialog detailing PvP/Guild rules, kits, stats, and automated schedule.
+     */
+    public void openGuide(@NotNull Player player) {
+        RankedManager.PlayerRankedStats pStats = manager.getPlayerStats(player.getUniqueId(), player.getName());
+        String schedList = manager.getSchedules().stream()
+                .map(sc -> "<gray>- <white>" + sc.timeHHmm() + "</white> " + sc.mode().name() + " (" + sc.kitMode().name() + ")</gray>")
+                .collect(Collectors.joining("\n"));
+        if (schedList.isBlank()) {
+            schedList = "<gray>-</gray>";
+        }
+
+        Component guideBody = TextUtil.parse(lm("dialog.ranked_guide_body", player)
+                .replace("<schedules>", schedList),
+                Placeholder.unparsed("wins", String.valueOf(pStats.wins())),
+                Placeholder.unparsed("kills", String.valueOf(pStats.kills())));
+        String title = lm("dialog.ranked_guide_title", player);
+
+        if (BedrockFormHook.isBedrockPlayer(player)) {
+            SimpleForm form = SimpleForm.builder()
+                    .title(BedrockColorUtil.sanitizeTitleText(title))
+                    .content(BedrockColorUtil.sanitizeBodyText(BedrockColorUtil.toBedrockText(guideBody)))
+                    .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.back", player)))
+                    .closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player))
+                    .validResultHandler(res -> openMain(player))
+                    .build();
+            BedrockFormHook.sendForm(player, form);
+            return;
+        }
+
+        DialogBase base = DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(guideBody)))
                 .build();
         Dialog dialog = Dialog.create(b -> b.empty().base(base)
                 .type(DialogType.notice(DialogButtons.backButton(plugin, player, 160, () -> openMain(player)))));

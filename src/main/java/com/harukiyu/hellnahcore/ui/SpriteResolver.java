@@ -265,6 +265,9 @@ public final class SpriteResolver {
         if (name.endsWith("_BED")) {
             return new TargetSprite(ATLAS_BLOCKS, Key.key(ns, "block/" + matKey + "_head_up"));
         }
+        if (name.endsWith("_BANNER")) {
+            return new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/globe_banner_pattern"));
+        }
         if (material.isBlock()) {
             return new TargetSprite(ATLAS_BLOCKS, Key.key(ns, "block/" + matKey));
         }
