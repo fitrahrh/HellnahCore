@@ -540,9 +540,12 @@ public final class HellnahCore extends JavaPlugin {
             reg.register("kill", "Kill yourself or a target player", coreCmds.killCommand());
             reg.register("killall", "Remove mobs or entities by category or EntityType", coreCmds.killAllCommand());
 
-            reg.register("sit", "Sit at your current location", survivalCmds.sitCommand());
-            reg.register("lay", "Lay down in sleeping pose", survivalCmds.layCommand());
-            reg.register("crawl", "Crawl in swimming pose", survivalCmds.crawlCommand());
+            reg.register("sit", "Sit on any block", survivalCmds.sitCommand());
+            reg.register("lay", "Lay down on any block", survivalCmds.layCommand());
+            reg.register("legsup", "Lounge with legs up on any block", survivalCmds.legsUpCommand());
+            reg.register("bellyflop", "Bellyflop flat on any block", survivalCmds.bellyflopCommand());
+            reg.register("spin", "Spin around in place", survivalCmds.spinCommand());
+            reg.register("crawl", "Crawl on the ground", survivalCmds.crawlCommand());
             reg.register("mail", "Send or read offline player mail", survivalCmds.mailCommand());
             reg.register("kit", "Open Kits Dialog or claim a survival kit", List.of("kits"), survivalCmds.kitCommand());
             reg.register("clearlag", "Check ClearLag timer or sweep now", survivalCmds.clearLagCommand());
