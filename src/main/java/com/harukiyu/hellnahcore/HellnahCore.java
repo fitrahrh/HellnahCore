@@ -4,6 +4,11 @@ import com.harukiyu.hellnahcore.afkzone.AfkZoneListener;
 import com.harukiyu.hellnahcore.afkzone.AfkZoneManager;
 import com.harukiyu.hellnahcore.sellwand.SellWandListener;
 import com.harukiyu.hellnahcore.sellwand.SellWandManager;
+import com.harukiyu.hellnahcore.rpg.RpgListener;
+import com.harukiyu.hellnahcore.rpg.RpgMobManager;
+import com.harukiyu.hellnahcore.rpg.RpgSkillManager;
+import com.harukiyu.hellnahcore.rpg.RpgSkillsCommand;
+import com.harukiyu.hellnahcore.rpg.RpgSkillsDialogMenu;
 import com.harukiyu.hellnahcore.bounty.BountyCommand;
 import com.harukiyu.hellnahcore.bounty.BountyDialogMenu;
 import com.harukiyu.hellnahcore.bounty.BountyListener;
@@ -149,6 +154,10 @@ public final class HellnahCore extends JavaPlugin {
     private AfkZoneListener afkZoneListener;
     private SellWandManager sellWandManager;
     private SellWandListener sellWandListener;
+    private RpgSkillManager rpgSkillManager;
+    private RpgMobManager rpgMobManager;
+    private RpgSkillsDialogMenu rpgSkillsDialogMenu;
+    private RpgListener rpgListener;
     private PrivateMessageManager privateMessageManager;
     private BroadcastManager broadcastManager;
     private AutoBroadcastManager autoBroadcastManager;
@@ -241,6 +250,10 @@ public final class HellnahCore extends JavaPlugin {
         this.afkZoneListener = new AfkZoneListener(this, afkZoneManager);
         this.sellWandManager = new SellWandManager(this);
         this.sellWandListener = new SellWandListener(sellWandManager);
+        this.rpgSkillManager = new RpgSkillManager(this, databaseManager);
+        this.rpgMobManager = new RpgMobManager(this);
+        this.rpgSkillsDialogMenu = new RpgSkillsDialogMenu(this, rpgSkillManager);
+        this.rpgListener = new RpgListener(this, rpgSkillManager, rpgMobManager);
         this.leaderboardManager = new LeaderboardManager(this);
 
         this.vanishManager = new VanishManager(this);
@@ -373,6 +386,9 @@ public final class HellnahCore extends JavaPlugin {
         if (sellWandManager != null) {
             sellWandManager.shutdown();
         }
+        if (rpgSkillManager != null) {
+            rpgSkillManager.shutdown();
+        }
         if (fishingManager != null) {
             fishingManager.shutdown();
         }
@@ -408,6 +424,8 @@ public final class HellnahCore extends JavaPlugin {
         fishingManager.reload();
         afkZoneManager.reload();
         sellWandManager.reload();
+        rpgSkillManager.reload();
+        rpgMobManager.reload();
         spawnManager.reload();
         warpManager.reload();
         rtpManager.reload();
@@ -466,6 +484,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(fishingListener, this);
         pm.registerEvents(afkZoneListener, this);
         pm.registerEvents(sellWandListener, this);
+        pm.registerEvents(rpgListener, this);
     }
 
     /*
@@ -500,6 +519,7 @@ public final class HellnahCore extends JavaPlugin {
             reg.register("portal", "Manage Custom Portals (Admin)", new PortalCommand(this, portalManager));
             reg.register("bounty", "View, place, or track player bounties", List.of("bounties"), new BountyCommand(this, bountyManager, bountyDialogMenu));
             reg.register("fish", "Open Custom Fishing Hub, Fish Market, and Tournament standings", List.of("fishing"), new FishingCommand(this, fishingManager, fishingDialogMenu));
+            reg.register("skills", "Open RPG Skills & Stats menu", List.of("skill", "stats"), new RpgSkillsCommand(this, rpgSkillsDialogMenu));
             reg.register("leaderboard", "View server leaderboards", List.of("lb", "top", "baltop"),
                     new LeaderboardCommand(this, LeaderboardManager.Category.MONEY));
 
@@ -1050,5 +1070,19 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull SellWandManager getSellWandManager() {
         return sellWandManager;
+    }
+
+    /*
+     * Returns the Full RPG Skills & Stats manager.
+     */
+    public @NotNull RpgSkillManager getRpgSkillManager() {
+        return rpgSkillManager;
+    }
+
+    /*
+     * Returns the Leveled RPG Mobs manager.
+     */
+    public @NotNull RpgMobManager getRpgMobManager() {
+        return rpgMobManager;
     }
 }

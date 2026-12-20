@@ -441,6 +441,8 @@ public final class EnchantTooltipManager {
 
         int upgradeLvl = CustomEnchantData.getUpgradeLevel(item);
         int damageBonusPct = CustomEnchantData.getWeaponDamageBonusPercent(item);
+        double armorDrPct = CustomEnchantData.getArmorDamageReductionPercent(item);
+        double armorHpBonus = CustomEnchantData.getArmorHealthBonus(item);
         if (damageBonusPct > 0) {
             if (id) {
                 if (upgradeLvl >= CustomEnchantData.MAX_UPGRADE_LEVEL) {
@@ -457,6 +459,29 @@ public final class EnchantTooltipManager {
                 } else {
                     lore.add(cleanLine("<gray>Deals <#FFB703>+" + damageBonusPct + "%</#FFB703> bonus attack damage</gray>", bedrock));
                     lore.add(cleanLine("<gray>against all targets.</gray>", bedrock));
+                }
+            }
+            lore.add(Component.empty());
+        } else if (armorDrPct > 0.0 || armorHpBonus > 0.0) {
+            String drStr = (armorDrPct == Math.floor(armorDrPct))
+                    ? String.valueOf((int) armorDrPct)
+                    : String.format(Locale.US, "%.1f", armorDrPct);
+            String hpStr = String.valueOf((int) armorHpBonus);
+            if (id) {
+                if (upgradeLvl >= CustomEnchantData.MAX_UPGRADE_LEVEL) {
+                    lore.add(cleanLine("<gray>Armor Masterwork. Mengurangi <#48CAE4>-" + drStr + "%</#48CAE4> damage</gray>", bedrock));
+                    lore.add(cleanLine("<gray>diterima dan menambah <#FF5555>+" + hpStr + " Max HP</#FF5555>.</gray>", bedrock));
+                } else {
+                    lore.add(cleanLine("<gray>Mengurangi <#48CAE4>-" + drStr + "%</#48CAE4> damage diterima</gray>", bedrock));
+                    lore.add(cleanLine("<gray>dan menambah <#FF5555>+" + hpStr + " Max HP</#FF5555>.</gray>", bedrock));
+                }
+            } else {
+                if (upgradeLvl >= CustomEnchantData.MAX_UPGRADE_LEVEL) {
+                    lore.add(cleanLine("<gray>Masterwork armor. Reduces incoming damage by <#48CAE4>" + drStr + "%</#48CAE4></gray>", bedrock));
+                    lore.add(cleanLine("<gray>and grants <#FF5555>+" + hpStr + " Max HP</#FF5555>.</gray>", bedrock));
+                } else {
+                    lore.add(cleanLine("<gray>Reduces incoming damage by <#48CAE4>" + drStr + "%</#48CAE4></gray>", bedrock));
+                    lore.add(cleanLine("<gray>and grants <#FF5555>+" + hpStr + " Max HP</#FF5555>.</gray>", bedrock));
                 }
             }
             lore.add(Component.empty());

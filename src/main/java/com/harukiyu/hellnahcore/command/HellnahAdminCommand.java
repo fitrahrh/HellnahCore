@@ -7,6 +7,9 @@ import com.harukiyu.hellnahcore.afkzone.AfkZoneRegion;
 import com.harukiyu.hellnahcore.afkzone.AfkZoneReward;
 import com.harukiyu.hellnahcore.sellwand.SellWandManager;
 import com.harukiyu.hellnahcore.sellwand.SellWandTier;
+import com.harukiyu.hellnahcore.rpg.PlayerRpgProfile;
+import com.harukiyu.hellnahcore.rpg.RpgSkillManager;
+import com.harukiyu.hellnahcore.rpg.RpgSkillType;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastCommands;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
@@ -58,7 +61,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             "autobroadcast",
             "currency", "eco", "hnsaldo", "shopboost", "rtp", "fly",
             "homelimit", "kit", "changelog", "redeem",
-            "level", "ranked", "daily", "enchant", "fish", "afkzone", "sellwand", "reload"
+            "level", "ranked", "daily", "enchant", "fish", "afkzone", "sellwand", "rpg", "reload"
     );
 
     private final HellnahCore plugin;
@@ -122,6 +125,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "fish" -> handleFishAdmin(sender, tail);
             case "afkzone" -> handleAfkZoneAdmin(sender, tail);
             case "sellwand" -> handleSellWandAdmin(sender, tail);
+            case "rpg" -> handleRpgAdmin(sender, tail);
             case "reload" -> handleReload(sender);
             default -> sendHelp(sender);
         }
@@ -180,6 +184,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "fish" -> suggestFishAdmin(tail);
             case "afkzone" -> suggestAfkZoneAdmin(tail);
             case "sellwand" -> suggestSellWandAdmin(tail);
+            case "rpg" -> suggestRpgAdmin(tail);
             default -> List.of();
         };
     }
@@ -1777,6 +1782,133 @@ public final class HellnahAdminCommand implements BasicCommand {
     }
 
     /*
+     * Handles /hellnah rpg administrative commands (info, setlevel, addxp, reset, reload).
+     */
+    private void handleRpgAdmin(@NotNull CommandSender sender, @NotNull String[] args) {
+        RpgSkillManager rsm = plugin.getRpgSkillManager();
+        if (args.length == 0) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING,
+                            "/hellnah rpg <info <player> | setlevel <player> <skill> <lvl> | addxp <player> <skill> <xp> | reset <player> [skill] | reload>"));
+            return;
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "info" -> {
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah rpg info <player>"));
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Player not online: " + args[1]);
+                    return;
+                }
+                PlayerRpgProfile p = rsm.getProfile(target.getUniqueId());
+                StringBuilder sb = new StringBuilder("<bold>RPG Profile: " + target.getName() + "</bold> (Power: " + p.getPowerLevel() + ")");
+                for (RpgSkillType t : RpgSkillType.values()) {
+                    sb.append("<newline>- ").append(t.getColorTag()).append(t.getDisplayName(false)).append(t.getColorCloseTag())
+                            .append(": <white>Lv.").append(p.getLevel(t)).append("</white>");
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO, sb.toString());
+            }
+            case "setlevel" -> {
+                if (args.length < 4) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah rpg setlevel <player> <skill> <level>"));
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                RpgSkillType skill = RpgSkillType.fromName(args[2]);
+                if (target == null || skill == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Invalid player or skill.");
+                    return;
+                }
+                int lvl = Math.max(1, Math.min(rsm.getMaxSkillLevel(), parseInt(args[3], 1)));
+                rsm.setSkillLevel(target, skill, lvl);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Set " + target.getName() + "'s " + skill.getDisplayName(false) + " level to "
+                                + MessageService.hl(MessageStatus.SUCCESS, String.valueOf(lvl)) + ".");
+            }
+            case "addxp" -> {
+                if (args.length < 4) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah rpg addxp <player> <skill> <amount>"));
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                RpgSkillType skill = RpgSkillType.fromName(args[2]);
+                double amt = parseDouble(args[3], 0.0);
+                if (target == null || skill == null || amt <= 0.0) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Invalid player, skill, or XP amount.");
+                    return;
+                }
+                rsm.addSkillXp(target, skill, amt);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Added " + MessageService.hl(MessageStatus.SUCCESS, amt + " " + skill.getDisplayName(false) + " XP")
+                                + " to " + target.getName() + ".");
+            }
+            case "reset" -> {
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah rpg reset <player> [skill]"));
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Player not online: " + args[1]);
+                    return;
+                }
+                RpgSkillType single = args.length >= 3 ? RpgSkillType.fromName(args[2]) : null;
+                rsm.resetSkills(target, single);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Reset " + (single != null ? single.getDisplayName(false) : "all RPG skills") + " for " + target.getName() + ".");
+            }
+            case "reload" -> {
+                rsm.reload();
+                plugin.getRpgMobManager().reload();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Reloaded " + MessageService.hl(MessageStatus.SUCCESS, "rpg-skills.yml & rpg-mobs.yml") + ".");
+            }
+            default -> plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING,
+                            "/hellnah rpg <info|setlevel|addxp|reset|reload>"));
+        }
+    }
+
+    /*
+     * Provides tab completion for /hellnah rpg administrative subcommands.
+     */
+    private @NotNull List<String> suggestRpgAdmin(@NotNull String[] args) {
+        if (args.length <= 1) {
+            return filterPrefix(List.of("info", "setlevel", "addxp", "reset", "reload"),
+                    args.length == 0 ? "" : args[0]);
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (args.length == 2 && !action.equals("reload")) {
+            return onlineNames(args[1]);
+        }
+        if (args.length == 3 && (action.equals("setlevel") || action.equals("addxp") || action.equals("reset"))) {
+            String pfx = args[2].toLowerCase(Locale.ROOT);
+            List<String> out = new ArrayList<>();
+            for (RpgSkillType t : RpgSkillType.values()) {
+                if (t.getId().startsWith(pfx)) {
+                    out.add(t.getId());
+                }
+            }
+            return out;
+        }
+        if (args.length == 4 && action.equals("setlevel")) {
+            return List.of("1", "10", "25", "50", "100");
+        }
+        if (args.length == 4 && action.equals("addxp")) {
+            return List.of("100", "500", "1000", "5000");
+        }
+        return List.of();
+    }
+
+    /*
      * Hot-reloads all HellnahCore YAML files, languages, catalogs, and refresh tasks.
      */
     private void handleReload(@NotNull CommandSender sender) {
@@ -1795,7 +1927,7 @@ public final class HellnahAdminCommand implements BasicCommand {
                 "<bold>HellnahCore Admin Commands:</bold><newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah createwarp|delwarp|listwarps|setwarmup") + "<newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|currency|eco|hnsaldo|shopboost|rtp|fly|homelimit") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|fish|afkzone|sellwand|reload"));
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|fish|afkzone|sellwand|rpg|reload"));
     }
 
     /*

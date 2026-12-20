@@ -54,6 +54,8 @@ public final class ConfigManager {
         ensureResource("fishing.yml");
         ensureResource("afkzone.yml");
         ensureResource("sellwands.yml");
+        ensureResource("rpg-skills.yml");
+        ensureResource("rpg-mobs.yml");
 
         this.commandProtectionConfig = new CommandProtectionConfig(new File(plugin.getDataFolder(), "command-protection.yml"));
     }

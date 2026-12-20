@@ -336,6 +336,16 @@ public final class DatabaseManager {
                     )
                 """.formatted(prefix));
 
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %splayer_skills (
+                        player_uuid VARCHAR(36) NOT NULL,
+                        skill_id VARCHAR(32) NOT NULL,
+                        skill_level INT NOT NULL DEFAULT 1,
+                        skill_xp DOUBLE NOT NULL DEFAULT 0.0,
+                        PRIMARY KEY (player_uuid, skill_id)
+                    )
+                """.formatted(prefix));
+
                 migratePlayerColumns(st);
             }
         });

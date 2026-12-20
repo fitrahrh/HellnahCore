@@ -117,6 +117,11 @@ public final class PlaceholderAPIHook extends PlaceholderExpansion {
             CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
             return primary.format(plugin.getEconomyManager().getBalance(player.getUniqueId(), primary.id()));
         }
+        if (key.startsWith("rpg_skill_")) {
+            String skillRaw = key.substring("rpg_skill_".length());
+            com.harukiyu.hellnahcore.rpg.RpgSkillType st = com.harukiyu.hellnahcore.rpg.RpgSkillType.fromName(skillRaw);
+            return st != null ? String.valueOf(plugin.getRpgSkillManager().getProfile(player.getUniqueId()).getLevel(st)) : "1";
+        }
         if (key.startsWith("balance_formatted_")) {
             String curId = key.substring("balance_formatted_".length());
             CurrencyDefinition def = plugin.getEconomyManager().getCurrency(curId);
@@ -227,6 +232,11 @@ public final class PlaceholderAPIHook extends PlaceholderExpansion {
             case "hnsaldo_shorthand", "hn_saldo_shorthand" -> PlayerPointsBridge.formatShorthand(resolveHnSaldo(player.getUniqueId()));
             case "afkzone_time" -> plugin.getAfkZoneManager().getRemainingTimeFormatted(player.getUniqueId());
             case "afkzone_inzone" -> String.valueOf(plugin.getAfkZoneManager().isInAfkZone(player.getUniqueId()));
+            case "rpg_power" -> String.valueOf(plugin.getRpgSkillManager().getProfile(player.getUniqueId()).getPowerLevel());
+            case "rpg_health" -> online != null ? String.valueOf(Math.round(online.getHealth())) : "20";
+            case "rpg_maxhealth" -> online != null ? String.valueOf(Math.round(plugin.getRpgSkillManager().computeTargetMaxHealth(online))) : "20";
+            case "rpg_mana" -> String.valueOf(Math.round(plugin.getRpgSkillManager().getProfile(player.getUniqueId()).getMana()));
+            case "rpg_maxmana" -> String.valueOf(Math.round(plugin.getRpgSkillManager().getMaxMana(plugin.getRpgSkillManager().getProfile(player.getUniqueId()))));
             case "daily_streak" -> String.valueOf(plugin.getDailyRewardManager().getEffectiveStreak(player.getUniqueId()));
             case "daily_claimed_month" -> String.valueOf(plugin.getDailyRewardManager().getPlayerData(player.getUniqueId()).getClaimedDays().size());
             case "daily_claimed_today" -> String.valueOf(plugin.getDailyRewardManager().hasClaimedToday(player.getUniqueId()));

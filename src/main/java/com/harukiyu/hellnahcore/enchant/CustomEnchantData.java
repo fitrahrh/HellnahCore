@@ -129,6 +129,88 @@ public final class CustomEnchantData {
     }
 
     /*
+     * Returns the passive per-piece armor damage reduction percentage granted by upgrade milestones:
+     * +4..+6 grants 1.5%, +7..+9 grants 3.0%, and +10 grants 5.0% (max 20% for a full 4-piece +10 set).
+     */
+    public static double getArmorDamageReductionPercent(int upgradeLevel) {
+        if (upgradeLevel >= 10) {
+            return 5.0;
+        }
+        if (upgradeLevel >= 7) {
+            return 3.0;
+        }
+        if (upgradeLevel >= 4) {
+            return 1.5;
+        }
+        return 0.0;
+    }
+
+    /*
+     * Returns the passive per-piece armor damage reduction percentage for an ItemStack (0 for non-armor).
+     */
+    public static double getArmorDamageReductionPercent(@Nullable ItemStack item) {
+        if (item == null || item.getType().isAir() || !EnchantTargetCategory.isArmor(item.getType())) {
+            return 0.0;
+        }
+        return getArmorDamageReductionPercent(getUpgradeLevel(item));
+    }
+
+    /*
+     * Returns the passive per-piece armor Max HP bonus granted by upgrade milestones:
+     * +4..+6 grants +5 HP, +7..+9 grants +12 HP, and +10 grants +25 HP (max +100 HP for a full 4-piece +10 set).
+     */
+    public static double getArmorHealthBonus(int upgradeLevel) {
+        if (upgradeLevel >= 10) {
+            return 25.0;
+        }
+        if (upgradeLevel >= 7) {
+            return 12.0;
+        }
+        if (upgradeLevel >= 4) {
+            return 5.0;
+        }
+        return 0.0;
+    }
+
+    /*
+     * Returns the passive per-piece armor Max HP bonus for an ItemStack (0 for non-armor).
+     */
+    public static double getArmorHealthBonus(@Nullable ItemStack item) {
+        if (item == null || item.getType().isAir() || !EnchantTargetCategory.isArmor(item.getType())) {
+            return 0.0;
+        }
+        return getArmorHealthBonus(getUpgradeLevel(item));
+    }
+
+    /*
+     * Computes total equipped armor upgrade damage reduction percentage across all 4 slots (capped at 20%).
+     */
+    public static double getTotalEquippedArmorReductionPercent(@NotNull org.bukkit.entity.Player player) {
+        double total = 0.0;
+        ItemStack @Nullable [] armor = player.getInventory().getArmorContents();
+        if (armor != null) {
+            for (ItemStack piece : armor) {
+                total += getArmorDamageReductionPercent(piece);
+            }
+        }
+        return Math.min(20.0, total);
+    }
+
+    /*
+     * Computes total equipped armor upgrade Max HP bonus across all 4 slots (max +100 HP).
+     */
+    public static double getTotalEquippedArmorHealthBonus(@NotNull org.bukkit.entity.Player player) {
+        double total = 0.0;
+        ItemStack @Nullable [] armor = player.getInventory().getArmorContents();
+        if (armor != null) {
+            for (ItemStack piece : armor) {
+                total += getArmorHealthBonus(piece);
+            }
+        }
+        return Math.min(100.0, total);
+    }
+
+    /*
      * Returns all Custom Enchantments attached to an ItemStack sorted by rarity (highest first) then name.
      */
     public static @NotNull Map<CustomEnchantType, Integer> getEnchants(@Nullable ItemStack item) {

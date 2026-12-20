@@ -548,6 +548,10 @@ public final class EnchantExecutionListener implements Listener {
         }
 
         if (victim instanceof Player defender) {
+            double armorDrPct = CustomEnchantData.getTotalEquippedArmorReductionPercent(defender);
+            if (armorDrPct > 0.0) {
+                event.setDamage(event.getDamage() * (1.0 - (armorDrPct / 100.0)));
+            }
             LivingEntity damagerLiving = event.getDamager() instanceof LivingEntity l
                     ? l
                     : (event.getDamager() instanceof Projectile proj && proj.getShooter() instanceof LivingEntity l ? l : null);
