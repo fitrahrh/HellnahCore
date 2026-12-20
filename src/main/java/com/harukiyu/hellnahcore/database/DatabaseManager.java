@@ -324,6 +324,17 @@ public final class DatabaseManager {
                     )
                 """.formatted(prefix));
 
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %sbounties (
+                        target_uuid VARCHAR(36) PRIMARY KEY,
+                        target_name VARCHAR(32) NOT NULL,
+                        total_amount DOUBLE NOT NULL DEFAULT 0.0,
+                        contributors_data TEXT NOT NULL,
+                        created_at BIGINT NOT NULL,
+                        updated_at BIGINT NOT NULL
+                    )
+                """.formatted(prefix));
+
                 migratePlayerColumns(st);
             }
         });

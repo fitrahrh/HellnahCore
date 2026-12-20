@@ -1,5 +1,9 @@
 package com.harukiyu.hellnahcore;
 
+import com.harukiyu.hellnahcore.bounty.BountyCommand;
+import com.harukiyu.hellnahcore.bounty.BountyDialogMenu;
+import com.harukiyu.hellnahcore.bounty.BountyListener;
+import com.harukiyu.hellnahcore.bounty.BountyManager;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastCommands;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastManager;
 import com.harukiyu.hellnahcore.chat.BroadcastCommands;
@@ -44,6 +48,9 @@ import com.harukiyu.hellnahcore.level.LevelListener;
 import com.harukiyu.hellnahcore.level.LevelManager;
 import com.harukiyu.hellnahcore.message.MessageService;
 import com.harukiyu.hellnahcore.permission.GroupPermissionService;
+import com.harukiyu.hellnahcore.portal.PortalCommand;
+import com.harukiyu.hellnahcore.portal.PortalListener;
+import com.harukiyu.hellnahcore.portal.PortalManager;
 import com.harukiyu.hellnahcore.quest.QuestCommand;
 import com.harukiyu.hellnahcore.quest.QuestDialogMenu;
 import com.harukiyu.hellnahcore.quest.QuestListener;
@@ -122,6 +129,11 @@ public final class HellnahCore extends JavaPlugin {
 
     private ChatFormatManager chatFormatManager;
     private InteractiveChatManager interactiveChatManager;
+    private PortalManager portalManager;
+    private PortalListener portalListener;
+    private BountyManager bountyManager;
+    private BountyListener bountyListener;
+    private BountyDialogMenu bountyDialogMenu;
     private PrivateMessageManager privateMessageManager;
     private BroadcastManager broadcastManager;
     private AutoBroadcastManager autoBroadcastManager;
@@ -202,6 +214,11 @@ public final class HellnahCore extends JavaPlugin {
         this.economyManager = new EconomyManager(this, databaseManager);
         this.playerPointsBridge = new PlayerPointsBridge(this);
         this.economyManager.setPlayerPointsBridge(playerPointsBridge);
+        this.portalManager = new PortalManager(this);
+        this.portalListener = new PortalListener(this, portalManager);
+        this.bountyManager = new BountyManager(this, databaseManager);
+        this.bountyListener = new BountyListener(bountyManager);
+        this.bountyDialogMenu = new BountyDialogMenu(this, bountyManager);
         this.leaderboardManager = new LeaderboardManager(this);
 
         this.vanishManager = new VanishManager(this);
@@ -328,6 +345,9 @@ public final class HellnahCore extends JavaPlugin {
         if (dailyRewardManager != null) {
             dailyRewardManager.shutdown();
         }
+        if (bountyManager != null) {
+            bountyManager.shutdown();
+        }
         if (playerPointsBridge != null) {
             playerPointsBridge.shutdown();
         }
@@ -352,6 +372,8 @@ public final class HellnahCore extends JavaPlugin {
         languageManager.reload();
         economyManager.reloadCurrencies();
         playerPointsBridge.reload();
+        portalManager.load();
+        bountyManager.reload();
         spawnManager.reload();
         warpManager.reload();
         rtpManager.reload();
@@ -405,6 +427,8 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(enchantExecutionListener, this);
         pm.registerEvents(worthDisplayManager, this);
         pm.registerEvents(playerPointsBridge, this);
+        pm.registerEvents(portalListener, this);
+        pm.registerEvents(bountyListener, this);
     }
 
     /*
@@ -436,6 +460,8 @@ public final class HellnahCore extends JavaPlugin {
             reg.register("quest", "Open Daily Quest Board (6 daily quests)", List.of("quests"), new QuestCommand(this));
             reg.register("daily", "Open Monthly Daily Rewards calendar", List.of("absen", "dailyreward", "reward"), new DailyRewardCommand(this));
             reg.register("ranked", "Open PvP Ranked and Guild Ranked Hub", new RankedCommand(this));
+            reg.register("portal", "Manage Custom Portals (Admin)", new PortalCommand(this, portalManager));
+            reg.register("bounty", "View, place, or track player bounties", List.of("bounties"), new BountyCommand(this, bountyManager, bountyDialogMenu));
             reg.register("leaderboard", "View server leaderboards", List.of("lb", "top", "baltop"),
                     new LeaderboardCommand(this, LeaderboardManager.Category.MONEY));
 
@@ -941,5 +967,19 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull InteractiveChatManager getInteractiveChatManager() {
         return interactiveChatManager;
+    }
+
+    /*
+     * Returns the Custom Portal manager.
+     */
+    public @NotNull PortalManager getPortalManager() {
+        return portalManager;
+    }
+
+    /*
+     * Returns the Survival Bounty & Bounty Tracker manager.
+     */
+    public @NotNull BountyManager getBountyManager() {
+        return bountyManager;
     }
 }

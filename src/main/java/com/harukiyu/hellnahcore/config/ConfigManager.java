@@ -50,6 +50,7 @@ public final class ConfigManager {
         ensureResource("custom-enchants.yml");
         ensureResource("enchantments.yml");
         ensureResource("playerpoints.yml");
+        ensureResource("bounty.yml");
 
         this.commandProtectionConfig = new CommandProtectionConfig(new File(plugin.getDataFolder(), "command-protection.yml"));
     }
