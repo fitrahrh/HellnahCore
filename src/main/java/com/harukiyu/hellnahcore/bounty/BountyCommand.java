@@ -48,7 +48,7 @@ public final class BountyCommand implements BasicCommand {
         }
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sendList(sender);
+                sendList(Objects.requireNonNull(sender));
                 return;
             }
             dialogMenu.openMain(player);
@@ -59,7 +59,7 @@ public final class BountyCommand implements BasicCommand {
         switch (sub) {
             case "set", "place", "add" -> {
                 if (!(sender instanceof Player player)) {
-                    plugin.getMessageService().sendKey(sender, "general.only_players");
+                    plugin.getMessageService().sendKey(Objects.requireNonNull(sender), "general.only_players");
                     return;
                 }
                 if (args.length < 3) {
@@ -80,7 +80,7 @@ public final class BountyCommand implements BasicCommand {
             }
             case "track" -> {
                 if (!(sender instanceof Player player)) {
-                    plugin.getMessageService().sendKey(sender, "general.only_players");
+                    plugin.getMessageService().sendKey(Objects.requireNonNull(sender), "general.only_players");
                     return;
                 }
                 if (args.length < 2) {
@@ -97,7 +97,7 @@ public final class BountyCommand implements BasicCommand {
             }
             case "stoptrack", "cancel" -> {
                 if (!(sender instanceof Player player)) {
-                    plugin.getMessageService().sendKey(sender, "general.only_players");
+                    plugin.getMessageService().sendKey(Objects.requireNonNull(sender), "general.only_players");
                     return;
                 }
                 boolean stopped = manager.stopTracker(player.getUniqueId());
@@ -137,7 +137,7 @@ public final class BountyCommand implements BasicCommand {
                 if (sender instanceof Player player) {
                     dialogMenu.openMain(player);
                 } else {
-                    sendList(sender);
+                    sendList(Objects.requireNonNull(sender));
                 }
             }
         }
