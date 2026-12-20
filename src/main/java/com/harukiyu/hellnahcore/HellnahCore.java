@@ -1,5 +1,7 @@
 package com.harukiyu.hellnahcore;
 
+import com.harukiyu.hellnahcore.afkzone.AfkZoneListener;
+import com.harukiyu.hellnahcore.afkzone.AfkZoneManager;
 import com.harukiyu.hellnahcore.bounty.BountyCommand;
 import com.harukiyu.hellnahcore.bounty.BountyDialogMenu;
 import com.harukiyu.hellnahcore.bounty.BountyListener;
@@ -141,6 +143,8 @@ public final class HellnahCore extends JavaPlugin {
     private FishingManager fishingManager;
     private FishingListener fishingListener;
     private FishingDialogMenu fishingDialogMenu;
+    private AfkZoneManager afkZoneManager;
+    private AfkZoneListener afkZoneListener;
     private PrivateMessageManager privateMessageManager;
     private BroadcastManager broadcastManager;
     private AutoBroadcastManager autoBroadcastManager;
@@ -229,6 +233,8 @@ public final class HellnahCore extends JavaPlugin {
         this.fishingManager = new FishingManager(this);
         this.fishingListener = new FishingListener(this, fishingManager);
         this.fishingDialogMenu = new FishingDialogMenu(this, fishingManager);
+        this.afkZoneManager = new AfkZoneManager(this);
+        this.afkZoneListener = new AfkZoneListener(this, afkZoneManager);
         this.leaderboardManager = new LeaderboardManager(this);
 
         this.vanishManager = new VanishManager(this);
@@ -355,6 +361,9 @@ public final class HellnahCore extends JavaPlugin {
         if (dailyRewardManager != null) {
             dailyRewardManager.shutdown();
         }
+        if (afkZoneManager != null) {
+            afkZoneManager.shutdown();
+        }
         if (fishingManager != null) {
             fishingManager.shutdown();
         }
@@ -388,6 +397,7 @@ public final class HellnahCore extends JavaPlugin {
         portalManager.load();
         bountyManager.reload();
         fishingManager.reload();
+        afkZoneManager.reload();
         spawnManager.reload();
         warpManager.reload();
         rtpManager.reload();
@@ -444,6 +454,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(portalListener, this);
         pm.registerEvents(bountyListener, this);
         pm.registerEvents(fishingListener, this);
+        pm.registerEvents(afkZoneListener, this);
     }
 
     /*
@@ -1014,5 +1025,12 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull FishingDialogMenu getFishingDialogMenu() {
         return fishingDialogMenu;
+    }
+
+    /*
+     * Returns the AFK Zone manager.
+     */
+    public @NotNull AfkZoneManager getAfkZoneManager() {
+        return afkZoneManager;
     }
 }

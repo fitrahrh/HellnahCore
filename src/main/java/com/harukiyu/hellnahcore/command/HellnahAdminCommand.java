@@ -1,6 +1,10 @@
 package com.harukiyu.hellnahcore.command;
 
 import com.harukiyu.hellnahcore.HellnahCore;
+import com.harukiyu.hellnahcore.afkzone.AfkZoneManager;
+import com.harukiyu.hellnahcore.afkzone.AfkZoneRarity;
+import com.harukiyu.hellnahcore.afkzone.AfkZoneRegion;
+import com.harukiyu.hellnahcore.afkzone.AfkZoneReward;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastCommands;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
@@ -51,7 +55,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             "autobroadcast",
             "currency", "eco", "hnsaldo", "shopboost", "rtp", "fly",
             "homelimit", "kit", "changelog", "redeem",
-            "level", "ranked", "daily", "enchant", "fish", "reload"
+            "level", "ranked", "daily", "enchant", "fish", "afkzone", "reload"
     );
 
     private final HellnahCore plugin;
@@ -113,6 +117,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "daily" -> handleDailyAdmin(sender, tail);
             case "enchant" -> handleEnchantAdmin(sender, tail);
             case "fish" -> handleFishAdmin(sender, tail);
+            case "afkzone" -> handleAfkZoneAdmin(sender, tail);
             case "reload" -> handleReload(sender);
             default -> sendHelp(sender);
         }
@@ -169,6 +174,7 @@ public final class HellnahAdminCommand implements BasicCommand {
                     : (tail.length == 2 && !tail[0].equalsIgnoreCase("reload") ? onlineNames(tail[1]) : List.of());
             case "enchant" -> suggestEnchantAdmin(tail);
             case "fish" -> suggestFishAdmin(tail);
+            case "afkzone" -> suggestAfkZoneAdmin(tail);
             default -> List.of();
         };
     }
@@ -1281,6 +1287,328 @@ public final class HellnahAdminCommand implements BasicCommand {
     }
 
     /*
+     * Manages AFK Zones, per-region IP limits, reward intervals, and custom rarity rewards (held item or console cmd).
+     */
+    private void handleAfkZoneAdmin(@NotNull CommandSender sender, @NotNull String[] args) {
+        AfkZoneManager azm = plugin.getAfkZoneManager();
+        if (args.length < 1) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    "Usage: " + MessageService.hl(MessageStatus.INFO,
+                            "/hellnah afkzone <wand | create <name> | delete <name> | list | info <name> | setinterval <name> <sec> | setiplimit <name> <max|-1> | setperm <name> <perm|none> | toggle <name> | addrewarditem <name> <rarity> [display...] | addrewardcmd <name> <rarity> <cmd...> | listrewards <name> [rarity] | removereward <name> <rarity> <index> | setweight <name> <rarity> <weight> | reload>"));
+            return;
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "wand" -> {
+                if (!(sender instanceof Player player)) {
+                    plugin.getMessageService().sendKey(sender, "general.only_players");
+                    return;
+                }
+                giveOrDrop(player, azm.createSelectionWand());
+                plugin.getMessageService().sendStatus(player, MessageStatus.SUCCESS,
+                        "Given " + MessageService.hl(MessageStatus.SUCCESS, "AFK Zone Selection Wand") + ".");
+            }
+            case "create" -> {
+                if (!(sender instanceof Player player)) {
+                    plugin.getMessageService().sendKey(sender, "general.only_players");
+                    return;
+                }
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone create <name>"));
+                    return;
+                }
+                AfkZoneRegion created = azm.createZoneFromSelection(player.getUniqueId(), args[1]);
+                if (created == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR,
+                            "Select Pos1 & Pos2 with /hellnah afkzone wand first, or zone name already exists.");
+                    return;
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Created AFK Zone " + MessageService.hl(MessageStatus.SUCCESS, created.getName())
+                                + " (interval=" + created.getRewardIntervalSeconds() + "s, ip-limit=" + created.getMaxAccountsPerIp()
+                                + ", blocks=" + created.volume() + ").");
+            }
+            case "delete", "remove" -> {
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone delete <name>"));
+                    return;
+                }
+                if (azm.deleteZone(args[1])) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                            "Deleted AFK Zone " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + ".");
+                } else {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "AFK Zone not found: " + args[1]);
+                }
+            }
+            case "list" -> {
+                Collection<AfkZoneRegion> all = azm.getAllZones();
+                if (all.isEmpty()) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.INFO, "No AFK Zones configured yet.");
+                    return;
+                }
+                StringBuilder sb = new StringBuilder("AFK Zones (" + all.size() + "):");
+                for (AfkZoneRegion z : all) {
+                    sb.append("<newline>- ").append(MessageService.hl(MessageStatus.INFO, z.getName()))
+                            .append(" [").append(z.isEnabled() ? "ON" : "OFF").append("] interval=")
+                            .append(z.getRewardIntervalSeconds()).append("s, ip-limit=").append(z.getMaxAccountsPerIp());
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO, sb.toString());
+            }
+            case "info" -> {
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone info <name>"));
+                    return;
+                }
+                AfkZoneRegion z = azm.getZone(args[1]);
+                if (z == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "AFK Zone not found: " + args[1]);
+                    return;
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                        "AFK Zone " + MessageService.hl(MessageStatus.INFO, z.getName())
+                                + "<newline>Enabled: " + z.isEnabled()
+                                + " | Interval: " + z.getRewardIntervalSeconds() + "s"
+                                + " | IP Limit: " + (z.getMaxAccountsPerIp() < 0 ? "Unlimited" : z.getMaxAccountsPerIp())
+                                + "<newline>Permission: " + (z.getRequiredPermission().isEmpty() ? "(none)" : z.getRequiredPermission())
+                                + "<newline>Region: " + z.getWorldName() + " (" + z.getMinX() + "," + z.getMinY() + "," + z.getMinZ()
+                                + " -> " + z.getMaxX() + "," + z.getMaxY() + "," + z.getMaxZ() + ")");
+            }
+            case "setinterval" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone setinterval <name> <seconds>"));
+                    return;
+                }
+                AfkZoneRegion z = azm.getZone(args[1]);
+                if (z == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "AFK Zone not found: " + args[1]);
+                    return;
+                }
+                int secs = Math.max(10, parseInt(args[2], 600));
+                z.setRewardIntervalSeconds(secs);
+                azm.save();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Set reward interval for " + MessageService.hl(MessageStatus.SUCCESS, z.getName()) + " to " + secs + "s.");
+            }
+            case "setiplimit" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone setiplimit <name> <max|-1>"));
+                    return;
+                }
+                AfkZoneRegion z = azm.getZone(args[1]);
+                if (z == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "AFK Zone not found: " + args[1]);
+                    return;
+                }
+                int limit = parseInt(args[2], 2);
+                z.setMaxAccountsPerIp(limit);
+                azm.save();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Set per-IP account limit for " + MessageService.hl(MessageStatus.SUCCESS, z.getName())
+                                + " to " + (limit < 0 ? "Unlimited" : limit) + ".");
+            }
+            case "setperm" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone setperm <name> <perm|none>"));
+                    return;
+                }
+                AfkZoneRegion z = azm.getZone(args[1]);
+                if (z == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "AFK Zone not found: " + args[1]);
+                    return;
+                }
+                String perm = args[2].equalsIgnoreCase("none") ? "" : args[2];
+                z.setRequiredPermission(perm);
+                azm.save();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Updated permission for " + MessageService.hl(MessageStatus.SUCCESS, z.getName())
+                                + " to " + (perm.isEmpty() ? "(none)" : perm) + ".");
+            }
+            case "toggle" -> {
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone toggle <name>"));
+                    return;
+                }
+                AfkZoneRegion z = azm.getZone(args[1]);
+                if (z == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "AFK Zone not found: " + args[1]);
+                    return;
+                }
+                z.setEnabled(!z.isEnabled());
+                azm.save();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "AFK Zone " + MessageService.hl(MessageStatus.SUCCESS, z.getName())
+                                + " is now " + (z.isEnabled() ? "ENABLED" : "DISABLED") + ".");
+            }
+            case "addrewarditem" -> {
+                if (!(sender instanceof Player player)) {
+                    plugin.getMessageService().sendKey(sender, "general.only_players");
+                    return;
+                }
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone addrewarditem <name> <rarity> [display...]"));
+                    return;
+                }
+                AfkZoneRegion z = azm.getZone(args[1]);
+                AfkZoneRarity rarity = AfkZoneRarity.fromName(args[2]);
+                if (z == null || rarity == null) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                ItemStack hand = player.getInventory().getItemInMainHand();
+                if (hand.getType().isAir()) {
+                    plugin.getMessageService().sendStatus(player, MessageStatus.WARNING, "Hold an item in your Main Hand to add as reward!");
+                    return;
+                }
+                String display = args.length >= 4 ? String.join(" ", Arrays.copyOfRange(args, 3, args.length)) : null;
+                azm.addHeldItemReward(z, rarity, hand.clone(), display);
+                plugin.getMessageService().sendStatus(player, MessageStatus.SUCCESS,
+                        "Added held item reward to " + MessageService.hl(MessageStatus.SUCCESS, z.getName())
+                                + " [" + rarity.getDisplayName() + "].");
+            }
+            case "addrewardcmd" -> {
+                if (args.length < 4) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone addrewardcmd <name> <rarity> <command...>"));
+                    return;
+                }
+                AfkZoneRegion z = azm.getZone(args[1]);
+                AfkZoneRarity rarity = AfkZoneRarity.fromName(args[2]);
+                if (z == null || rarity == null) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                String cmd = String.join(" ", Arrays.copyOfRange(args, 3, args.length));
+                azm.addCommandReward(z, rarity, cmd, null);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Added console command reward to " + MessageService.hl(MessageStatus.SUCCESS, z.getName())
+                                + " [" + rarity.getDisplayName() + "].");
+            }
+            case "listrewards" -> {
+                if (args.length < 2) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone listrewards <name> [rarity]"));
+                    return;
+                }
+                AfkZoneRegion z = azm.getZone(args[1]);
+                if (z == null) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "AFK Zone not found: " + args[1]);
+                    return;
+                }
+                AfkZoneRarity filter = args.length >= 3 ? AfkZoneRarity.fromName(args[2]) : null;
+                StringBuilder sb = new StringBuilder("Rewards for " + z.getName() + ":");
+                for (AfkZoneRarity r : AfkZoneRarity.values()) {
+                    if (filter != null && filter != r) {
+                        continue;
+                    }
+                    List<AfkZoneReward> list = z.getRewards(r);
+                    sb.append("<newline>").append(r.getColorTag()).append(r.getDisplayName()).append(r.getColorCloseTag())
+                            .append(" (weight=").append(z.getRarityWeight(r)).append("):");
+                    for (int i = 0; i < list.size(); i++) {
+                        sb.append("<newline>  #").append(i + 1).append(" ").append(TextUtil.escape(list.get(i).displayName()));
+                    }
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO, sb.toString());
+            }
+            case "removereward" -> {
+                if (args.length < 4) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone removereward <name> <rarity> <index>"));
+                    return;
+                }
+                AfkZoneRegion z = azm.getZone(args[1]);
+                AfkZoneRarity rarity = AfkZoneRarity.fromName(args[2]);
+                if (z == null || rarity == null) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                int idx = parseInt(args[3], -1);
+                if (azm.removeReward(z, rarity, idx)) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                            "Removed reward #" + idx + " from " + z.getName() + " [" + rarity.getDisplayName() + "].");
+                } else {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Invalid reward index: " + args[3]);
+                }
+            }
+            case "setweight" -> {
+                if (args.length < 4) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah afkzone setweight <name> <rarity> <weight>"));
+                    return;
+                }
+                AfkZoneRegion z = azm.getZone(args[1]);
+                AfkZoneRarity rarity = AfkZoneRarity.fromName(args[2]);
+                if (z == null || rarity == null) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                double w;
+                try {
+                    w = Double.parseDouble(args[3].trim());
+                } catch (NumberFormatException ex) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                z.setRarityWeight(rarity, w);
+                azm.save();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Set weight for " + z.getName() + " [" + rarity.getDisplayName() + "] to " + w + ".");
+            }
+            case "reload" -> {
+                azm.reload();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Reloaded " + MessageService.hl(MessageStatus.SUCCESS, "afkzone.yml") + ".");
+            }
+            default -> plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                    "Usage: " + MessageService.hl(MessageStatus.INFO,
+                            "/hellnah afkzone <wand|create|delete|list|info|setinterval|setiplimit|setperm|toggle|addrewarditem|addrewardcmd|listrewards|removereward|setweight|reload>"));
+        }
+    }
+
+    /*
+     * Provides tab completion for /hellnah afkzone administrative subcommands.
+     */
+    private @NotNull List<String> suggestAfkZoneAdmin(@NotNull String[] args) {
+        if (args.length <= 1) {
+            return filterPrefix(List.of("wand", "create", "delete", "list", "info", "setinterval", "setiplimit",
+                    "setperm", "toggle", "addrewarditem", "addrewardcmd", "listrewards", "removereward", "setweight", "reload"),
+                    args.length == 0 ? "" : args[0]);
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (args.length == 2 && !action.equals("wand") && !action.equals("list") && !action.equals("reload") && !action.equals("create")) {
+            String pfx = args[1].toLowerCase(Locale.ROOT);
+            return plugin.getAfkZoneManager().getAllZones().stream().map(AfkZoneRegion::getName)
+                    .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(pfx)).toList();
+        }
+        if (args.length == 3 && (action.equals("addrewarditem") || action.equals("addrewardcmd")
+                || action.equals("listrewards") || action.equals("removereward") || action.equals("setweight"))) {
+            String pfx = args[2].toLowerCase(Locale.ROOT);
+            List<String> rarities = new ArrayList<>();
+            for (AfkZoneRarity r : AfkZoneRarity.values()) {
+                String low = r.name().toLowerCase(Locale.ROOT);
+                if (low.startsWith(pfx)) {
+                    rarities.add(low);
+                }
+            }
+            return rarities;
+        }
+        if (args.length == 3 && action.equals("setinterval")) {
+            return List.of("300", "600", "900", "1200");
+        }
+        if (args.length == 3 && action.equals("setiplimit")) {
+            return List.of("-1", "1", "2", "3");
+        }
+        return List.of();
+    }
+
+    /*
      * Hot-reloads all HellnahCore YAML files, languages, catalogs, and refresh tasks.
      */
     private void handleReload(@NotNull CommandSender sender) {
@@ -1299,7 +1627,7 @@ public final class HellnahAdminCommand implements BasicCommand {
                 "<bold>HellnahCore Admin Commands:</bold><newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah createwarp|delwarp|listwarps|setwarmup") + "<newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|currency|eco|hnsaldo|shopboost|rtp|fly|homelimit") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|fish|reload"));
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|fish|afkzone|reload"));
     }
 
     /*

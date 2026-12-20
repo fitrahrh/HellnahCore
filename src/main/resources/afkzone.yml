@@ -1,0 +1,57 @@
+#
+# HellnahCore AFK Zone Configuration (AxAFKZone-inspired)
+# Zones, intervals, per-region IP limits, and rarity rewards can all be managed in-game via /hellnah afkzone.
+#
+enabled: true
+
+defaults:
+  reward-interval-seconds: 600
+  max-accounts-per-ip: 2
+
+#
+# Default 5-rarity reward template automatically applied when creating a new AFK Zone in-game.
+# Each reward supports money, level-exp, console command (%player%), and/or Base64 held item (item-b64).
+#
+default-template:
+  COMMON:
+    weight: 55.0
+    rewards:
+      - display: "$250 + 15 Level EXP"
+        money: 250.0
+        level-exp: 15
+      - display: "4x Iron Ingot"
+        command: "give %player% iron_ingot 4"
+  UNCOMMON:
+    weight: 25.0
+    rewards:
+      - display: "$600 + 35 Level EXP"
+        money: 600.0
+        level-exp: 35
+      - display: "4x Gold Ingot"
+        command: "give %player% gold_ingot 4"
+  RARE:
+    weight: 13.0
+    rewards:
+      - display: "$1,500 + 75 Level EXP"
+        money: 1500.0
+        level-exp: 75
+      - display: "2x Diamond"
+        command: "give %player% diamond 2"
+  EPIC:
+    weight: 5.5
+    rewards:
+      - display: "$3,500 + 150 Level EXP"
+        money: 3500.0
+        level-exp: 150
+      - display: "1x Common Random Book"
+        command: "hellnah enchant giverandombook %player% common 1"
+  LEGENDARY:
+    weight: 1.5
+    rewards:
+      - display: "$8,000 + 300 Level EXP"
+        money: 8000.0
+        level-exp: 300
+      - display: "1x Rare Random Book"
+        command: "hellnah enchant giverandombook %player% rare 1"
+
+zones: {}

@@ -225,6 +225,8 @@ public final class PlaceholderAPIHook extends PlaceholderExpansion {
             case "hnsaldo", "hn_saldo" -> String.valueOf(resolveHnSaldo(player.getUniqueId()));
             case "hnsaldo_formatted", "hn_saldo_formatted" -> PlayerPointsBridge.formatPoints(resolveHnSaldo(player.getUniqueId()));
             case "hnsaldo_shorthand", "hn_saldo_shorthand" -> PlayerPointsBridge.formatShorthand(resolveHnSaldo(player.getUniqueId()));
+            case "afkzone_time" -> plugin.getAfkZoneManager().getRemainingTimeFormatted(player.getUniqueId());
+            case "afkzone_inzone" -> String.valueOf(plugin.getAfkZoneManager().isInAfkZone(player.getUniqueId()));
             case "daily_streak" -> String.valueOf(plugin.getDailyRewardManager().getEffectiveStreak(player.getUniqueId()));
             case "daily_claimed_month" -> String.valueOf(plugin.getDailyRewardManager().getPlayerData(player.getUniqueId()).getClaimedDays().size());
             case "daily_claimed_today" -> String.valueOf(plugin.getDailyRewardManager().hasClaimedToday(player.getUniqueId()));

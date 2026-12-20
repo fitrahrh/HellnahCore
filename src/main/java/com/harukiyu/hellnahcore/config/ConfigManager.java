@@ -52,6 +52,7 @@ public final class ConfigManager {
         ensureResource("playerpoints.yml");
         ensureResource("bounty.yml");
         ensureResource("fishing.yml");
+        ensureResource("afkzone.yml");
 
         this.commandProtectionConfig = new CommandProtectionConfig(new File(plugin.getDataFolder(), "command-protection.yml"));
     }
