@@ -1,9 +1,10 @@
 ﻿#
 # HellnahCore Shop Category Catalog
 #
-name: Eksplorasi & Petualangan
+name: "Adventuring & Exploration"
 icon: COMPASS
-description: 'Barang petualang, dekorasi, pewarna, dan musik (Profesi: Explorer)'
+description: "Exploration gear, decor, dyes, and music discs"
+description-id: "Barang petualang, dekorasi, pewarna, dan piringan musik"
 items:
   compass:
     material: COMPASS

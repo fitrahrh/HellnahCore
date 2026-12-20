@@ -95,12 +95,14 @@ public final class CustomEnchantManager {
         UPGRADE_REQUIRED,
         INCOMPATIBLE_TARGET,
         NO_QUOTA_LEFT,
-        ALREADY_MAX_LEVEL
+        ALREADY_MAX_LEVEL,
+        USE_BLACKSMITH_UPGRADE
     }
 
     private final HellnahCore plugin;
     private final DatabaseManager db;
     private final Map<Integer, UpgradeStep> upgradeSteps = new LinkedHashMap<>();
+    private final Map<Integer, UpgradeStep> enchantUpgradeSteps = new LinkedHashMap<>();
     private final Map<EnchantGroup, ForgeTierConfig> tierForgeConfigs = new LinkedHashMap<>();
     private final Map<UUID, List<ForgeEnchantOrder>> activeQueues = new ConcurrentHashMap<>();
 
@@ -141,6 +143,13 @@ public final class CustomEnchantManager {
             upgradeSteps.put(lvl, step);
         }
 
+        enchantUpgradeSteps.clear();
+        ConfigurationSection ceStepsSec = yaml.getConfigurationSection("enchant-upgrade.steps");
+        for (int lvl = 2; lvl <= 6; lvl++) {
+            ConfigurationSection sec = ceStepsSec != null ? ceStepsSec.getConfigurationSection(String.valueOf(lvl)) : null;
+            enchantUpgradeSteps.put(lvl, parseEnchantUpgradeStep(lvl, sec));
+        }
+
         tierForgeConfigs.clear();
         ConfigurationSection tiersSec = yaml.getConfigurationSection("blacksmith.tiers");
         for (EnchantGroup group : EnchantGroup.values()) {
@@ -172,6 +181,15 @@ public final class CustomEnchantManager {
     public @NotNull UpgradeStep getUpgradeStep(int targetLevel) {
         int clamped = Math.max(1, Math.min(CustomEnchantData.MAX_UPGRADE_LEVEL, targetLevel));
         return upgradeSteps.getOrDefault(clamped, parseUpgradeStep(clamped, null));
+    }
+
+    /*
+     * Returns the sequential Custom Enchantment level upgrade step for a target level (2..maxLevel).
+     */
+    public @NotNull UpgradeStep getEnchantUpgradeStep(int targetLevel) {
+        int clamped = Math.max(2, Math.min(6, targetLevel));
+        UpgradeStep base = enchantUpgradeSteps.getOrDefault(clamped, parseEnchantUpgradeStep(clamped, null));
+        return new UpgradeStep(targetLevel, base.chancePercent(), base.moneyCost(), base.expLevels(), base.material(), base.materialAmount());
     }
 
     /*
@@ -563,13 +581,10 @@ public final class CustomEnchantManager {
             if (existingLvl >= type.getMaxLevel()) {
                 return ApplyBookResult.ALREADY_MAX_LEVEL;
             }
-            int nextLvl = (existingLvl.equals(book.level()))
-                    ? Math.min(type.getMaxLevel(), existingLvl + 1)
-                    : Math.max(existingLvl, book.level());
-            if (nextLvl <= existingLvl) {
-                return ApplyBookResult.ALREADY_MAX_LEVEL;
+            if (book.level() <= existingLvl) {
+                return ApplyBookResult.USE_BLACKSMITH_UPGRADE;
             }
-            current.put(type, nextLvl);
+            current.put(type, Math.min(type.getMaxLevel(), book.level()));
             CustomEnchantData.setEnchants(targetItem, current);
             return ApplyBookResult.UPGRADED;
         }
@@ -580,6 +595,70 @@ public final class CustomEnchantManager {
         current.put(type, Math.min(type.getMaxLevel(), book.level()));
         CustomEnchantData.setEnchants(targetItem, current);
         return ApplyBookResult.SUCCESS;
+    }
+
+    /*
+     * Attempts to upgrade the Custom Enchantment Book held in the player's Main Hand strictly by +1 level
+     * (I -> II -> III...) using vanilla materials, money, and EXP.
+     * Failures safely consume only the materials and costs without destroying or downgrading the book.
+     */
+    public @NotNull ActionFeedback attemptBookLevelUpgrade(@NotNull Player player) {
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        CustomEnchantData.EnchantBookPayload book = CustomEnchantData.getEnchantBook(hand);
+        if (book == null) {
+            return new ActionFeedback(false, lm("dialog.enchant_fb_hold_book", player));
+        }
+        CustomEnchantType type = book.type();
+        int curLvl = book.level();
+        String coloredName = type.getGroup().getColorTag() + type.getDisplayName() + type.getGroup().getColorCloseTag();
+        if (curLvl >= type.getMaxLevel()) {
+            return new ActionFeedback(false, lm("dialog.enchant_ce_upgrade_maxed", player)
+                    .replace("<enchant>", coloredName)
+                    .replace("<max>", CustomEnchantData.toRoman(type.getMaxLevel())));
+        }
+
+        int targetLvl = curLvl + 1;
+        UpgradeStep step = getEnchantUpgradeStep(targetLvl);
+        CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
+        if (step.moneyCost() > 0.0 && !plugin.getEconomyManager().has(player.getUniqueId(), primary.id(), step.moneyCost())) {
+            return new ActionFeedback(false, lm("dialog.enchant_fb_need_money", player)
+                    .replace("<money>", primary.format(step.moneyCost())));
+        }
+        if (player.getLevel() < step.expLevels()) {
+            return new ActionFeedback(false, lm("dialog.enchant_fb_need_exp", player)
+                    .replace("<exp>", String.valueOf(step.expLevels())));
+        }
+        if (countVanillaMaterial(player, step.material()) < step.materialAmount()) {
+            return new ActionFeedback(false, lm("dialog.enchant_fb_need_material", player)
+                    .replace("<amount>", String.valueOf(step.materialAmount()))
+                    .replace("<material>", formatMaterialDisplay(step.material())));
+        }
+
+        if (step.moneyCost() > 0.0) {
+            plugin.getEconomyManager().withdraw(player.getUniqueId(), player.getName(), primary.id(), step.moneyCost());
+        }
+        if (step.expLevels() > 0) {
+            player.setLevel(Math.max(0, player.getLevel() - step.expLevels()));
+        }
+        consumeVanillaMaterial(player, step.material(), step.materialAmount());
+
+        boolean success = ThreadLocalRandom.current().nextInt(100) < step.chancePercent();
+        if (success) {
+            ItemStack upgraded = CustomEnchantData.createEnchantBook(type, targetLvl);
+            player.getInventory().setItemInMainHand(upgraded);
+            plugin.getWorthDisplayManager().refreshInventory(player);
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.25f);
+            player.getWorld().spawnParticle(Particle.ENCHANT, player.getLocation().add(0, 1.1, 0), 25, 0.4, 0.4, 0.4, 0.2);
+            return new ActionFeedback(true, lm("dialog.enchant_fb_ce_upgrade_success", player)
+                    .replace("<enchant>", coloredName)
+                    .replace("<level>", CustomEnchantData.toRoman(targetLvl)));
+        }
+
+        plugin.getWorthDisplayManager().refreshInventory(player);
+        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.85f, 0.9f);
+        player.getWorld().spawnParticle(Particle.SMOKE, player.getLocation().add(0, 1.0, 0), 14, 0.35, 0.35, 0.35, 0.03);
+        return new ActionFeedback(false, lm("dialog.enchant_fb_ce_upgrade_fail", player)
+                .replace("<enchant>", coloredName));
     }
 
     /*
@@ -642,6 +721,33 @@ public final class CustomEnchantManager {
      * Flushes any pending state cleanly during plugin shutdown.
      */
     public void shutdown() {
+    }
+
+    /*
+     * Parses a configured enchant-level upgrade step entry with balanced default fallbacks.
+     */
+    private static @NotNull UpgradeStep parseEnchantUpgradeStep(int lvl, @Nullable ConfigurationSection sec) {
+        if (sec != null) {
+            Material mat = Material.matchMaterial(Objects.requireNonNullElse(sec.getString("material"), "LAPIS_LAZULI").trim().toUpperCase(Locale.ROOT));
+            if (mat == null || mat.isAir()) {
+                mat = Material.LAPIS_LAZULI;
+            }
+            return new UpgradeStep(
+                    lvl,
+                    Math.max(1, Math.min(100, sec.getInt("chance-percent", 50))),
+                    Math.max(0.0, sec.getDouble("money", 1500.0 * lvl)),
+                    Math.max(0, sec.getInt("exp-levels", lvl * 5)),
+                    mat,
+                    Math.max(1, sec.getInt("amount", 4))
+            );
+        }
+        return switch (lvl) {
+            case 2 -> new UpgradeStep(2, 75, 1500.0, 5, Material.LAPIS_LAZULI, 8);
+            case 3 -> new UpgradeStep(3, 60, 3000.0, 10, Material.AMETHYST_SHARD, 8);
+            case 4 -> new UpgradeStep(4, 45, 6000.0, 15, Material.DIAMOND, 4);
+            case 5 -> new UpgradeStep(5, 30, 10000.0, 20, Material.ECHO_SHARD, 2);
+            default -> new UpgradeStep(lvl, 20, 15000.0, 25, Material.NETHERITE_SCRAP, 1);
+        };
     }
 
     /*

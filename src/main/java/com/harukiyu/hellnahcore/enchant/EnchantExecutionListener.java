@@ -3,6 +3,7 @@ package com.harukiyu.hellnahcore.enchant;
 import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantType.EnchantLevelSpec;
+import com.harukiyu.hellnahcore.message.MessageStatus;
 import com.harukiyu.hellnahcore.util.TextUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -89,6 +90,7 @@ public final class EnchantExecutionListener implements Listener {
 
     private static final NamespacedKey KEY_OVERLOAD_HP = new NamespacedKey("hellnahcore", "overload_hp");
     private static final NamespacedKey KEY_PROJ_ENCHANTS = new NamespacedKey("hellnahcore", "proj_enchants");
+    private static final NamespacedKey KEY_PROJ_UPGRADE_BONUS = new NamespacedKey("hellnahcore", "proj_upgrade_bonus");
     private static final Pattern RANDOM_NUM_PATTERN = Pattern.compile("<random number>(-?\\d+)-(-?\\d+)</random number>");
     private static final Pattern WAIT_PATTERN = Pattern.compile("^WAIT:(\\d+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern AOE_PATTERN = Pattern.compile("@Aoe\\{([^}]+)}", Pattern.CASE_INSENSITIVE);
@@ -251,6 +253,11 @@ public final class EnchantExecutionListener implements Listener {
             case ALREADY_MAX_LEVEL -> {
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
                 plugin.getMessageService().sendKey(player, "enchant.apply_max_level",
+                        Placeholder.unparsed("enchant", book.type().getDisplayName()));
+            }
+            case USE_BLACKSMITH_UPGRADE -> {
+                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
+                plugin.getMessageService().sendKey(player, "enchant.use_blacksmith_upgrade",
                         Placeholder.unparsed("enchant", book.type().getDisplayName()));
             }
         }
@@ -479,7 +486,8 @@ public final class EnchantExecutionListener implements Listener {
         Projectile proj = event.getEntity();
         if (proj.getShooter() instanceof Player shooter) {
             ItemStack hand = shooter.getInventory().getItemInMainHand();
-            if (!CustomEnchantData.getEnchants(hand).isEmpty()) {
+            if (!CustomEnchantData.getEnchants(hand).isEmpty()
+                    || CustomEnchantData.getWeaponDamageBonusPercent(hand) > 0) {
                 stampProjectile(proj, hand);
             }
         }
@@ -506,6 +514,12 @@ public final class EnchantExecutionListener implements Listener {
 
         if (attackerPlayer != null) {
             updateCombo(attackerPlayer, victim);
+            int upgradeDamageBonusPct = projectile != null
+                    ? readProjectileUpgradeBonus(projectile)
+                    : CustomEnchantData.getWeaponDamageBonusPercent(attackerPlayer.getInventory().getItemInMainHand());
+            if (upgradeDamageBonusPct > 0) {
+                event.setDamage(event.getDamage() * (1.0 + (upgradeDamageBonusPct / 100.0)));
+            }
             Map<CustomEnchantType, Integer> weaponEnchants = projectile != null
                     ? readProjectileEnchants(projectile)
                     : CustomEnchantData.getEnchants(attackerPlayer.getInventory().getItemInMainHand());
@@ -756,6 +770,12 @@ public final class EnchantExecutionListener implements Listener {
         if (event.getHand() != EquipmentSlot.HAND || hand == null || hand.getType().isAir()) {
             return;
         }
+        EnchantGroup randomGroup = CustomEnchantData.getRandomBookGroup(hand);
+        if (randomGroup != null) {
+            event.setCancelled(true);
+            openRandomBook(player, hand, randomGroup);
+            return;
+        }
         Map<CustomEnchantType, Integer> enchants = CustomEnchantData.getEnchants(hand);
         if (enchants.isEmpty()) {
             return;
@@ -767,6 +787,52 @@ public final class EnchantExecutionListener implements Listener {
                 tryTriggerEnchant(e.getKey(), e.getValue(), ctx);
             }
         }
+    }
+
+    /*
+     * Opens a held Random Enchantment Book Firework Star, rolling a random enchantment and level
+     * within that rarity group and granting the physical Custom Enchantment Book with cosmetics.
+     */
+    private void openRandomBook(@NotNull Player player, @NotNull ItemStack hand, @NotNull EnchantGroup group) {
+        List<CustomEnchantType> pool = new ArrayList<>();
+        for (CustomEnchantType type : CustomEnchantType.values()) {
+            if (type.getGroup() == group) {
+                pool.add(type);
+            }
+        }
+        if (pool.isEmpty()) {
+            return;
+        }
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
+        CustomEnchantType chosen = pool.get(rng.nextInt(pool.size()));
+        int rolledLevel = 1;
+
+        if (hand.getAmount() <= 1) {
+            player.getInventory().setItemInMainHand(null);
+        } else {
+            hand.setAmount(hand.getAmount() - 1);
+            player.getInventory().setItemInMainHand(hand);
+        }
+
+        ItemStack book = CustomEnchantData.createEnchantBook(chosen, rolledLevel);
+        Map<Integer, ItemStack> overflow = player.getInventory().addItem(book);
+        for (ItemStack extra : overflow.values()) {
+            if (extra != null && !extra.getType().isAir()) {
+                player.getWorld().dropItemNaturally(player.getLocation(), extra);
+            }
+        }
+        plugin.getWorthDisplayManager().refreshInventory(player);
+
+        player.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.1, 0), 18, 0.45, 0.45, 0.45, 0.05);
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.15f);
+
+        boolean id = plugin.getLanguageManager().getEffectiveLanguage(player).code().toLowerCase(Locale.ROOT).startsWith("id");
+        String bookName = group.getColorTag() + chosen.getDisplayName() + " " + CustomEnchantData.toRoman(rolledLevel)
+                + group.getColorCloseTag();
+        String msg = id
+                ? "Kamu membuka Random Book dan mendapatkan " + bookName + "!"
+                : "You opened a Random Book and received " + bookName + "!";
+        plugin.getMessageService().sendStatus(player, MessageStatus.SUCCESS, msg);
     }
 
     /*
@@ -1800,11 +1866,23 @@ public final class EnchantExecutionListener implements Listener {
     }
 
     /*
-     * Stamps Custom Enchantments onto projectile PDC on bow shoot or trident throw.
+     * Reads serialized weapon upgrade bonus damage percentage stored on launched projectiles.
+     */
+    private static int readProjectileUpgradeBonus(@NotNull Projectile proj) {
+        Integer bonus = proj.getPersistentDataContainer().get(KEY_PROJ_UPGRADE_BONUS, PersistentDataType.INTEGER);
+        return bonus != null ? Math.max(0, bonus) : 0;
+    }
+
+    /*
+     * Stamps Custom Enchantments and weapon upgrade bonus damage onto projectile PDC on launch.
      */
     private static void stampProjectile(@NotNull Entity projectile, @Nullable ItemStack weapon) {
         if (weapon == null) {
             return;
+        }
+        int upgradeBonusPct = CustomEnchantData.getWeaponDamageBonusPercent(weapon);
+        if (upgradeBonusPct > 0) {
+            projectile.getPersistentDataContainer().set(KEY_PROJ_UPGRADE_BONUS, PersistentDataType.INTEGER, upgradeBonusPct);
         }
         Map<CustomEnchantType, Integer> enchants = CustomEnchantData.getEnchants(weapon);
         if (enchants.isEmpty()) {

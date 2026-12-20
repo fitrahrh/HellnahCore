@@ -1,9 +1,10 @@
 ﻿#
 # HellnahCore Shop Category Catalog
 #
-name: "Perburuan & Monster"
+name: "Mob Drops & Hunting"
 icon: "BOW"
-description: "Rampasan berburu dan drop monster (Profesi: Hunter)"
+description: "Hunting spoils and hostile monster loot"
+description-id: "Rampasan berburu dan drop monster"
 
 items:
   rotten_flesh:

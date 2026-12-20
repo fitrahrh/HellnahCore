@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /*
  * Dual-platform Survival Shop interface using Paper Native Dialog API (Java)
@@ -34,7 +35,7 @@ import java.util.List;
  */
 public final class ShopDialogMenu {
 
-    private static final int ITEMS_PER_PAGE = 20;
+    private static final int ITEMS_PER_PAGE = 12;
 
     private final HellnahCore plugin;
 
@@ -75,11 +76,12 @@ public final class ShopDialogMenu {
                 Placeholder.unparsed("balance", primary.format(bal)),
                 Placeholder.unparsed("boost", ShopBoostManager.formatMult(boost)));
 
+        boolean id = isIndonesian(player);
         List<ActionButton> buttons = new ArrayList<>();
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.COMPASS,
                         Component.text("Search Items", NamedTextColor.AQUA)))
                 .width(180)
-                .tooltip(Component.text("Search across all shop categories", NamedTextColor.GRAY))
+                .tooltip(Component.text(id ? "Cari item di seluruh kategori toko" : "Search across all shop categories", NamedTextColor.GRAY))
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
                         String query = view.getText("search_query");
@@ -95,7 +97,7 @@ public final class ShopDialogMenu {
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.GOLD_INGOT,
                         Component.text("Sell All Inventory", NamedTextColor.GREEN)))
                 .width(180)
-                .tooltip(Component.text("Sell all sellable items in your inventory", NamedTextColor.GRAY))
+                .tooltip(Component.text(id ? "Jual semua item yang bisa dijual di inventaris" : "Sell all sellable items in your inventory", NamedTextColor.GRAY))
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
                         plugin.getShopManager().sellAll(p);
@@ -107,8 +109,9 @@ public final class ShopDialogMenu {
         for (ShopCategory cat : plugin.getShopManager().getCategories()) {
             Material icon = Material.matchMaterial(cat.icon());
             Component label = SpriteResolver.createButtonLabel(player, icon != null ? icon : Material.CHEST,
-                    Component.text(cat.name(), NamedTextColor.WHITE));
-            Component tip = Component.text(cat.description().isEmpty() ? (cat.items().size() + " items") : cat.description(),
+                    Component.text(cat.getEnglishName(), NamedTextColor.WHITE));
+            String localizedDesc = cat.getLocalizedDescription(id);
+            Component tip = Component.text(localizedDesc.isEmpty() ? (cat.items().size() + " items") : localizedDesc,
                     NamedTextColor.GRAY);
             buttons.add(ActionButton.builder(label)
                     .width(180)
@@ -137,9 +140,10 @@ public final class ShopDialogMenu {
     }
 
     /*
-     * Opens a paginated 5-column (70px each = 350px <= 420px) Java Dialog item grid for a category.
+     * Opens a paginated Java Dialog item grid with sprite + item name labels and auto-fitted column widths.
      */
     private void openJavaCategory(@NotNull Player player, @NotNull ShopCategory category, int page) {
+        boolean id = isIndonesian(player);
         List<ShopItem> items = category.items();
         int totalPages = Math.max(1, (int) Math.ceil(items.size() / (double) ITEMS_PER_PAGE));
         int safePage = Math.max(0, Math.min(page, totalPages - 1));
@@ -151,24 +155,42 @@ public final class ShopDialogMenu {
             cur = plugin.getEconomyManager().getPrimaryCurrency();
         }
         double boost = plugin.getShopBoostManager().getEffectiveMultiplier(player.getUniqueId(), category.id());
-        String bodyMini = "<gray>" + TextUtil.escape(category.description()) + "</gray>\n"
-                + "<gray>Page <white>" + (safePage + 1) + "/" + totalPages + "</white>"
+        String pageLabel = id ? "Halaman" : "Page";
+        String bodyMini = "<gray>" + TextUtil.escape(category.getLocalizedDescription(id)) + "</gray>\n"
+                + "<gray>" + pageLabel + " <white>" + (safePage + 1) + "/" + totalPages + "</white>"
                 + " - Sell Boost: <yellow>" + ShopBoostManager.formatMult(boost) + "x</yellow></gray>";
+
+        int maxNameLen = 0;
+        for (int i = start; i < end; i++) {
+            maxNameLen = Math.max(maxNameLen, items.get(i).name().length());
+        }
+        int columns = maxNameLen <= 14 ? 3 : 2;
+        int btnWidth = columns == 3
+                ? Math.max(115, Math.min(138, maxNameLen * 7 + 38))
+                : Math.max(155, Math.min(200, maxNameLen * 7 + 42));
 
         List<ActionButton> buttons = new ArrayList<>();
         for (int i = start; i < end; i++) {
             ShopItem item = items.get(i);
-            String buyText = item.canBuy() ? "Buy: " + cur.format(item.buyPrice()) : "Buy: N/A";
+            String buyPrefix = id ? "Beli: " : "Buy: ";
+            String sellPrefix = id ? "Jual: " : "Sell: ";
+            String buyText = item.canBuy() ? buyPrefix + cur.format(item.buyPrice()) : buyPrefix + "N/A";
             double effSell = plugin.getShopManager().getEffectiveSellPrice(player, item);
-            String sellText = item.canSell() ? "Sell: " + cur.format(effSell) : "Sell: N/A";
+            String sellText = item.canSell() ? sellPrefix + cur.format(effSell) : sellPrefix + "N/A";
 
-            Component tip = TextUtil.parse("<white>" + TextUtil.escape(item.name()) + "</white>\n"
-                    + "<green>" + buyText + "</green>\n<yellow>" + sellText + "</yellow>\n"
-                    + "<gray>" + TextUtil.escape(item.description()) + "</gray>");
+            StringBuilder tipBuilder = new StringBuilder();
+            tipBuilder.append("<white>").append(TextUtil.escape(item.name())).append("</white>\n")
+                    .append("<green>").append(buyText).append("</green>\n")
+                    .append("<yellow>").append(sellText).append("</yellow>");
+            if (id && !item.description().isBlank()) {
+                tipBuilder.append("\n<gray>").append(TextUtil.escape(item.description())).append("</gray>");
+            }
+            Component tip = TextUtil.parse(tipBuilder.toString());
 
-            Component label = SpriteResolver.renderItemSprite(player, item.material());
+            Component label = SpriteResolver.createButtonLabel(player, item.material(),
+                    Component.text(item.name(), NamedTextColor.WHITE));
             buttons.add(ActionButton.builder(label)
-                    .width(70)
+                    .width(btnWidth)
                     .tooltip(tip)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
@@ -179,8 +201,8 @@ public final class ShopDialogMenu {
         }
 
         if (safePage > 0) {
-            buttons.add(ActionButton.builder(Component.text("Prev", NamedTextColor.WHITE))
-                    .width(70)
+            buttons.add(ActionButton.builder(Component.text(id ? "Sebelumnya" : "Prev", NamedTextColor.WHITE))
+                    .width(btnWidth)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
                             openJavaCategory(p, category, safePage - 1);
@@ -189,8 +211,8 @@ public final class ShopDialogMenu {
                     .build());
         }
         if (safePage + 1 < totalPages) {
-            buttons.add(ActionButton.builder(Component.text("Next", NamedTextColor.WHITE))
-                    .width(70)
+            buttons.add(ActionButton.builder(Component.text(id ? "Berikutnya" : "Next", NamedTextColor.WHITE))
+                    .width(btnWidth)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
                             openJavaCategory(p, category, safePage + 1);
@@ -198,17 +220,17 @@ public final class ShopDialogMenu {
                     }, DialogButtons.CALLBACK_OPTIONS))
                     .build());
         }
-        buttons.add(DialogButtons.backButton(plugin, player, 70, () -> openJavaMain(player)));
+        buttons.add(DialogButtons.backButton(plugin, player, btnWidth, () -> openJavaMain(player)));
 
-        DialogBase base = DialogBase.builder(Component.text(category.name(), NamedTextColor.WHITE))
+        DialogBase base = DialogBase.builder(Component.text(category.getEnglishName(), NamedTextColor.WHITE))
                 .canCloseWithEscape(true)
                 .pause(false)
                 .afterAction(DialogBase.DialogAfterAction.NONE)
                 .body(List.of(DialogBody.plainMessage(TextUtil.parse(bodyMini))))
                 .build();
 
-        ActionButton close = DialogButtons.closeButton(plugin, player, 140);
-        Dialog dialog = Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons, close, 5)));
+        ActionButton close = DialogButtons.closeButton(plugin, player, 160);
+        Dialog dialog = Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons, close, columns)));
         player.showDialog(dialog);
     }
 
@@ -382,7 +404,7 @@ public final class ShopDialogMenu {
 
         for (ShopCategory cat : cats) {
             Material mat = Material.matchMaterial(cat.icon());
-            fb.button(BedrockColorUtil.sanitizeButtonText(cat.name()),
+            fb.button(BedrockColorUtil.sanitizeButtonText(cat.getEnglishName()),
                     FormImage.Type.URL, BedrockColorUtil.materialTexture(mat));
         }
 
@@ -429,7 +451,7 @@ public final class ShopDialogMenu {
      * Opens a Bedrock SimpleForm listing all items inside a category.
      */
     private void openBedrockCategory(@NotNull Player player, @NotNull ShopCategory category) {
-        openBedrockItemList(player, category.name(), category.items(), () -> openBedrockMain(player));
+        openBedrockItemList(player, category.getEnglishName(), category.items(), () -> openBedrockMain(player));
     }
 
     /*
@@ -512,6 +534,13 @@ public final class ShopDialogMenu {
                 })
                 .build();
         BedrockFormHook.sendForm(player, form);
+    }
+
+    /*
+     * Checks whether the player uses Indonesian localization.
+     */
+    private boolean isIndonesian(@NotNull Player player) {
+        return plugin.getLanguageManager().getEffectiveLanguage(player).code().toLowerCase(Locale.ROOT).startsWith("id");
     }
 
     /*

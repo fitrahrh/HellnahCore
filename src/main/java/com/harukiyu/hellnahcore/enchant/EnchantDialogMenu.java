@@ -141,6 +141,17 @@ public final class EnchantDialogMenu {
                 }, DialogButtons.CALLBACK_OPTIONS))
                 .build());
 
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.ENCHANTED_BOOK,
+                        Component.text(lm("dialog.enchant_btn_upgrade_ce", player), NamedTextColor.WHITE)))
+                .width(MAIN_BTN_WIDTH)
+                .tooltip(TextUtil.parse(lm("dialog.enchant_tip_upgrade_ce", player)))
+                .action(DialogAction.customClick((v, a) -> {
+                    if (a instanceof Player p) {
+                        openBookUpgradeMenu(p, null);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
         buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.GRINDSTONE,
                         Component.text(lm("dialog.enchant_btn_extract", player), NamedTextColor.WHITE)))
                 .width(MAIN_BTN_WIDTH)
@@ -206,6 +217,8 @@ public final class EnchantDialogMenu {
                         FormImage.Type.PATH, "textures/blocks/enchanting_table_top.png")
                 .button(BedrockColorUtil.sanitizeButtonText(queuePlain),
                         FormImage.Type.PATH, "textures/blocks/furnace_front_on.png")
+                .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.enchant_btn_upgrade_ce", player)),
+                        FormImage.Type.PATH, "textures/items/book_enchanted.png")
                 .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.enchant_btn_extract", player)),
                         FormImage.Type.PATH, "textures/blocks/grindstone_side.png")
                 .button(BedrockColorUtil.sanitizeButtonText(lm("dialog.close", player)))
@@ -215,7 +228,8 @@ public final class EnchantDialogMenu {
                         case 0 -> openUpgradeMenu(player, null);
                         case 1 -> openCraftCategoriesMenu(player, null);
                         case 2 -> openQueueMenu(player, null);
-                        case 3 -> openExtractMenu(player, null);
+                        case 3 -> openBookUpgradeMenu(player, null);
+                        case 4 -> openExtractMenu(player, null);
                         default -> BedrockFormHook.forceCloseScreen(player);
                     }
                 })
@@ -692,7 +706,18 @@ public final class EnchantDialogMenu {
             String tip = lm("dialog.enchant_tip_extract_btn", player)
                     .replace("<book>", type.getDisplayName() + " " + CustomEnchantData.toRoman(level))
                     .replace("<cost>", costStr);
-            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.GRINDSTONE, TextUtil.parse(label)))
+            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.ENCHANTED_BOOK,
+                        Component.text(lm("dialog.enchant_btn_upgrade_ce", player), NamedTextColor.WHITE)))
+                .width(MAIN_BTN_WIDTH)
+                .tooltip(TextUtil.parse(lm("dialog.enchant_tip_upgrade_ce", player)))
+                .action(DialogAction.customClick((v, a) -> {
+                    if (a instanceof Player p) {
+                        openBookUpgradeMenu(p, null);
+                    }
+                }, DialogButtons.CALLBACK_OPTIONS))
+                .build());
+
+        buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.GRINDSTONE, TextUtil.parse(label)))
                     .width(ITEM_BTN_WIDTH)
                     .tooltip(TextUtil.parse(tip))
                     .action(DialogAction.customClick((v, a) -> {
@@ -716,6 +741,99 @@ public final class EnchantDialogMenu {
                 b.empty().base(base).type(DialogType.notice(back));
             } else {
                 b.empty().base(base).type(DialogType.multiAction(buttons, back, 2));
+            }
+        }));
+    }
+
+    /*
+     * Opens the sequential Custom Enchantment Book Level Upgrade screen for the book held in Main Hand.
+     */
+    private void openBookUpgradeMenu(@NotNull Player player, @Nullable ActionFeedback feedback) {
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        CustomEnchantData.EnchantBookPayload book = CustomEnchantData.getEnchantBook(hand);
+        CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
+
+        StringBuilder body = new StringBuilder();
+        appendFeedback(body, feedback);
+
+        boolean canUpgrade = false;
+        if (book == null) {
+            body.append(lm("dialog.enchant_fb_hold_book", player));
+        } else {
+            CustomEnchantType type = book.type();
+            int curLvl = book.level();
+            String coloredName = type.getGroup().getColorTag() + type.getDisplayName() + type.getGroup().getColorCloseTag();
+            if (curLvl >= type.getMaxLevel()) {
+                body.append(lm("dialog.enchant_ce_upgrade_maxed", player)
+                        .replace("<enchant>", coloredName)
+                        .replace("<max>", CustomEnchantData.toRoman(type.getMaxLevel())));
+            } else {
+                canUpgrade = true;
+                int nextLvl = curLvl + 1;
+                UpgradeStep step = manager.getEnchantUpgradeStep(nextLvl);
+                int matOwned = CustomEnchantManager.countVanillaMaterial(player, step.material());
+                body.append(lm("dialog.enchant_ce_upgrade_details", player)
+                        .replace("<enchant>", coloredName)
+                        .replace("<cur>", CustomEnchantData.toRoman(curLvl))
+                        .replace("<next>", CustomEnchantData.toRoman(nextLvl))
+                        .replace("<chance>", step.chancePercent() + "%")
+                        .replace("<mat_owned>", String.valueOf(matOwned))
+                        .replace("<mat_need>", String.valueOf(step.materialAmount()))
+                        .replace("<material>", CustomEnchantManager.formatMaterialDisplay(step.material()))
+                        .replace("<money>", primary.format(step.moneyCost()))
+                        .replace("<exp>", String.valueOf(step.expLevels())));
+            }
+        }
+
+        if (BedrockFormHook.isBedrockPlayer(player)) {
+            SimpleForm.Builder fb = SimpleForm.builder()
+                    .title(BedrockColorUtil.sanitizeTitleText(lm("dialog.enchant_ce_upgrade_title", player)))
+                    .content(BedrockColorUtil.sanitizeBodyText(body.toString()));
+            if (canUpgrade) {
+                fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.enchant_btn_do_ce_upgrade", player)),
+                        FormImage.Type.PATH, "textures/items/book_enchanted.png");
+            }
+            fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.back", player)));
+            final boolean allowBtn = canUpgrade;
+            fb.closedOrInvalidResultHandler(() -> openMain(player, null));
+            fb.validResultHandler(res -> {
+                if (allowBtn && res.clickedButtonId() == 0) {
+                    ActionFeedback out = manager.attemptBookLevelUpgrade(player);
+                    openBookUpgradeMenu(player, out);
+                } else {
+                    openMain(player, null);
+                }
+            });
+            BedrockFormHook.sendForm(player, fb.build());
+            return;
+        }
+
+        List<ActionButton> buttons = new ArrayList<>();
+        if (canUpgrade) {
+            buttons.add(ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.ENCHANTED_BOOK,
+                            Component.text(lm("dialog.enchant_btn_do_ce_upgrade", player), NamedTextColor.GREEN)))
+                    .width(MAIN_BTN_WIDTH)
+                    .tooltip(TextUtil.parse(lm("dialog.enchant_tip_upgrade_ce", player)))
+                    .action(DialogAction.customClick((v, a) -> {
+                        if (a instanceof Player p) {
+                            ActionFeedback out = manager.attemptBookLevelUpgrade(p);
+                            openBookUpgradeMenu(p, out);
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+        ActionButton back = DialogButtons.backButton(plugin, player, 160, () -> openMain(player, null));
+        DialogBase base = DialogBase.builder(Component.text(lm("dialog.enchant_ce_upgrade_title", player), NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(TextUtil.parse(body.toString()))))
+                .build();
+        player.showDialog(Dialog.create(b -> {
+            if (buttons.isEmpty()) {
+                b.empty().base(base).type(DialogType.notice(back));
+            } else {
+                b.empty().base(base).type(DialogType.multiAction(buttons, back, 1));
             }
         }));
     }

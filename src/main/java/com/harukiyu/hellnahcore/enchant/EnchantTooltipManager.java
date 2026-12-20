@@ -250,6 +250,13 @@ public final class EnchantTooltipManager {
             return SpigotConversionUtil.fromBukkitItemStack(copy);
         }
 
+        EnchantGroup randomGroup = CustomEnchantData.getRandomBookGroup(bukkit);
+        if (randomGroup != null) {
+            ItemStack copy = bukkit.clone();
+            applyRandomBookLore(copy, randomGroup, player);
+            return SpigotConversionUtil.fromBukkitItemStack(copy);
+        }
+
         if (CustomEnchantData.isProtectionCharm(bukkit)) {
             ItemStack copy = bukkit.clone();
             applyCharmLore(copy, player);
@@ -290,12 +297,9 @@ public final class EnchantTooltipManager {
                 + type.getGroup().getColorCloseTag() + "</gray>";
         String targetLine = "<gray>Target: "
                 + "<#48CAE4>" + type.getTargetLabel(id) + "</#48CAE4></gray>";
-        String quotaLine = "<gray>" + (id ? "Biaya Kuota: " : "Quota Cost: ")
-                + "<#FFFFF0>" + (id ? "1 Slot" : "1 Slot") + "</#FFFFF0></gray>";
 
         lore.add(cleanLine(tierLine, bedrock));
         lore.add(cleanLine(targetLine, bedrock));
-        lore.add(cleanLine(quotaLine, bedrock));
         lore.add(Component.empty());
 
         for (String wrapped : wrapLines(type.getDescription(id), 34)) {
@@ -310,6 +314,39 @@ public final class EnchantTooltipManager {
                 : "<gray><i>Drag & drop onto equipment to apply.</i></gray>");
         Component instrComp = noItalic(TextUtil.parse(instr));
         lore.add(bedrock ? BedrockColorUtil.sanitizeChatComponentForBedrock(instrComp) : instrComp);
+
+        meta.lore(lore);
+        item.setItemMeta(meta);
+    }
+
+    /*
+     * Renders virtual Random Enchantment Book (colored Firework Star) lore localized for Java or Bedrock.
+     */
+    public void applyRandomBookLore(@NotNull ItemStack item, @NotNull EnchantGroup group, @NotNull Player player) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        boolean id = isIndonesian(player);
+        boolean bedrock = BedrockFormHook.isBedrockPlayer(player);
+
+        String title = id
+                ? group.getColorTag() + "<bold>Random Book " + group.getDisplayName() + "</bold>" + group.getColorCloseTag() + " <gray>(Klik Kanan)</gray>"
+                : group.getColorTag() + "<bold>" + group.getDisplayName() + " Random Book</bold>" + group.getColorCloseTag() + " <gray>(Right Click)</gray>";
+        Component nameComp = noItalic(TextUtil.parse(title));
+        meta.displayName(bedrock ? BedrockColorUtil.sanitizeChatComponentForBedrock(nameComp) : nameComp);
+        meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP, ItemFlag.HIDE_ATTRIBUTES);
+
+        List<Component> lore = new ArrayList<>();
+        lore.add(cleanLine("<gray>Tier: " + group.getColorTag() + group.getDisplayName() + group.getColorCloseTag() + "</gray>", bedrock));
+        lore.add(Component.empty());
+        if (id) {
+            lore.add(cleanLine("<gray>Klik kanan saat dipegang untuk membuka</gray>", bedrock));
+            lore.add(cleanLine("<gray>Buku Enchant " + group.getColorTag() + group.getDisplayName() + group.getColorCloseTag() + " secara acak.</gray>", bedrock));
+        } else {
+            lore.add(cleanLine("<gray>Right-click while holding to reveal</gray>", bedrock));
+            lore.add(cleanLine("<gray>a random " + group.getColorTag() + group.getDisplayName() + group.getColorCloseTag() + " Enchantment Book.</gray>", bedrock));
+        }
 
         meta.lore(lore);
         item.setItemMeta(meta);
@@ -399,6 +436,28 @@ public final class EnchantTooltipManager {
         }
 
         int upgradeLvl = CustomEnchantData.getUpgradeLevel(item);
+        int damageBonusPct = CustomEnchantData.getWeaponDamageBonusPercent(item);
+        if (damageBonusPct > 0) {
+            if (id) {
+                if (upgradeLvl >= CustomEnchantData.MAX_UPGRADE_LEVEL) {
+                    lore.add(cleanLine("<gray>Senjata Masterwork. Memberikan <#FFB703>+" + damageBonusPct + "%</#FFB703></gray>", bedrock));
+                    lore.add(cleanLine("<gray>bonus damage serangan ke semua target.</gray>", bedrock));
+                } else {
+                    lore.add(cleanLine("<gray>Memberikan <#FFB703>+" + damageBonusPct + "%</#FFB703> bonus damage</gray>", bedrock));
+                    lore.add(cleanLine("<gray>serangan ke semua target.</gray>", bedrock));
+                }
+            } else {
+                if (upgradeLvl >= CustomEnchantData.MAX_UPGRADE_LEVEL) {
+                    lore.add(cleanLine("<gray>Masterwork weapon. Deals <#FFB703>+" + damageBonusPct + "%</#FFB703> bonus</gray>", bedrock));
+                    lore.add(cleanLine("<gray>attack damage against all targets.</gray>", bedrock));
+                } else {
+                    lore.add(cleanLine("<gray>Deals <#FFB703>+" + damageBonusPct + "%</#FFB703> bonus attack damage</gray>", bedrock));
+                    lore.add(cleanLine("<gray>against all targets.</gray>", bedrock));
+                }
+            }
+            lore.add(Component.empty());
+        }
+
         int maxQuota = CustomEnchantData.getUnlockedQuota(upgradeLvl);
         String quotaLabel = id ? MARKER_QUOTA_ID : MARKER_QUOTA_EN;
         String quotaColor = custom.size() >= maxQuota ? "<#FFD166>" : "<#00E676>";
@@ -409,8 +468,8 @@ public final class EnchantTooltipManager {
 
         if (upgradeLvl > 0) {
             String starPrefix = bedrock
-                    ? "<#FFD166>Upgrade: +" + upgradeLvl + "/" + CustomEnchantData.MAX_UPGRADE_LEVEL + "</#FFD166>"
-                    : CustomEnchantData.buildStarLine(upgradeLvl) + " <gray>(+" + upgradeLvl + "/" + CustomEnchantData.MAX_UPGRADE_LEVEL + ")</gray>";
+                    ? "<#FFD166>Upgrade: +" + upgradeLvl + "</#FFD166>"
+                    : CustomEnchantData.buildStarLine(upgradeLvl);
             lore.add(cleanLine(starPrefix, bedrock));
         }
 

@@ -111,6 +111,7 @@ public final class ShopManager {
             String catName = yaml.getString("name", catId);
             String catIcon = yaml.getString("icon", "CHEST");
             String catDesc = yaml.getString("description", "");
+            String catDescId = yaml.getString("description-id", "");
             String catCurrency = java.util.Objects.requireNonNullElse(yaml.getString("currency"), defaultCurrency).toLowerCase(Locale.ROOT);
 
             List<ShopItem> items = new ArrayList<>();
@@ -142,7 +143,7 @@ public final class ShopManager {
                     }
                 }
             }
-            categories.put(catId, new ShopCategory(catId, catName, catIcon, catDesc, catCurrency, List.copyOf(items)));
+            categories.put(catId, new ShopCategory(catId, catName, catIcon, catDesc, catDescId, catCurrency, List.copyOf(items)));
         }
     }
 

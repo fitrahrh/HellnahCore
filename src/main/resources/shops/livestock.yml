@@ -1,9 +1,10 @@
 ﻿#
 # HellnahCore Shop Category Catalog
 #
-name: Peternakan & Daging
+name: "Livestock & Meats"
 icon: LEAD
-description: 'Daging, wol, dan hasil ternak hewan (Profesi: Breeder)'
+description: "Meats, wool, and animal husbandry products"
+description-id: "Daging, wol, dan hasil ternak hewan"
 items:
   beef:
     material: BEEF

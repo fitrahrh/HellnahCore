@@ -1,9 +1,10 @@
 ﻿#
 # HellnahCore Shop Category Catalog
 #
-name: Penempaan & Senjata
+name: "Smithing & Gear"
 icon: ANVIL
-description: 'Senjata, peralatan, dan zirah tempur (Profesi: Blacksmith)'
+description: "Weapons, tools, and combat armor"
+description-id: "Senjata, peralatan, dan zirah tempur"
 items:
   iron_sword:
     material: IRON_SWORD

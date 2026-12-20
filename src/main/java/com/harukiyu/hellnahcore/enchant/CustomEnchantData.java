@@ -1,9 +1,12 @@
 package com.harukiyu.hellnahcore.enchant;
 
 import com.harukiyu.hellnahcore.util.TextUtil;
+import org.bukkit.FireworkEffect;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.FireworkEffectMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
@@ -28,6 +31,7 @@ public final class CustomEnchantData {
     public static final NamespacedKey KEY_UPGRADE_LEVEL = new NamespacedKey("hellnahcore", "upgrade_level");
     public static final NamespacedKey KEY_ENCHANTS = new NamespacedKey("hellnahcore", "custom_enchants");
     public static final NamespacedKey KEY_ENCHANT_BOOK = new NamespacedKey("hellnahcore", "enchant_book");
+    public static final NamespacedKey KEY_RANDOM_BOOK = new NamespacedKey("hellnahcore", "random_book");
     public static final NamespacedKey KEY_PROTECTION_CHARM = new NamespacedKey("hellnahcore", "protection_charm");
 
     /*
@@ -93,6 +97,33 @@ public final class CustomEnchantData {
             return 0;
         }
         return getUnlockedQuota(getUpgradeLevel(item));
+    }
+
+    /*
+     * Returns the passive weapon attack damage bonus percentage granted by upgrade milestones:
+     * +4..+6 grants +3%, +7..+9 grants +5%, and +10 grants +10%.
+     */
+    public static int getWeaponDamageBonusPercent(int upgradeLevel) {
+        if (upgradeLevel >= 10) {
+            return 10;
+        }
+        if (upgradeLevel >= 7) {
+            return 5;
+        }
+        if (upgradeLevel >= 4) {
+            return 3;
+        }
+        return 0;
+    }
+
+    /*
+     * Returns the passive weapon attack damage bonus percentage for an ItemStack (0 for non-weapons).
+     */
+    public static int getWeaponDamageBonusPercent(@Nullable ItemStack item) {
+        if (item == null || !EnchantTargetCategory.isWeapon(item.getType())) {
+            return 0;
+        }
+        return getWeaponDamageBonusPercent(getUpgradeLevel(item));
     }
 
     /*
@@ -242,10 +273,45 @@ public final class CustomEnchantData {
     }
 
     /*
-     * Returns true if an ItemStack is a custom HellnahCore book or charm that must never be consumed as plain vanilla material.
+     * Creates a colored Firework Star Random Enchantment Book for one of the 7 MMORPG rarities.
+     */
+    public static @NotNull ItemStack createRandomBook(@NotNull EnchantGroup group, int amount) {
+        ItemStack star = new ItemStack(Material.FIREWORK_STAR, Math.max(1, Math.min(64, amount)));
+        ItemMeta meta = star.getItemMeta();
+        if (meta instanceof FireworkEffectMeta fwMeta) {
+            fwMeta.setEffect(FireworkEffect.builder().withColor(group.getFireworkColor()).build());
+            fwMeta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP, ItemFlag.HIDE_ATTRIBUTES);
+            fwMeta.getPersistentDataContainer().set(KEY_RANDOM_BOOK, PersistentDataType.STRING, group.name());
+            String title = group.getColorTag() + "<bold>" + group.getDisplayName() + " Random Book</bold>"
+                    + group.getColorCloseTag() + " <gray>(Right Click)</gray>";
+            fwMeta.displayName(TextUtil.parse(title)
+                    .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
+            star.setItemMeta(fwMeta);
+        }
+        return star;
+    }
+
+    /*
+     * Reads the rarity EnchantGroup from a Random Enchantment Book Firework Star, or null if not one.
+     */
+    public static @Nullable EnchantGroup getRandomBookGroup(@Nullable ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+            return null;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return null;
+        }
+        String raw = meta.getPersistentDataContainer().get(KEY_RANDOM_BOOK, PersistentDataType.STRING);
+        return EnchantGroup.fromName(raw);
+    }
+
+    /*
+     * Returns true if an ItemStack is a custom HellnahCore book, random book, or charm
+     * that must never be consumed as plain vanilla material.
      */
     public static boolean isSpecialEnchantItem(@Nullable ItemStack item) {
-        return getEnchantBook(item) != null || isProtectionCharm(item);
+        return getEnchantBook(item) != null || getRandomBookGroup(item) != null || isProtectionCharm(item);
     }
 
     /*

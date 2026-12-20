@@ -1,9 +1,10 @@
 ﻿#
 # HellnahCore Shop Category Catalog
 #
-name: Penggalian & Bebatuan
+name: "Excavation & Stones"
 icon: DIAMOND_SHOVEL
-description: 'Tanah, pasir, kerikil, dan bebatuan alam (Profesi: Digger)'
+description: "Dirt, sand, gravel, and natural terrain blocks"
+description-id: "Tanah, pasir, kerikil, dan bebatuan alam"
 items:
   dirt:
     material: DIRT

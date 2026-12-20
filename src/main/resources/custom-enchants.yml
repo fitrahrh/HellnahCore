@@ -155,3 +155,41 @@ blacksmith:
       - "AMETHYST_SHARD:8"
       - "GOLD_INGOT:12"
       - "DIAMOND:2"
+
+#
+# Custom Enchantment Book Level Upgrade rules (strictly sequential: I -> II -> III -> ... -> maxLevel).
+# Requires holding the Custom Enchantment Book in Main Hand + Vanilla Material + Money + Vanilla EXP.
+# Failure consumes the materials and costs safely without destroying or downgrading the held book.
+#
+enchant-upgrade:
+  steps:
+    2:
+      chance-percent: 75
+      money: 1500
+      exp-levels: 5
+      material: "LAPIS_LAZULI"
+      amount: 8
+    3:
+      chance-percent: 60
+      money: 3000
+      exp-levels: 10
+      material: "AMETHYST_SHARD"
+      amount: 8
+    4:
+      chance-percent: 45
+      money: 6000
+      exp-levels: 15
+      material: "DIAMOND"
+      amount: 4
+    5:
+      chance-percent: 30
+      money: 10000
+      exp-levels: 20
+      material: "ECHO_SHARD"
+      amount: 2
+    6:
+      chance-percent: 20
+      money: 15000
+      exp-levels: 25
+      material: "NETHERITE_SCRAP"
+      amount: 1

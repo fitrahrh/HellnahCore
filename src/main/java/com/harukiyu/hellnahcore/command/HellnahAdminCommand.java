@@ -7,6 +7,7 @@ import com.harukiyu.hellnahcore.economy.EconomyCommands;
 import com.harukiyu.hellnahcore.economy.PlayerPointsBridge;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantData;
 import com.harukiyu.hellnahcore.enchant.CustomEnchantType;
+import com.harukiyu.hellnahcore.enchant.EnchantGroup;
 import com.harukiyu.hellnahcore.enchant.EnchantTargetCategory;
 import com.harukiyu.hellnahcore.home.HomeCommands;
 import com.harukiyu.hellnahcore.message.MessageService;
@@ -855,6 +856,25 @@ public final class HellnahAdminCommand implements BasicCommand {
                         "Gave " + MessageService.hl(MessageStatus.SUCCESS, type.getDisplayName() + " " + CustomEnchantData.toRoman(clamped))
                                 + " book to " + MessageService.hl(MessageStatus.SUCCESS, target.getName()) + ".");
             }
+            case "giverandombook" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
+                            "Usage: " + MessageService.hl(MessageStatus.INFO, "/hellnah enchant giverandombook <player> <rarity> [amount]"));
+                    return;
+                }
+                EnchantGroup group = EnchantGroup.fromName(args[2]);
+                if (group == null) {
+                    plugin.getMessageService().sendKey(sender, "general.invalid_input");
+                    return;
+                }
+                int amt = args.length >= 4 ? Math.max(1, Math.min(64, parseInt(args[3], 1))) : 1;
+                ItemStack star = CustomEnchantData.createRandomBook(group, amt);
+                giveOrDrop(target, star);
+                plugin.getWorthDisplayManager().refreshInventory(target);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Gave " + MessageService.hl(MessageStatus.SUCCESS, amt + "x " + group.getDisplayName() + " Random Book")
+                                + " to " + MessageService.hl(MessageStatus.SUCCESS, target.getName()) + ".");
+            }
             case "givecharm" -> {
                 int amt = args.length >= 3 ? Math.max(1, Math.min(64, parseInt(args[2], 1))) : 1;
                 ItemStack charm = CustomEnchantData.createProtectionCharm(amt);
@@ -890,7 +910,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             }
             default -> plugin.getMessageService().sendStatus(sender, MessageStatus.INFO,
                     "Usage: " + MessageService.hl(MessageStatus.INFO,
-                            "/hellnah enchant <openmenu <player> | givebook <player> <enchant> [lvl] | givecharm <player> [amt] | setupgrade <player> <0..10> | reload>"));
+                            "/hellnah enchant <openmenu <player> | givebook <player> <enchant> [lvl] | giverandombook <player> <rarity> [amt] | givecharm <player> [amt] | setupgrade <player> <0..10> | reload>"));
         }
     }
 
@@ -899,7 +919,7 @@ public final class HellnahAdminCommand implements BasicCommand {
      */
     private @NotNull List<String> suggestEnchantAdmin(@NotNull String[] args) {
         if (args.length <= 1) {
-            return filterPrefix(List.of("openmenu", "givebook", "givecharm", "setupgrade", "reload"), args.length == 0 ? "" : args[0]);
+            return filterPrefix(List.of("openmenu", "givebook", "giverandombook", "givecharm", "setupgrade", "reload"), args.length == 0 ? "" : args[0]);
         }
         String action = args[0].toLowerCase(Locale.ROOT);
         if (action.equals("reload")) {
@@ -917,6 +937,20 @@ public final class HellnahAdminCommand implements BasicCommand {
                 }
             }
             return ids;
+        }
+        if (action.equals("giverandombook") && args.length == 3) {
+            String pfx = args[2].toLowerCase(Locale.ROOT);
+            List<String> groups = new ArrayList<>();
+            for (EnchantGroup g : EnchantGroup.values()) {
+                String low = g.name().toLowerCase(Locale.ROOT);
+                if (low.startsWith(pfx)) {
+                    groups.add(low);
+                }
+            }
+            return groups;
+        }
+        if (action.equals("giverandombook") && args.length == 4) {
+            return List.of("1", "3", "5", "10");
         }
         if (action.equals("setupgrade") && args.length == 3) {
             return List.of("0", "1", "3", "5", "8", "10");

@@ -1,5 +1,6 @@
 package com.harukiyu.hellnahcore.enchant;
 
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,18 +13,19 @@ import java.util.Locale;
  */
 public enum EnchantGroup {
 
-    COMMON(1, "Common", "<#B8C0CC>", Material.IRON_NUGGET),
-    UNCOMMON(2, "Uncommon", "<#55FF55>", Material.EMERALD),
-    RARE(3, "Rare", "<#48CAE4>", Material.LAPIS_LAZULI),
-    EPIC(4, "Epic", "<#C77DFF>", Material.AMETHYST_SHARD),
-    LEGENDARY(5, "Legendary", "<#FF9F1C>", Material.DIAMOND),
-    MYTHIC(6, "Mythic", "<#FF2A6D>", Material.BLAZE_POWDER),
-    DIVINE(7, "Divine", "<#FFD166>", Material.NETHER_STAR);
+    COMMON(1, "Common", "<#B8C0CC>", Material.IRON_NUGGET, Color.fromRGB(200, 200, 200)),
+    UNCOMMON(2, "Uncommon", "<#55FF55>", Material.EMERALD, Color.fromRGB(122, 255, 80)),
+    RARE(3, "Rare", "<#48CAE4>", Material.LAPIS_LAZULI, Color.fromRGB(20, 250, 255)),
+    EPIC(4, "Epic", "<#C77DFF>", Material.AMETHYST_SHARD, Color.fromRGB(133, 50, 168)),
+    LEGENDARY(5, "Legendary", "<#FF9F1C>", Material.DIAMOND, Color.fromRGB(255, 159, 28)),
+    MYTHIC(6, "Mythic", "<#FF2A6D>", Material.BLAZE_POWDER, Color.fromRGB(255, 42, 109)),
+    DIVINE(7, "Divine", "<#FFD166>", Material.NETHER_STAR, Color.fromRGB(250, 255, 0));
 
     private final int rarityOrder;
     private final String displayName;
     private final String colorTag;
     private final Material bookIcon;
+    private final Color fireworkColor;
 
     /*
      * Constructs an MMORPG rarity tier descriptor.
@@ -31,11 +33,13 @@ public enum EnchantGroup {
     EnchantGroup(int rarityOrder,
                  @NotNull String displayName,
                  @NotNull String colorTag,
-                 @NotNull Material bookIcon) {
+                 @NotNull Material bookIcon,
+                 @NotNull Color fireworkColor) {
         this.rarityOrder = rarityOrder;
         this.displayName = displayName;
         this.colorTag = colorTag;
         this.bookIcon = bookIcon;
+        this.fireworkColor = fireworkColor;
     }
 
     /*
@@ -71,6 +75,13 @@ public enum EnchantGroup {
      */
     public @NotNull Material getBookIcon() {
         return bookIcon;
+    }
+
+    /*
+     * Returns the Firework Star RGB color matching this rarity tier.
+     */
+    public @NotNull Color getFireworkColor() {
+        return fireworkColor;
     }
 
     /*
