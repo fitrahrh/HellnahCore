@@ -765,20 +765,26 @@ public final class FishingManager {
     }
 
     private void startTickTask() {
+        final int[] tickCounter = {0};
         this.tickTask = Bukkit.getAsyncScheduler().runAtFixedRate(plugin, task -> {
             if (!enabled) {
                 return;
             }
+            tickCounter[0]++;
             if (tournamentActive) {
                 if (System.currentTimeMillis() >= tournamentEndMillis) {
                     Bukkit.getGlobalRegionScheduler().run(plugin, t -> stopTournament(true));
                 } else {
                     updateBossBar();
-                    hologramManager.updateText();
+                    if (tickCounter[0] % 2 == 0) {
+                        hologramManager.updateText();
+                    }
                 }
             } else {
                 checkSchedules();
-                hologramManager.updateText();
+                if (tickCounter[0] % 5 == 0) {
+                    hologramManager.updateText();
+                }
             }
         }, 1L, 1L, TimeUnit.SECONDS);
     }

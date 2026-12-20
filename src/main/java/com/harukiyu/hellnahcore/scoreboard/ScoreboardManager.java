@@ -163,13 +163,20 @@ public final class ScoreboardManager implements Listener {
     public void updatePlayer(@NotNull Player player) {
         PlayerData data = plugin.getPlayerDataManager().getData(player);
         if (!data.isScoreboardEnabled()) {
-            Bukkit.getScheduler().runTask(plugin, () -> removeBoard(player));
+            if (activeBoards.containsKey(player.getUniqueId())) {
+                Bukkit.getScheduler().runTask(plugin, () -> removeBoard(player));
+            }
             return;
         }
 
         boolean bedrock = BedrockFormHook.isBedrockPlayer(player);
         Component title = TextUtil.parse(bedrock ? TITLE_BEDROCK : TITLE_JAVA);
         List<Component> lines = buildLines(player, data, bedrock);
+
+        FastPlayerBoard existing = activeBoards.get(player.getUniqueId());
+        if (existing != null && existing.isUnchanged(title, lines)) {
+            return;
+        }
 
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) {
