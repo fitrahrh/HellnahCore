@@ -64,8 +64,7 @@ public final class RpgSkillsDialogMenu {
         double wisPct = manager.getWisdomXpBonusPercent(player);
 
         StringBuilder body = new StringBuilder();
-        body.append("<#FFD166>Power Level: <white>").append(profile.getPowerLevel())
-                .append("</white></#FFD166> <dark_gray>|</dark_gray> ")
+        body.append("<#FFD166>Power Level: <white>").append(profile.getPowerLevel()).append("</white></#FFD166>\n")
                 .append("<#FF5555>HP: <white>").append(Math.round(player.getHealth())).append("/").append(Math.round(maxHp))
                 .append("</white></#FF5555> <dark_gray>|</dark_gray> ")
                 .append("<#48CAE4>Mana: <white>").append(Math.round(profile.getMana())).append("/").append(Math.round(maxMana))
@@ -173,32 +172,41 @@ public final class RpgSkillsDialogMenu {
 
         body.append("<gray>").append(indo ? "Bonus Stat dari Skill ini:" : "Stats from this Skill:").append("</gray>\n");
         if (skill.getHealthPerLevel() > 0) {
-            body.append("<#FF5555>• Health: +").append(String.format(Locale.US, "%.1f", skill.getHealthPerLevel() * gained))
+            body.append("<#FF5555>Health: +").append(String.format(Locale.US, "%.1f", skill.getHealthPerLevel() * gained))
                     .append(" HP</#FF5555> <gray>(+").append(skill.getHealthPerLevel()).append("/lvl)</gray>\n");
         }
         if (skill.getStrengthPerLevel() > 0) {
-            body.append("<#FF9F1C>• Strength: +").append(String.format(Locale.US, "%.1f", skill.getStrengthPerLevel() * gained))
+            body.append("<#FF9F1C>Strength: +").append(String.format(Locale.US, "%.1f", skill.getStrengthPerLevel() * gained))
                     .append("</#FF9F1C> <gray>(+").append(skill.getStrengthPerLevel()).append("/lvl)</gray>\n");
         }
         if (skill.getToughnessPerLevel() > 0) {
-            body.append("<#48CAE4>• Toughness: +").append(String.format(Locale.US, "%.1f", skill.getToughnessPerLevel() * gained))
+            body.append("<#48CAE4>Toughness: +").append(String.format(Locale.US, "%.1f", skill.getToughnessPerLevel() * gained))
                     .append("</#48CAE4> <gray>(+").append(skill.getToughnessPerLevel()).append("/lvl)</gray>\n");
         }
         if (skill.getRegenPerLevel() > 0) {
-            body.append("<#55FF55>• Regeneration: +").append(String.format(Locale.US, "%.1f", skill.getRegenPerLevel() * gained))
+            body.append("<#55FF55>Regeneration: +").append(String.format(Locale.US, "%.1f", skill.getRegenPerLevel() * gained))
                     .append("</#55FF55> <gray>(+").append(skill.getRegenPerLevel()).append("/lvl)</gray>\n");
         }
         if (skill.getLuckPerLevel() > 0) {
-            body.append("<#FFD166>• Luck: +").append(String.format(Locale.US, "%.1f", skill.getLuckPerLevel() * gained))
+            body.append("<#FFD166>Luck: +").append(String.format(Locale.US, "%.1f", skill.getLuckPerLevel() * gained))
                     .append("</#FFD166> <gray>(+").append(skill.getLuckPerLevel()).append("/lvl)</gray>\n");
         }
         if (skill.getWisdomPerLevel() > 0) {
-            body.append("<#C77DFF>• Wisdom: +").append(String.format(Locale.US, "%.1f", skill.getWisdomPerLevel() * gained))
+            body.append("<#C77DFF>Wisdom: +").append(String.format(Locale.US, "%.1f", skill.getWisdomPerLevel() * gained))
                     .append("</#C77DFF> <gray>(+").append(skill.getWisdomPerLevel()).append("/lvl)</gray>\n");
         }
 
         body.append("\n<gray>Passive: <white>").append(skill.getPassiveSummary()).append("</white></gray>");
-        body.append("\n<gray>Active: <#48CAE4>").append(skill.getActiveSummary()).append("</#48CAE4></gray>");
+        String activeText = skill.getActiveSummary();
+        int parenIdx = activeText.indexOf(" (");
+        if (parenIdx > 0) {
+            String activeName = activeText.substring(0, parenIdx);
+            String activeHow = activeText.substring(parenIdx + 1);
+            body.append("\n<gray>Active: <#48CAE4>").append(activeName).append("</#48CAE4>\n<gray>")
+                    .append(activeHow).append("</gray>");
+        } else {
+            body.append("\n<gray>Active: <#48CAE4>").append(activeText).append("</#48CAE4></gray>");
+        }
 
         if (BedrockFormHook.isBedrockPlayer(player)) {
             SimpleForm.Builder fb = SimpleForm.builder()
