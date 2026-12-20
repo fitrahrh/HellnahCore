@@ -350,6 +350,8 @@ dialog:
   settings_opt_pm_tip: "Allow other players to send you private messages"
   settings_opt_join_leave: "Join/Leave Messages"
   settings_opt_join_leave_tip: "Display player join and quit announcements"
+  settings_opt_mentions: "Chat Mentions"
+  settings_opt_mentions_tip: "Receive sound and highlight alerts when mentioned in chat"
   settings_opt_tpa: "TPA Requests"
   settings_opt_tpa_tip: "Allow other players to send you teleport requests"
   settings_opt_auto_tpa: "Auto-Accept TPA"

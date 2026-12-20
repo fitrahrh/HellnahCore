@@ -65,7 +65,6 @@ public final class ChatFormatManager implements Listener {
                 : "";
 
         boolean allowColor = actualRank.getTier() >= RankGroup.HELPER.getTier();
-        String formattedMsg = allowColor ? TextUtil.convertLegacyToMiniMessage(plain) : TextUtil.escape(plain);
         String msgColorOpen = actualRank.isStaff() ? "<#FFFFF0>" : "<gray>";
         String msgColorClose = actualRank.isStaff() ? "</#FFFFF0>" : "</gray>";
 
@@ -76,33 +75,53 @@ public final class ChatFormatManager implements Listener {
         Component guildComp = guildTag.isEmpty()
                 ? Component.empty()
                 : TextUtil.parse(PlaceholderAPIHook.setPlaceholders(sender, guildTag));
-        String resolvedRest = PlaceholderAPIHook.setPlaceholders(sender, restHeader);
-        Component restComp = TextUtil.parse(resolvedRest + msgColorOpen + formattedMsg + msgColorClose);
-        Component baseComp = guildComp.append(restComp);
+        String resolvedRestHeader = PlaceholderAPIHook.setPlaceholders(sender, restHeader);
+        Component rawHeaderComp = TextUtil.parse(resolvedRestHeader);
 
-        String hoverRaw = "<bold><#ff2a2a>" + TextUtil.escape(sender.getName()) + "</#ff2a2a></bold>\n"
+        com.harukiyu.hellnahcore.economy.CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
+        String moneyStr = primary.format(plugin.getEconomyManager().getBalance(sender.getUniqueId(), primary.id()));
+        String guildHover = senderGuild != null
+                ? "<#FFD166>[" + TextUtil.escape(senderGuild.getTag()) + "] " + TextUtil.escape(senderGuild.getName()) + "</#FFD166>"
+                : "<gray>None</gray>";
+        int ping = Math.max(0, sender.getPing());
+        String pingColor = ping <= 80 ? "<#00E676>" : (ping <= 160 ? "<#FFD166>" : "<#FF5555>");
+        String pingClose = "</" + pingColor.substring(1);
+        String afkSuffix = plugin.getAfkManager().isAfk(sender.getUniqueId()) ? " <gray>[AFK]</gray>" : "";
+
+        String hoverRaw = "<bold><#ff2a2a>" + TextUtil.escape(sender.getName()) + "</#ff2a2a></bold>" + afkSuffix + "\n"
                 + "<gray>Rank: " + displayRank.getPrefix() + "</gray>\n"
+                + "<gray>Guild: " + guildHover + "</gray>\n"
                 + "<gray>Level: <#FFFFF0>Lv. " + plugin.getLevelManager().getLevel(sender.getUniqueId()) + "✩</#FFFFF0></gray>\n"
-                + "<gray>Kills: <#FFFFF0>%statistic_player_kills%</#FFFFF0> <dark_gray>|</dark_gray> Deaths: <#FFFFF0>%statistic_deaths%</#FFFFF0></gray>\n"
+                + "<gray>Money: <#00E676>" + TextUtil.escape(moneyStr) + "</#00E676></gray>\n"
+                + "<gray>Ping: " + pingColor + ping + "ms" + pingClose
+                + " <dark_gray>|</dark_gray> Kills: <#FFFFF0>%statistic_player_kills%</#FFFFF0>"
+                + " <dark_gray>|</dark_gray> Deaths: <#FFFFF0>%statistic_deaths%</#FFFFF0></gray>\n"
                 + "<yellow>Click to send a private message</yellow>";
         Component javaHover = TextUtil.toSmallCapsComponent(
                 TextUtil.parse(PlaceholderAPIHook.setPlaceholders(sender, hoverRaw)));
-        Component javaComp = guildComp.append(TextUtil.toSmallCapsComponent(restComp))
+
+        Component javaHeader = guildComp.append(TextUtil.toSmallCapsComponent(rawHeaderComp))
                 .hoverEvent(HoverEvent.showText(javaHover))
                 .clickEvent(ClickEvent.suggestCommand("/msg " + sender.getName() + " "));
-        Component bedrockComp = BedrockColorUtil.sanitizeChatComponentForBedrock(baseComp);
+        Component bedrockHeader = BedrockColorUtil.sanitizeChatComponentForBedrock(guildComp.append(rawHeaderComp));
 
-        Bukkit.getConsoleSender().sendMessage(TextUtil.fromSmallCapsComponent(baseComp));
+        InteractiveChatManager.ProcessedMessage processed = plugin.getInteractiveChatManager()
+                .processMessage(sender, actualRank, plain, allowColor, msgColorOpen, msgColorClose);
+
+        Bukkit.getConsoleSender().sendMessage(
+                TextUtil.fromSmallCapsComponent(guildComp.append(rawHeaderComp)).append(processed.renderConsole()));
+
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             PlayerData viewerData = plugin.getPlayerDataManager().get(viewer.getUniqueId());
             if (viewerData != null && !viewerData.isPublicChatEnabled()
                     && !viewer.getUniqueId().equals(sender.getUniqueId())) {
                 continue;
             }
-            if (BedrockFormHook.isBedrockPlayer(viewer)) {
-                viewer.sendMessage(bedrockComp);
-            } else {
-                viewer.sendMessage(javaComp);
+            boolean bedrock = BedrockFormHook.isBedrockPlayer(viewer);
+            Component body = processed.renderForViewer(viewer, bedrock);
+            viewer.sendMessage((bedrock ? bedrockHeader : javaHeader).append(body));
+            if (processed.isMentioned(viewer.getUniqueId())) {
+                plugin.getInteractiveChatManager().notifyMentioned(viewer, sender.getName());
             }
         }
     }

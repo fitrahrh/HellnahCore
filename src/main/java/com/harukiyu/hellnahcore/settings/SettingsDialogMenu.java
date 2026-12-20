@@ -160,6 +160,11 @@ public final class SettingsDialogMenu {
                     data.setJoinLeaveEnabled(!data.isJoinLeaveEnabled());
                     saveAndChime(player, data);
                 }));
+                items.add(new ToggleItem("dialog.settings_opt_mentions", "dialog.settings_opt_mentions_tip",
+                        Material.BELL, data::isMentionsEnabled, () -> {
+                    data.setMentionsEnabled(!data.isMentionsEnabled());
+                    saveAndChime(player, data);
+                }));
             }
             case "privacy" -> {
                 titleKey = "dialog.settings_cat_privacy";

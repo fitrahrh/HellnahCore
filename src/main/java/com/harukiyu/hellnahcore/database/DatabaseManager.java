@@ -349,6 +349,7 @@ public final class DatabaseManager {
                 "ALTER TABLE " + prefix + "players ADD COLUMN visited_biomes TEXT NOT NULL DEFAULT ''",
                 "ALTER TABLE " + prefix + "players ADD COLUMN guild_particles_enabled BOOLEAN NOT NULL DEFAULT TRUE",
                 "ALTER TABLE " + prefix + "players ADD COLUMN selected_display_prefix VARCHAR(32) NOT NULL DEFAULT 'auto'",
+                "ALTER TABLE " + prefix + "players ADD COLUMN mentions_enabled BOOLEAN NOT NULL DEFAULT TRUE",
                 "ALTER TABLE " + prefix + "guilds ADD COLUMN tag_color VARCHAR(32) NOT NULL DEFAULT 'GOLD'",
                 "ALTER TABLE " + prefix + "guilds ADD COLUMN emblem VARCHAR(16) NOT NULL DEFAULT ''",
                 "ALTER TABLE " + prefix + "guilds ADD COLUMN particle_effect VARCHAR(32) NOT NULL DEFAULT 'NONE'",

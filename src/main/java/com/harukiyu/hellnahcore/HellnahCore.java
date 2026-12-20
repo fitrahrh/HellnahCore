@@ -5,6 +5,7 @@ import com.harukiyu.hellnahcore.chat.AutoBroadcastManager;
 import com.harukiyu.hellnahcore.chat.BroadcastCommands;
 import com.harukiyu.hellnahcore.chat.BroadcastManager;
 import com.harukiyu.hellnahcore.chat.ChatFormatManager;
+import com.harukiyu.hellnahcore.chat.InteractiveChatManager;
 import com.harukiyu.hellnahcore.chat.PrivateMessageCommands;
 import com.harukiyu.hellnahcore.chat.PrivateMessageManager;
 import com.harukiyu.hellnahcore.combat.CombatCommands;
@@ -120,6 +121,7 @@ public final class HellnahCore extends JavaPlugin {
     private MessageService messageService;
 
     private ChatFormatManager chatFormatManager;
+    private InteractiveChatManager interactiveChatManager;
     private PrivateMessageManager privateMessageManager;
     private BroadcastManager broadcastManager;
     private AutoBroadcastManager autoBroadcastManager;
@@ -208,6 +210,7 @@ public final class HellnahCore extends JavaPlugin {
         this.combatTagManager = new CombatTagManager(this);
         this.flyManager = new FlyManager(this);
 
+        this.interactiveChatManager = new InteractiveChatManager(this);
         this.chatFormatManager = new ChatFormatManager(this);
         this.privateMessageManager = new PrivateMessageManager(this);
         this.broadcastManager = new BroadcastManager(this);
@@ -376,6 +379,7 @@ public final class HellnahCore extends JavaPlugin {
     private void registerListeners() {
         PluginManager pm = Bukkit.getPluginManager();
         pm.registerEvents(playerDataManager, this);
+        pm.registerEvents(interactiveChatManager, this);
         pm.registerEvents(chatFormatManager, this);
         pm.registerEvents(scoreboardManager, this);
         pm.registerEvents(tabNametagManager, this);
@@ -422,6 +426,7 @@ public final class HellnahCore extends JavaPlugin {
             Commands reg = event.registrar();
 
             reg.register("hellnah", "HellnahCore administrative command", List.of("hn", "hellnahcore"), adminCmd);
+            reg.register("hnchatview", "Internal read-only interactive chat preview viewer", interactiveChatManager.createViewCommand());
             reg.register("language", "Select your personal language", List.of("lang", "bahasa"), new LanguageCommand(this));
             reg.register("scoreboard", "Customize or toggle personal sidebar scoreboard", List.of("sb"), new ScoreboardCommand(this));
             reg.register("settings", "Open personal Survival settings hub", List.of("setting"), new SettingsCommand(this));
@@ -929,5 +934,12 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull PlayerPointsBridge getPlayerPointsBridge() {
         return playerPointsBridge;
+    }
+
+    /*
+     * Returns the InteractiveChatManager handling mentions, chat placeholders, and read-only previews.
+     */
+    public @NotNull InteractiveChatManager getInteractiveChatManager() {
+        return interactiveChatManager;
     }
 }

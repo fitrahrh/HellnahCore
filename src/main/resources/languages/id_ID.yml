@@ -350,6 +350,8 @@ dialog:
   settings_opt_pm_tip: "Izinkan pemain lain mengirim pesan privat kepada Anda"
   settings_opt_join_leave: "Pesan Masuk/Keluar"
   settings_opt_join_leave_tip: "Tampilkan notifikasi pemain yang bergabung atau keluar"
+  settings_opt_mentions: "Mention Chat"
+  settings_opt_mentions_tip: "Terima suara dan sorotan notifikasi saat disebut (@) di chat"
   settings_opt_tpa: "Permintaan TPA"
   settings_opt_tpa_tip: "Izinkan pemain lain mengirim permintaan teleportasi"
   settings_opt_auto_tpa: "Terima TPA Otomatis"
