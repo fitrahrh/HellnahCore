@@ -15,6 +15,7 @@ public final class BountyEntry {
     private final UUID targetUuid;
     private String targetName;
     private double totalAmount;
+    private boolean blockSameGuild;
     private final Map<UUID, Double> contributors = new LinkedHashMap<>();
     private final long createdAt;
     private long updatedAt;
@@ -25,11 +26,13 @@ public final class BountyEntry {
     public BountyEntry(@NotNull UUID targetUuid,
                        @NotNull String targetName,
                        double totalAmount,
+                       boolean blockSameGuild,
                        long createdAt,
                        long updatedAt) {
         this.targetUuid = targetUuid;
         this.targetName = targetName;
         this.totalAmount = Math.max(0.0, totalAmount);
+        this.blockSameGuild = blockSameGuild;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -48,6 +51,14 @@ public final class BountyEntry {
 
     public double getTotalAmount() {
         return totalAmount;
+    }
+
+    public boolean isBlockSameGuild() {
+        return blockSameGuild;
+    }
+
+    public void setBlockSameGuild(boolean blockSameGuild) {
+        this.blockSameGuild = blockSameGuild;
     }
 
     public long getCreatedAt() {

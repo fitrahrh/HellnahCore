@@ -2,6 +2,7 @@ package com.harukiyu.hellnahcore.bounty;
 
 import com.harukiyu.hellnahcore.HellnahCore;
 import com.harukiyu.hellnahcore.economy.CurrencyDefinition;
+import com.harukiyu.hellnahcore.guild.Guild;
 import com.harukiyu.hellnahcore.hook.BedrockColorUtil;
 import com.harukiyu.hellnahcore.hook.BedrockFormHook;
 import com.harukiyu.hellnahcore.ui.DialogButtons;
@@ -70,7 +71,7 @@ public final class BountyDialogMenu {
                         .replace("<min>", primary.format(manager.getMinAmount()))))
                 .action(DialogAction.customClick((v, a) -> {
                     if (a instanceof Player p) {
-                        openPlaceDialog(p, "");
+                        openSelectTargetDialog(p);
                     }
                 }, DialogButtons.CALLBACK_OPTIONS))
                 .build());
@@ -129,7 +130,7 @@ public final class BountyDialogMenu {
         fb.validResultHandler(res -> {
             int idx = res.clickedButtonId();
             if (idx == 0) {
-                openPlaceDialog(player, "");
+                openSelectTargetDialog(player);
             } else if (idx - 1 >= 0 && idx - 1 < bounties.size()) {
                 openTargetDetail(player, bounties.get(idx - 1));
             } else {
@@ -163,7 +164,7 @@ public final class BountyDialogMenu {
                     .validResultHandler(res -> {
                         switch (res.clickedButtonId()) {
                             case 0 -> manager.startTracker(player, entry.getTargetUuid());
-                            case 1 -> openPlaceDialog(player, entry.getTargetName());
+                            case 1 -> openPlaceDialog(player, Bukkit.getOfflinePlayer(entry.getTargetUuid()), entry.getTargetName());
                             default -> openMain(player);
                         }
                     })
@@ -191,7 +192,7 @@ public final class BountyDialogMenu {
                 .width(175)
                 .action(DialogAction.customClick((v, a) -> {
                     if (a instanceof Player p) {
-                        openPlaceDialog(p, entry.getTargetName());
+                        openPlaceDialog(p, Bukkit.getOfflinePlayer(entry.getTargetUuid()), entry.getTargetName());
                     }
                 }, DialogButtons.CALLBACK_OPTIONS))
                 .build());
@@ -208,27 +209,112 @@ public final class BountyDialogMenu {
     }
 
     /*
-     * Opens the Place / Add Bounty input form for Java Native Dialog or Bedrock CustomForm.
+     * Opens an online target picker so the subsequent Place Bounty dialog only displays
+     * the "Block Same-Guild Claim" checkbox when the selected target belongs to a Guild.
      */
-    private void openPlaceDialog(@NotNull Player player, @NotNull String initialTarget) {
-        CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
-        String title = lm("dialog.bounty_btn_place", player);
-        String defaultAmt = String.valueOf((int) manager.getMinAmount());
+    private void openSelectTargetDialog(@NotNull Player player) {
+        List<Player> candidates = new ArrayList<>();
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (!online.getUniqueId().equals(player.getUniqueId())) {
+                candidates.add(online);
+            }
+        }
+        String title = lm("dialog.bounty_select_target_title", player);
+        String body = lm("dialog.bounty_select_target_body", player);
 
         if (BedrockFormHook.isBedrockPlayer(player)) {
-            CustomForm form = CustomForm.builder()
+            SimpleForm.Builder fb = SimpleForm.builder()
                     .title(BedrockColorUtil.sanitizeTitleText(title))
-                    .input("Player Name", "Steve", initialTarget)
-                    .input("Amount (Min " + primary.format(manager.getMinAmount()) + ")", defaultAmt, defaultAmt)
-                    .closedOrInvalidResultHandler(() -> openMain(player))
-                    .validResultHandler(res -> {
-                        String tName = res.asInput(0);
-                        String amtStr = res.asInput(1);
-                        submitBountyForm(player, tName, amtStr);
-                    })
-                    .build();
-            BedrockFormHook.sendForm(player, form);
+                    .content(BedrockColorUtil.sanitizeBodyText(body));
+            for (Player c : candidates) {
+                Guild g = plugin.getGuildManager().getPlayerGuild(c.getUniqueId());
+                String label = g != null ? c.getName() + " [" + g.getTag() + "]" : c.getName();
+                fb.button(BedrockColorUtil.sanitizeButtonText(label));
+            }
+            fb.button(BedrockColorUtil.sanitizeButtonText(lm("dialog.back", player)));
+            fb.closedOrInvalidResultHandler(() -> openMain(player));
+            fb.validResultHandler(res -> {
+                int idx = res.clickedButtonId();
+                if (idx >= 0 && idx < candidates.size()) {
+                    Player chosen = candidates.get(idx);
+                    openPlaceDialog(player, chosen, chosen.getName());
+                } else {
+                    openMain(player);
+                }
+            });
+            BedrockFormHook.sendForm(player, fb.build());
             return;
+        }
+
+        List<ActionButton> buttons = new ArrayList<>();
+        for (Player c : candidates) {
+            Guild g = plugin.getGuildManager().getPlayerGuild(c.getUniqueId());
+            String label = g != null
+                    ? "<white>" + TextUtil.escape(c.getName()) + "</white> <#FFD166>[" + TextUtil.escape(g.getTag()) + "]</#FFD166>"
+                    : "<white>" + TextUtil.escape(c.getName()) + "</white>";
+            buttons.add(ActionButton.builder(SpriteResolver.renderPlayerHead(c)
+                            .append(Component.space()).append(TextUtil.parse(label)))
+                    .width(175)
+                    .action(DialogAction.customClick((v, a) -> {
+                        if (a instanceof Player p) {
+                            openPlaceDialog(p, c, c.getName());
+                        }
+                    }, DialogButtons.CALLBACK_OPTIONS))
+                    .build());
+        }
+
+        ActionButton back = DialogButtons.backButton(plugin, player, 175, () -> openMain(player));
+        DialogBase base = DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(TextUtil.parse(body))))
+                .build();
+        player.showDialog(Dialog.create(b -> {
+            if (buttons.isEmpty()) {
+                b.empty().base(base).type(DialogType.notice(back));
+            } else {
+                b.empty().base(base).type(DialogType.multiAction(buttons, back, 2));
+            }
+        }));
+    }
+
+    /*
+     * Opens the Place / Add Bounty input form for a specific target.
+     * Shows the "Block Same-Guild Claim" checkbox ONLY if the target currently belongs to a Guild.
+     */
+    private void openPlaceDialog(@NotNull Player player,
+                                 @NotNull OfflinePlayer target,
+                                 @NotNull String targetName) {
+        CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
+        String title = lm("dialog.bounty_btn_place", player) + " - " + targetName;
+        String defaultAmt = String.valueOf((int) manager.getMinAmount());
+        boolean targetHasGuild = plugin.getGuildManager().getPlayerGuild(target.getUniqueId()) != null;
+        String chkLabel = lm("dialog.bounty_chk_block_guild", player);
+
+        if (BedrockFormHook.isBedrockPlayer(player)) {
+            CustomForm.Builder fb = CustomForm.builder()
+                    .title(BedrockColorUtil.sanitizeTitleText(title))
+                    .input("Amount (Min " + primary.format(manager.getMinAmount()) + ")", defaultAmt, defaultAmt);
+            if (targetHasGuild) {
+                fb.toggle(BedrockColorUtil.sanitizeButtonText(chkLabel), true);
+            }
+            fb.closedOrInvalidResultHandler(() -> openMain(player));
+            fb.validResultHandler(res -> {
+                String amtStr = res.asInput(0);
+                boolean blockGuild = targetHasGuild && res.asToggle(1);
+                submitBountyForm(player, target, amtStr, blockGuild);
+            });
+            BedrockFormHook.sendForm(player, fb.build());
+            return;
+        }
+
+        List<DialogInput> inputs = new ArrayList<>();
+        inputs.add(DialogInput.text("bounty_amount", Component.text("Amount", NamedTextColor.GRAY))
+                .initial(defaultAmt).maxLength(16).build());
+        if (targetHasGuild) {
+            inputs.add(DialogInput.bool("bounty_block_guild", Component.text(chkLabel, NamedTextColor.YELLOW))
+                    .initial(true).build());
         }
 
         ActionButton submit = ActionButton.builder(SpriteResolver.createButtonLabel(player, Material.GOLD_INGOT,
@@ -237,7 +323,8 @@ public final class BountyDialogMenu {
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
                         BedrockFormHook.forceCloseScreen(p);
-                        submitBountyForm(p, view.getText("bounty_target"), view.getText("bounty_amount"));
+                        Boolean chk = targetHasGuild ? view.getBoolean("bounty_block_guild") : Boolean.FALSE;
+                        submitBountyForm(p, target, view.getText("bounty_amount"), Boolean.TRUE.equals(chk));
                     }
                 }, DialogButtons.CALLBACK_OPTIONS))
                 .build();
@@ -248,18 +335,16 @@ public final class BountyDialogMenu {
                 .afterAction(DialogBase.DialogAfterAction.NONE)
                 .body(List.of(DialogBody.plainMessage(TextUtil.parse(
                         lm("dialog.bounty_tip_place", player).replace("<min>", primary.format(manager.getMinAmount()))))))
-                .inputs(List.of(
-                        DialogInput.text("bounty_target", Component.text("Target Player", NamedTextColor.GRAY))
-                                .initial(initialTarget).maxLength(24).build(),
-                        DialogInput.text("bounty_amount", Component.text("Amount", NamedTextColor.GRAY))
-                                .initial(defaultAmt).maxLength(16).build()
-                ))
+                .inputs(inputs)
                 .build();
         player.showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.confirmation(submit, back))));
     }
 
-    private void submitBountyForm(@NotNull Player placer, String targetName, String amountRaw) {
-        if (targetName == null || targetName.isBlank() || amountRaw == null || amountRaw.isBlank()) {
+    private void submitBountyForm(@NotNull Player placer,
+                                  @NotNull OfflinePlayer target,
+                                  String amountRaw,
+                                  boolean blockSameGuild) {
+        if (amountRaw == null || amountRaw.isBlank()) {
             plugin.getMessageService().sendKey(placer, "general.invalid_input");
             return;
         }
@@ -270,9 +355,7 @@ public final class BountyDialogMenu {
             plugin.getMessageService().sendKey(placer, "general.invalid_input");
             return;
         }
-        Player online = Bukkit.getPlayerExact(targetName.trim());
-        OfflinePlayer target = online != null ? online : Bukkit.getOfflinePlayer(targetName.trim());
-        manager.placeBounty(placer, target, amt);
+        manager.placeBounty(placer, target, amt, blockSameGuild);
     }
 
     private @NotNull String lm(@NotNull String key, @NotNull Player player) {

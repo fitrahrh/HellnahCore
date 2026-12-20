@@ -47,12 +47,15 @@ public final class BountyManager {
     private final DatabaseManager db;
     private final Map<UUID, BountyEntry> activeBounties = new ConcurrentHashMap<>();
     private final Map<UUID, TrackerSession> activeTrackers = new ConcurrentHashMap<>();
+    private final Map<UUID, String> lastKnownIp = new ConcurrentHashMap<>();
+    private final Map<UUID, Map<UUID, Long>> combatEngagements = new ConcurrentHashMap<>();
 
     private boolean enabled = true;
     private double minAmount = 500.0;
     private double placementTaxPercent = 5.0;
     private boolean preventSameIp = true;
     private boolean preventSameGuild = true;
+    private boolean bypassWorldGuardPvp = true;
     private boolean glowOnlineTargets = true;
     private double trackerCost = 500.0;
     private int trackerDurationSeconds = 120;
@@ -78,6 +81,7 @@ public final class BountyManager {
         this.placementTaxPercent = Math.max(0.0, Math.min(50.0, cfg.getDouble("placement-tax-percent", 5.0)));
         this.preventSameIp = cfg.getBoolean("prevent-same-ip", true);
         this.preventSameGuild = cfg.getBoolean("prevent-same-guild", true);
+        this.bypassWorldGuardPvp = cfg.getBoolean("bypass-worldguard-pvp", true);
         this.glowOnlineTargets = cfg.getBoolean("glow-online-targets", true);
         this.trackerCost = Math.max(0.0, cfg.getDouble("tracker.cost", 500.0));
         this.trackerDurationSeconds = Math.max(15, cfg.getInt("tracker.duration-seconds", 120));
@@ -96,6 +100,7 @@ public final class BountyManager {
                             uuid,
                             rs.getString("target_name"),
                             rs.getDouble("total_amount"),
+                            rs.getBoolean("block_same_guild"),
                             rs.getLong("created_at"),
                             rs.getLong("updated_at")
                     );
@@ -116,6 +121,69 @@ public final class BountyManager {
 
     public boolean isEnabled() {
         return enabled;
+    }
+
+    public boolean isBypassWorldGuardPvp() {
+        return bypassWorldGuardPvp;
+    }
+
+    /*
+     * Records a player's IP address for offline-safe anti-same-IP bounty fraud detection.
+     */
+    public void recordPlayerIp(@NotNull Player player) {
+        String ip = extractIp(player);
+        if (ip != null) {
+            lastKnownIp.put(player.getUniqueId(), ip);
+        }
+    }
+
+    /*
+     * Records a 30-second combat engagement so a hunted target may retaliate inside WorldGuard safezones.
+     */
+    public void recordCombatEngagement(@NotNull UUID bountyTargetUuid, @NotNull UUID hunterUuid) {
+        combatEngagements.computeIfAbsent(bountyTargetUuid, k -> new ConcurrentHashMap<>())
+                .put(hunterUuid, System.currentTimeMillis() + 30_000L);
+    }
+
+    /*
+     * Returns whether a bounty target is currently engaged in retaliation combat against a specific hunter.
+     */
+    public boolean isCombatEngaged(@NotNull UUID bountyTargetUuid, @NotNull UUID hunterUuid) {
+        Map<UUID, Long> map = combatEngagements.get(bountyTargetUuid);
+        if (map == null) {
+            return false;
+        }
+        Long until = map.get(hunterUuid);
+        if (until == null || System.currentTimeMillis() > until) {
+            map.remove(hunterUuid);
+            return false;
+        }
+        return true;
+    }
+
+    /*
+     * Returns whether two players share the same live or recently recorded IP address.
+     */
+    public boolean isSameIpBlocked(@NotNull UUID aUuid, @NotNull UUID bUuid) {
+        if (!preventSameIp) {
+            return false;
+        }
+        String ipA = resolveIp(aUuid);
+        String ipB = resolveIp(bUuid);
+        return ipA != null && ipA.equals(ipB);
+    }
+
+    /*
+     * Returns whether claiming a target's bounty is blocked due to sharing the same Guild.
+     */
+    public boolean isSameGuildClaimBlocked(@NotNull UUID targetUuid, @NotNull UUID hunterUuid) {
+        BountyEntry entry = activeBounties.get(targetUuid);
+        if (entry == null || !preventSameGuild || !entry.isBlockSameGuild()) {
+            return false;
+        }
+        Guild targetGuild = plugin.getGuildManager().getPlayerGuild(targetUuid);
+        Guild hunterGuild = plugin.getGuildManager().getPlayerGuild(hunterUuid);
+        return targetGuild != null && hunterGuild != null && targetGuild.getId().equals(hunterGuild.getId());
     }
 
     public double getMinAmount() {
@@ -152,12 +220,23 @@ public final class BountyManager {
     }
 
     /*
-     * Places or adds to a bounty on a target player with tax, anti-same-IP, and balance checks.
+     * Places or adds to a bounty on a target player with default same-guild protection enabled.
      */
     public boolean placeBounty(@NotNull Player placer, @NotNull OfflinePlayer target, double amount) {
+        return placeBounty(placer, target, amount, true);
+    }
+
+    /*
+     * Places or adds to a bounty on a target player with tax, anti-same-IP, and optional same-guild claim block.
+     */
+    public boolean placeBounty(@NotNull Player placer,
+                               @NotNull OfflinePlayer target,
+                               double amount,
+                               boolean blockSameGuild) {
         if (!enabled) {
             return false;
         }
+        recordPlayerIp(placer);
         UUID targetUuid = target.getUniqueId();
         String targetName = target.getName() != null ? target.getName() : targetUuid.toString().substring(0, 8);
         boolean id = isIndonesian(placer);
@@ -176,7 +255,10 @@ public final class BountyManager {
         }
 
         Player onlineTarget = Bukkit.getPlayer(targetUuid);
-        if (preventSameIp && onlineTarget != null && isSameIp(placer, onlineTarget)) {
+        if (onlineTarget != null) {
+            recordPlayerIp(onlineTarget);
+        }
+        if (isSameIpBlocked(placer.getUniqueId(), targetUuid)) {
             plugin.getMessageService().sendStatus(placer, MessageStatus.ERROR,
                     id ? "Tidak dapat memasang bounty pada pemain dengan alamat IP yang sama."
                             : "You cannot place a bounty on a player sharing the same IP address.");
@@ -195,9 +277,13 @@ public final class BountyManager {
         plugin.getEconomyManager().withdraw(placer.getUniqueId(), placer.getName(), primary.id(), totalCost);
 
         long now = System.currentTimeMillis();
+        boolean effectiveGuildBlock = plugin.getGuildManager().getPlayerGuild(targetUuid) != null && blockSameGuild;
         BountyEntry entry = activeBounties.computeIfAbsent(targetUuid,
-                u -> new BountyEntry(u, targetName, 0.0, now, now));
+                u -> new BountyEntry(u, targetName, 0.0, effectiveGuildBlock, now, now));
         entry.setTargetName(targetName);
+        if (effectiveGuildBlock) {
+            entry.setBlockSameGuild(true);
+        }
         entry.addContribution(placer.getUniqueId(), primary.normalize(amount));
         saveEntryAsync(entry);
 
@@ -235,23 +321,21 @@ public final class BountyManager {
         if (entry == null) {
             return;
         }
-        if (preventSameIp && isSameIp(killer, victim)) {
+        recordPlayerIp(victim);
+        recordPlayerIp(killer);
+        if (isSameIpBlocked(killer.getUniqueId(), victim.getUniqueId())) {
             plugin.getMessageService().sendStatus(killer, MessageStatus.WARNING,
                     isIndonesian(killer)
-                            ? "Klaim bounty dibatalkan karena alamat IP sama dengan target."
-                            : "Bounty claim blocked due to matching IP address with target.");
+                            ? "Klaim bounty dibatalkan karena alamat IP sama dengan target. Status bounty tetap aktif."
+                            : "Bounty claim blocked due to matching IP address with target. Bounty remains active.");
             return;
         }
-        if (preventSameGuild) {
-            Guild killerGuild = plugin.getGuildManager().getPlayerGuild(killer.getUniqueId());
-            Guild victimGuild = plugin.getGuildManager().getPlayerGuild(victim.getUniqueId());
-            if (killerGuild != null && victimGuild != null && killerGuild.getId().equals(victimGuild.getId())) {
-                plugin.getMessageService().sendStatus(killer, MessageStatus.WARNING,
-                        isIndonesian(killer)
-                                ? "Anggota satu Guild tidak dapat saling mengklaim bounty."
-                                : "Members of the same Guild cannot claim each other's bounty.");
-                return;
-            }
+        if (isSameGuildClaimBlocked(victim.getUniqueId(), killer.getUniqueId())) {
+            plugin.getMessageService().sendStatus(killer, MessageStatus.WARNING,
+                    isIndonesian(killer)
+                            ? "Anggota satu Guild tidak dapat mengklaim bounty ini. Status bounty tetap aktif."
+                            : "Same-Guild members cannot claim this bounty. Bounty status remains active.");
+            return;
         }
 
         BountyEntry removed = activeBounties.remove(victim.getUniqueId());
@@ -472,18 +556,20 @@ public final class BountyManager {
     private void saveEntryAsync(@NotNull BountyEntry entry) {
         db.executeAsync(conn -> {
             String sql = db.isMysql()
-                    ? "INSERT INTO " + db.getPrefix() + "bounties (target_uuid, target_name, total_amount, contributors_data, created_at, updated_at) "
-                            + "VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE target_name=VALUES(target_name), "
-                            + "total_amount=VALUES(total_amount), contributors_data=VALUES(contributors_data), updated_at=VALUES(updated_at)"
-                    : "INSERT OR REPLACE INTO " + db.getPrefix() + "bounties (target_uuid, target_name, total_amount, contributors_data, created_at, updated_at) "
-                            + "VALUES (?, ?, ?, ?, ?, ?)";
+                    ? "INSERT INTO " + db.getPrefix() + "bounties (target_uuid, target_name, total_amount, contributors_data, block_same_guild, created_at, updated_at) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE target_name=VALUES(target_name), "
+                            + "total_amount=VALUES(total_amount), contributors_data=VALUES(contributors_data), "
+                            + "block_same_guild=VALUES(block_same_guild), updated_at=VALUES(updated_at)"
+                    : "INSERT OR REPLACE INTO " + db.getPrefix() + "bounties (target_uuid, target_name, total_amount, contributors_data, block_same_guild, created_at, updated_at) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, entry.getTargetUuid().toString());
                 ps.setString(2, entry.getTargetName());
                 ps.setDouble(3, entry.getTotalAmount());
                 ps.setString(4, entry.serializeContributors());
-                ps.setLong(5, entry.getCreatedAt());
-                ps.setLong(6, entry.getUpdatedAt());
+                ps.setBoolean(5, entry.isBlockSameGuild());
+                ps.setLong(6, entry.getCreatedAt());
+                ps.setLong(7, entry.getUpdatedAt());
                 ps.executeUpdate();
             }
         });
@@ -498,13 +584,24 @@ public final class BountyManager {
         });
     }
 
-    private static boolean isSameIp(@NotNull Player a, @NotNull Player b) {
-        InetSocketAddress addrA = a.getAddress();
-        InetSocketAddress addrB = b.getAddress();
-        if (addrA == null || addrB == null || addrA.getAddress() == null || addrB.getAddress() == null) {
-            return false;
+    private @Nullable String resolveIp(@NotNull UUID uuid) {
+        Player online = Bukkit.getPlayer(uuid);
+        if (online != null) {
+            String live = extractIp(online);
+            if (live != null) {
+                lastKnownIp.put(uuid, live);
+                return live;
+            }
         }
-        return addrA.getAddress().getHostAddress().equals(addrB.getAddress().getHostAddress());
+        return lastKnownIp.get(uuid);
+    }
+
+    private static @Nullable String extractIp(@NotNull Player player) {
+        InetSocketAddress addr = player.getAddress();
+        if (addr == null || addr.getAddress() == null) {
+            return null;
+        }
+        return addr.getAddress().getHostAddress();
     }
 
     private boolean isIndonesian(@NotNull Player player) {

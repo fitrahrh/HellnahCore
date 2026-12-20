@@ -41,16 +41,23 @@ public final class LanguageDialogMenu {
     }
 
     /*
-     * Opens the language selector dialog without inline feedback.
+     * Opens the language selector dialog without inline feedback or back button.
      */
     public void open(@NotNull Player player) {
-        open(player, null);
+        open(player, null, null);
     }
 
     /*
-     * Opens the language selector dialog with optional inline confirmation feedback.
+     * Opens the language selector dialog with an optional Back callback (used when opened from /settings).
      */
-    public void open(@NotNull Player player, @Nullable String inlineFeedback) {
+    public void open(@NotNull Player player, @Nullable Runnable onBack) {
+        open(player, null, onBack);
+    }
+
+    /*
+     * Opens the language selector dialog with optional inline confirmation feedback and Back callback.
+     */
+    public void open(@NotNull Player player, @Nullable String inlineFeedback, @Nullable Runnable onBack) {
         LanguageManager lm = plugin.getLanguageManager();
         Language current = lm.getEffectiveLanguage(player);
         Locale clientLocale = player.locale();
@@ -58,7 +65,7 @@ public final class LanguageDialogMenu {
         String clientLabel = detected != null ? detected.name() : clientLocale.toString();
 
         if (BedrockFormHook.isBedrockPlayer(player)) {
-            openBedrock(player, current, clientLabel, inlineFeedback);
+            openBedrock(player, current, clientLabel, inlineFeedback, onBack);
             return;
         }
 
@@ -88,14 +95,16 @@ public final class LanguageDialogMenu {
                     .tooltip(tooltip)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
-                            handleSelection(p, lang);
+                            handleSelection(p, lang, onBack);
                         }
                     }, DialogButtons.CALLBACK_OPTIONS))
                     .build());
         }
 
         Component finalBody = bodyComp;
-        ActionButton closeBtn = DialogButtons.closeButton(plugin, player, 150);
+        ActionButton exitBtn = onBack != null
+                ? DialogButtons.backButton(plugin, player, 150, onBack)
+                : DialogButtons.closeButton(plugin, player, 150);
         Dialog dialog = Dialog.create(builder -> builder.empty()
                 .base(DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
                         .canCloseWithEscape(true)
@@ -103,7 +112,7 @@ public final class LanguageDialogMenu {
                         .afterAction(DialogBase.DialogAfterAction.NONE)
                         .body(List.of(DialogBody.plainMessage(finalBody)))
                         .build())
-                .type(DialogType.multiAction(buttons, closeBtn, 2)));
+                .type(DialogType.multiAction(buttons, exitBtn, 2)));
         player.showDialog(dialog);
     }
 
@@ -113,7 +122,8 @@ public final class LanguageDialogMenu {
     private void openBedrock(@NotNull Player player,
                              @NotNull Language current,
                              @NotNull String clientLabel,
-                             @Nullable String inlineFeedback) {
+                             @Nullable String inlineFeedback,
+                             @Nullable Runnable onBack) {
         LanguageManager lm = plugin.getLanguageManager();
         String title = BedrockColorUtil.sanitizeTitleText(lm.getRaw("dialog.lang_title", player));
         String bodyMini = lm.getRaw("dialog.lang_body_header", player)
@@ -136,12 +146,20 @@ public final class LanguageDialogMenu {
         for (Language lang : list) {
             fb.button(BedrockColorUtil.sanitizeButtonText(lang.name()));
         }
-        fb.button(BedrockColorUtil.sanitizeButtonText(lm.getRaw("dialog.close", player)));
-        fb.closedOrInvalidResultHandler(() -> BedrockFormHook.forceCloseScreen(player));
+        fb.button(BedrockColorUtil.sanitizeButtonText(lm.getRaw(onBack != null ? "dialog.back" : "dialog.close", player)));
+        fb.closedOrInvalidResultHandler(() -> {
+            if (onBack != null) {
+                onBack.run();
+            } else {
+                BedrockFormHook.forceCloseScreen(player);
+            }
+        });
         fb.validResultHandler(res -> {
             int idx = res.clickedButtonId();
             if (idx >= 0 && idx < list.size()) {
-                handleSelection(player, list.get(idx));
+                handleSelection(player, list.get(idx), onBack);
+            } else if (onBack != null) {
+                onBack.run();
             } else {
                 BedrockFormHook.forceCloseScreen(player);
             }
@@ -152,13 +170,13 @@ public final class LanguageDialogMenu {
     /*
      * Saves the chosen language, plays feedback sound, and refreshes the dialog inline.
      */
-    private void handleSelection(@NotNull Player player, @NotNull Language chosen) {
+    private void handleSelection(@NotNull Player player, @NotNull Language chosen, @Nullable Runnable onBack) {
         plugin.getLanguageManager().setPlayerLanguage(player, chosen);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.2f);
         String rawConfirm = plugin.getLanguageManager().getRaw("lang.changed", player)
                 .replace("<lang_name>", chosen.name())
                 .replace("<lang_code>", chosen.code());
         String cleanFeedback = MessageService.stripPrefixForDialog(rawConfirm);
-        open(player, cleanFeedback);
+        open(player, cleanFeedback, onBack);
     }
 }

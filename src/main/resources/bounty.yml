@@ -18,6 +18,7 @@ placement-tax-percent: 5.0
 #
 prevent-same-ip: true
 prevent-same-guild: true
+bypass-worldguard-pvp: true
 
 #
 # Applies a glowing outline to online bounty targets so hunters can spot them visually.

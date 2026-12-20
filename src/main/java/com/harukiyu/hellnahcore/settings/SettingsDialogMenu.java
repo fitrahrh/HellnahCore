@@ -86,7 +86,7 @@ public final class SettingsDialogMenu {
         buttons.add(catBtn(player, Material.GOLD_INGOT, "dialog.settings_cat_prefix", "dialog.settings_cat_prefix_tip",
                 () -> openPrefixMenu(player)));
         buttons.add(catBtn(player, Material.BOOK, "dialog.settings_cat_lang", "dialog.settings_cat_lang_tip",
-                () -> plugin.getLanguageDialogMenu().open(player)));
+                () -> plugin.getLanguageDialogMenu().open(player, () -> openMain(player))));
 
         DialogBase base = DialogBase.builder(Component.text(title, NamedTextColor.WHITE))
                 .canCloseWithEscape(true)
@@ -125,7 +125,7 @@ public final class SettingsDialogMenu {
                         case 4 -> openCategory(player, "notif");
                         case 5 -> plugin.getScoreboardDialogMenu().open(player, () -> openMain(player));
                         case 6 -> openPrefixMenu(player);
-                        case 7 -> plugin.getLanguageDialogMenu().open(player);
+                        case 7 -> plugin.getLanguageDialogMenu().open(player, () -> openMain(player));
                         default -> BedrockFormHook.forceCloseScreen(player);
                     }
                 });
@@ -237,7 +237,7 @@ public final class SettingsDialogMenu {
                     saveAndChime(player, data);
                 }));
                 items.add(new ToggleItem("dialog.settings_opt_bossbar", "dialog.settings_opt_bossbar_tip",
-                        Material.DRAGON_HEAD, data::isBoostBossBarEnabled, () -> {
+                        Material.BEACON, data::isBoostBossBarEnabled, () -> {
                     data.setBoostBossBarEnabled(!data.isBoostBossBarEnabled());
                     saveAndChime(player, data);
                 }));

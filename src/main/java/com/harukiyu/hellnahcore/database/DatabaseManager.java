@@ -330,6 +330,7 @@ public final class DatabaseManager {
                         target_name VARCHAR(32) NOT NULL,
                         total_amount DOUBLE NOT NULL DEFAULT 0.0,
                         contributors_data TEXT NOT NULL,
+                        block_same_guild BOOLEAN NOT NULL DEFAULT TRUE,
                         created_at BIGINT NOT NULL,
                         updated_at BIGINT NOT NULL
                     )
@@ -361,6 +362,7 @@ public final class DatabaseManager {
                 "ALTER TABLE " + prefix + "players ADD COLUMN guild_particles_enabled BOOLEAN NOT NULL DEFAULT TRUE",
                 "ALTER TABLE " + prefix + "players ADD COLUMN selected_display_prefix VARCHAR(32) NOT NULL DEFAULT 'auto'",
                 "ALTER TABLE " + prefix + "players ADD COLUMN mentions_enabled BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE " + prefix + "bounties ADD COLUMN block_same_guild BOOLEAN NOT NULL DEFAULT TRUE",
                 "ALTER TABLE " + prefix + "guilds ADD COLUMN tag_color VARCHAR(32) NOT NULL DEFAULT 'GOLD'",
                 "ALTER TABLE " + prefix + "guilds ADD COLUMN emblem VARCHAR(16) NOT NULL DEFAULT ''",
                 "ALTER TABLE " + prefix + "guilds ADD COLUMN particle_effect VARCHAR(32) NOT NULL DEFAULT 'NONE'",

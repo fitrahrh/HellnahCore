@@ -22,8 +22,10 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -250,11 +252,19 @@ public final class ScoreboardManager implements Listener {
 
         List<Component> claimLandBlock = new ArrayList<>();
         if (data.isScoreboardColumnVisible(COL_LANDS)) {
-            String owner = PlaceholderAPIHook.setPlaceholders(player, "%griefprevention_currentclaim_ownername%");
-            if (owner.equals("%griefprevention_currentclaim_ownername%") || owner.isBlank()
-                    || owner.equalsIgnoreCase("none") || owner.equalsIgnoreCase("wilderness")) {
+            String owner = resolveGriefPreventionOwner(player);
+            if (owner == null) {
+                String papiOwner = PlaceholderAPIHook.setPlaceholders(player, "%griefprevention_currentclaim_ownername%");
+                if (!papiOwner.equals("%griefprevention_currentclaim_ownername%") && !papiOwner.isBlank()
+                        && !papiOwner.equalsIgnoreCase("none") && !papiOwner.equalsIgnoreCase("wilderness")) {
+                    owner = papiOwner;
+                }
+            }
+            if (owner == null || owner.isBlank() || owner.equalsIgnoreCase("none") || owner.equalsIgnoreCase("wilderness")) {
                 String wild = plugin.getLanguageManager().getRaw("scoreboard.value_wilderness", player);
                 owner = bedrock ? wild : TextUtil.toSmallCaps(wild);
+            } else if (!bedrock) {
+                owner = TextUtil.toSmallCaps(owner);
             }
             if (bedrock) {
                 claimLandBlock.add(formatLine(true, " <gray>Lands:</gray> <#FFFFF0>" + TextUtil.escape(owner) + "</#FFFFF0>"));
@@ -265,8 +275,14 @@ public final class ScoreboardManager implements Listener {
             }
         }
         if (data.isScoreboardColumnVisible(COL_CLAIM)) {
-            String claimVal = PlaceholderAPIHook.setPlaceholders(player, "%griefprevention_remainingclaims_formatted%");
-            if (claimVal.equals("%griefprevention_remainingclaims_formatted%") || claimVal.isBlank()) {
+            String claimVal = resolveGriefPreventionRemainingClaims(player);
+            if (claimVal == null) {
+                String papiClaims = PlaceholderAPIHook.setPlaceholders(player, "%griefprevention_remainingclaims_formatted%");
+                if (!papiClaims.equals("%griefprevention_remainingclaims_formatted%") && !papiClaims.isBlank()) {
+                    claimVal = papiClaims;
+                }
+            }
+            if (claimVal == null || claimVal.isBlank()) {
                 claimVal = "0";
             }
             if (bedrock) {
@@ -312,5 +328,87 @@ public final class ScoreboardManager implements Listener {
                 player, plugin.getPlayerDataManager().get(player.getUniqueId()));
         String prefix = bedrock ? displayRank.getBedrockPrefix() : displayRank.getPrefix();
         return PlaceholderAPIHook.setPlaceholders(player, prefix);
+    }
+
+    /*
+     * Reads the current GriefPrevention claim owner name at the player's location directly via reflection
+     * so Lands displays accurately even without a separate PlaceholderAPI eCloud expansion.
+     */
+    private @Nullable String resolveGriefPreventionOwner(@NotNull Player player) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("GriefPrevention")) {
+            return null;
+        }
+        try {
+            Object dataStore = getGriefPreventionDataStore();
+            if (dataStore == null) {
+                return null;
+            }
+            java.lang.reflect.Method getClaimAt = findMethod(dataStore.getClass(), "getClaimAt", 3);
+            if (getClaimAt == null) {
+                return null;
+            }
+            Object claim = getClaimAt.invoke(dataStore, player.getLocation(), true, null);
+            if (claim == null) {
+                return "";
+            }
+            Object ownerObj = claim.getClass().getMethod("getOwnerName").invoke(claim);
+            String owner = ownerObj != null ? ownerObj.toString().trim() : "";
+            return owner.isEmpty() ? "Admin" : owner;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /*
+     * Reads the player's remaining GriefPrevention claim blocks directly via reflection and formats with commas.
+     */
+    private @Nullable String resolveGriefPreventionRemainingClaims(@NotNull Player player) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("GriefPrevention")) {
+            return null;
+        }
+        try {
+            Object dataStore = getGriefPreventionDataStore();
+            if (dataStore == null) {
+                return null;
+            }
+            java.lang.reflect.Method getPlayerData = dataStore.getClass().getMethod("getPlayerData", UUID.class);
+            Object gpData = getPlayerData.invoke(dataStore, player.getUniqueId());
+            if (gpData == null) {
+                return null;
+            }
+            Object remObj = gpData.getClass().getMethod("getRemainingClaimBlocks").invoke(gpData);
+            if (remObj instanceof Number num) {
+                return NumberFormat.getIntegerInstance(Locale.US).format(Math.max(0L, num.longValue()));
+            }
+            return null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /*
+     * Resolves GriefPrevention.instance.dataStore safely via reflection.
+     */
+    private static @Nullable Object getGriefPreventionDataStore() throws Exception {
+        Class<?> gpClass = Class.forName("me.ryanhamshire.GriefPrevention.GriefPrevention");
+        Object instance = gpClass.getField("instance").get(null);
+        if (instance == null) {
+            return null;
+        }
+        return gpClass.getField("dataStore").get(instance);
+    }
+
+    /*
+     * Finds a public method by name and parameter count on a reflected class.
+     */
+    private static @Nullable java.lang.reflect.Method findMethod(@NotNull Class<?> clazz,
+                                                                 @NotNull String name,
+                                                                 int paramCount) {
+        for (java.lang.reflect.Method m : clazz.getMethods()) {
+            if (m.getName().equals(name) && m.getParameterCount() == paramCount) {
+                return m;
+            }
+        }
+        return null;
     }
 }
