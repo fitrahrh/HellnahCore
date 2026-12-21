@@ -1,0 +1,2635 @@
+# HellnahCore 56-Profession Jobs Catalog (imported & exploit-hardened from JobsForge)
+jobs:
+  adventurer:
+    display-name: "<#FF6347>Adventurer"
+    description:
+      - "<gray>Explore and fight across all dimensions."
+      - "<dark_gray>Combat meets discovery."
+    icon: MAP
+    color: "<#FF6347>"
+    category: EXPLORATION
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 95
+      multiplier: 1.12
+    actions:
+      mob-kill:
+        ZOMBIE: {xp: 1.5, money: 0.3}
+        SKELETON: {xp: 2.0, money: 0.4}
+        CREEPER: {xp: 2.5, money: 0.5}
+        ENDERMAN: {xp: 4.0, money: 1.2}
+        PILLAGER: {xp: 3.5, money: 0.9}
+        VINDICATOR: {xp: 5.0, money: 1.5}
+        EVOKER: {xp: 8.0, money: 3.0}
+        RAVAGER: {xp: 12.0, money: 5.0}
+        WARDEN: {xp: 50.0, money: 25.0}
+      block-break:
+        SCULK: {xp: 1.5, money: 0.3}
+        CHEST: {xp: 5.0, money: 1.5}
+        BARREL: {xp: 3.0, money: 0.8}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  alchemist:
+    display-name: "<#9B30FF>Alchemist"
+    description:
+      - "<gray>Brew potions and gather ingredients."
+      - "<dark_gray>Master of mystical mixtures."
+    icon: BREWING_STAND
+    color: "<#9B30FF>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 105
+      multiplier: 1.13
+    actions:
+      crafting:
+        BREWING_STAND: {xp: 12.0, money: 4.0}
+        GLASS_BOTTLE: {xp: 0.5, money: 0.05}
+        FERMENTED_SPIDER_EYE: {xp: 3.0, money: 0.6}
+        BLAZE_POWDER: {xp: 2.0, money: 0.4}
+        MAGMA_CREAM: {xp: 2.5, money: 0.5}
+        GLISTERING_MELON_SLICE: {xp: 3.0, money: 0.7}
+        GOLDEN_CARROT: {xp: 3.5, money: 0.8}
+        RABBIT_FOOT: {xp: 4.0, money: 1.0}
+        PHANTOM_MEMBRANE: {xp: 5.0, money: 1.5}
+        CAULDRON: {xp: 4.0, money: 0.8}
+      mob-kill:
+        BLAZE: {xp: 5.0, money: 1.5}
+        WITCH: {xp: 4.5, money: 1.2}
+        MAGMA_CUBE: {xp: 3.0, money: 0.7}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  animal_breeder:
+    display-name: "<#FF69B4>Animal Breeder"
+    description:
+      - "<gray>Breed and care for animals."
+      - "<dark_gray>XP from breeding-related kills and crafts."
+    icon: WHEAT
+    color: "<#FF69B4>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 85
+      multiplier: 1.1
+    actions:
+      mob-kill:
+        COW: {xp: 1.0, money: 0.15}
+        PIG: {xp: 1.0, money: 0.15}
+        SHEEP: {xp: 1.0, money: 0.15}
+        CHICKEN: {xp: 0.8, money: 0.1}
+        HORSE: {xp: 3.0, money: 0.8}
+        DONKEY: {xp: 2.5, money: 0.6}
+        MULE: {xp: 2.5, money: 0.6}
+        LLAMA: {xp: 2.0, money: 0.5}
+        WOLF: {xp: 2.0, money: 0.4}
+        CAT: {xp: 2.0, money: 0.4}
+        FOX: {xp: 2.5, money: 0.5}
+        BEE: {xp: 1.5, money: 0.3}
+        AXOLOTL: {xp: 3.0, money: 0.7}
+        CAMEL: {xp: 4.0, money: 1.0}
+        SNIFFER: {xp: 8.0, money: 3.0}
+      crafting:
+        LEAD: {xp: 2.0, money: 0.3}
+        NAME_TAG: {xp: 5.0, money: 1.5}
+        SADDLE: {xp: 8.0, money: 3.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  aquafarmer:
+    display-name: "<#00ACC1>Aqua Farmer"
+    description:
+      - "<gray>Farm kelp, seagrass and sea pickles."
+      - "<dark_gray>Underwater agriculture."
+    icon: KELP
+    color: "<#00ACC1>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      farming:
+        KELP: {xp: 1.5, money: 0.3}
+        SEAGRASS: {xp: 1.2, money: 0.25}
+        SEA_PICKLE: {xp: 3.0, money: 0.8}
+        TUBE_CORAL: {xp: 4.0, money: 1.0}
+      block-break:
+        KELP_PLANT: {xp: 1.5, money: 0.3}
+        DRIED_KELP_BLOCK: {xp: 2.0, money: 0.5}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  archaeologist:
+    display-name: "<#CD853F>Archaeologist"
+    description:
+      - "<gray>Excavate suspicious blocks and relics."
+      - "<dark_gray>Brush the past to life."
+    icon: BRUSH
+    color: "<#CD853F>"
+    category: EXPLORATION
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 110
+      multiplier: 1.14
+    actions:
+      block-break:
+        SUSPICIOUS_SAND: {xp: 10.0, money: 4.0}
+        SUSPICIOUS_GRAVEL: {xp: 10.0, money: 4.0}
+        SAND: {xp: 0.3, money: 0.02}
+        GRAVEL: {xp: 0.4, money: 0.03}
+        TERRACOTTA: {xp: 1.0, money: 0.15}
+        DECORATED_POT: {xp: 8.0, money: 3.0}
+        CHEST: {xp: 5.0, money: 1.5}
+        BONE_BLOCK: {xp: 3.0, money: 0.8}
+      crafting:
+        BRUSH: {xp: 5.0, money: 1.0}
+        DECORATED_POT: {xp: 6.0, money: 1.5}
+        ARMOR_STAND: {xp: 3.0, money: 0.5}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  archer:
+    display-name: "<#66BB6A>Archer"
+    description:
+      - "<gray>Hunt with bow and arrow."
+      - "<dark_gray>Precision marksman."
+    icon: BOW
+    color: "<#66BB6A>"
+    category: COMBAT
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      mob-kill:
+        SKELETON: {xp: 4.0, money: 1.0}
+        STRAY: {xp: 5.0, money: 1.3}
+        PILLAGER: {xp: 6.0, money: 1.8}
+        PHANTOM: {xp: 8.0, money: 2.5}
+      crafting:
+        ARROW: {xp: 1.0, money: 0.2}
+        BOW: {xp: 5.0, money: 1.5}
+        CROSSBOW: {xp: 6.0, money: 2.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  armorer:
+    display-name: "<#4169E1>Armorer"
+    description:
+      - "<gray>Craft protective armor sets."
+      - "<dark_gray>From leather to netherite."
+    icon: IRON_CHESTPLATE
+    color: "<#4169E1>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.13
+    actions:
+      crafting:
+        LEATHER_HELMET: {xp: 1.5, money: 0.2}
+        LEATHER_CHESTPLATE: {xp: 2.5, money: 0.4}
+        LEATHER_LEGGINGS: {xp: 2.0, money: 0.3}
+        LEATHER_BOOTS: {xp: 1.5, money: 0.2}
+        IRON_HELMET: {xp: 4.0, money: 0.8}
+        IRON_CHESTPLATE: {xp: 6.0, money: 1.5}
+        IRON_LEGGINGS: {xp: 5.0, money: 1.2}
+        IRON_BOOTS: {xp: 4.0, money: 0.8}
+        DIAMOND_HELMET: {xp: 10.0, money: 3.0}
+        DIAMOND_CHESTPLATE: {xp: 15.0, money: 5.0}
+        DIAMOND_LEGGINGS: {xp: 12.0, money: 4.0}
+        DIAMOND_BOOTS: {xp: 10.0, money: 3.0}
+        NETHERITE_HELMET: {xp: 20.0, money: 8.0}
+        NETHERITE_CHESTPLATE: {xp: 30.0, money: 12.0}
+        NETHERITE_LEGGINGS: {xp: 25.0, money: 10.0}
+        NETHERITE_BOOTS: {xp: 20.0, money: 8.0}
+        SHIELD: {xp: 5.0, money: 1.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  assassin:
+    display-name: "<#2F2F2F>Assassin"
+    description:
+      - "<gray>Silent strikes against tough targets."
+      - "<dark_gray>High-value hostile eliminations."
+    icon: IRON_SWORD
+    color: "<#2F2F2F>"
+    category: COMBAT
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 110
+      multiplier: 1.14
+    actions:
+      mob-kill:
+        ENDERMAN: {xp: 6.0, money: 2.0}
+        WITCH: {xp: 5.0, money: 1.5}
+        BLAZE: {xp: 5.5, money: 1.8}
+        WITHER_SKELETON: {xp: 8.0, money: 3.0}
+        PIGLIN_BRUTE: {xp: 12.0, money: 5.0}
+        VINDICATOR: {xp: 7.0, money: 2.5}
+        EVOKER: {xp: 12.0, money: 5.0}
+        SHULKER: {xp: 9.0, money: 3.5}
+        PHANTOM: {xp: 5.0, money: 1.5}
+        WARDEN: {xp: 80.0, money: 40.0}
+      crafting:
+        IRON_SWORD: {xp: 3.0, money: 0.6}
+        DIAMOND_SWORD: {xp: 10.0, money: 3.0}
+        NETHERITE_SWORD: {xp: 20.0, money: 10.0}
+        POTION: {xp: 2.0, money: 0.4}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  baker:
+    display-name: "<#DEB887>Baker"
+    description:
+      - "<gray>Bake bread and bakery goods."
+      - "<dark_gray>Wheat-to-table specialist."
+    icon: BREAD
+    color: "<#DEB887>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 75
+      multiplier: 1.09
+    actions:
+      crafting:
+        BREAD: {xp: 2.0, money: 0.3}
+        COOKIE: {xp: 1.5, money: 0.2}
+        CAKE: {xp: 6.0, money: 1.8}
+        PUMPKIN_PIE: {xp: 4.0, money: 0.9}
+      farming:
+        WHEAT: {xp: 1.0, money: 0.15}
+      smelting:
+        BAKED_POTATO: {xp: 1.5, money: 0.25}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  beekeeper:
+    display-name: "<#FFB300>Beekeeper"
+    description:
+      - "<gray>Harvest honey and breed bees."
+      - "<dark_gray>Sweet rewards from the hive."
+    icon: HONEYCOMB
+    color: "<#FFB300>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      farming:
+        HONEYCOMB: {xp: 4.0, money: 1.2}
+        HONEY_BLOCK: {xp: 6.0, money: 2.0}
+      block-break:
+        BEE_NEST: {xp: 8.0, money: 3.0}
+        BEEHIVE: {xp: 5.0, money: 1.5}
+      mob-kill:
+        BEE: {xp: 1.0, money: 0.2}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  blacksmith:
+    display-name: "<#4A4A4A>Blacksmith"
+    description:
+      - "<gray>Smelt metals and craft metal blocks."
+      - "<dark_gray>Master of the forge."
+    icon: ANVIL
+    color: "<#4A4A4A>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.13
+    actions:
+      smelting:
+        IRON_INGOT: {xp: 3.0, money: 0.6}
+        GOLD_INGOT: {xp: 4.0, money: 1.0}
+        COPPER_INGOT: {xp: 2.0, money: 0.4}
+        NETHERITE_SCRAP: {xp: 15.0, money: 8.0}
+      crafting:
+        ANVIL: {xp: 12.0, money: 4.0}
+        BUCKET: {xp: 2.0, money: 0.3}
+        IRON_BARS: {xp: 1.5, money: 0.2}
+        CHAIN: {xp: 1.0, money: 0.15}
+        HOPPER: {xp: 6.0, money: 1.5}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  brewer:
+    display-name: "<#8B008B>Brewer"
+    description:
+      - "<gray>Specialize in brewing stand output."
+      - "<dark_gray>Potion production focus."
+    icon: POTION
+    color: "<#8B008B>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      crafting:
+        BREWING_STAND: {xp: 10.0, money: 3.0}
+        GLASS_BOTTLE: {xp: 0.8, money: 0.08}
+        NETHER_WART: {xp: 1.5, money: 0.3}
+        BLAZE_POWDER: {xp: 2.5, money: 0.5}
+        GUNPOWDER: {xp: 1.5, money: 0.25}
+        DRAGON_BREATH: {xp: 15.0, money: 8.0}
+        HONEY_BOTTLE: {xp: 2.0, money: 0.4}
+      farming:
+        NETHER_WART: {xp: 2.0, money: 0.4}
+      block-break:
+        NETHER_WART: {xp: 1.5, money: 0.3}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  builder:
+    display-name: "<#F4A460>Builder"
+    description:
+      - "<gray>Place blocks to construct buildings."
+      - "<dark_gray>Common building materials reward XP."
+    icon: BRICKS
+    color: "<#F4A460>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 70
+      multiplier: 1.08
+    actions:
+      block-place:
+        STONE: {xp: 0.3, money: 0.02}
+        COBBLESTONE: {xp: 0.25, money: 0.02}
+        STONE_BRICKS: {xp: 0.5, money: 0.05}
+        BRICKS: {xp: 0.6, money: 0.06}
+        OAK_PLANKS: {xp: 0.3, money: 0.03}
+        SPRUCE_PLANKS: {xp: 0.3, money: 0.03}
+        BIRCH_PLANKS: {xp: 0.3, money: 0.03}
+        GLASS: {xp: 0.4, money: 0.04}
+        WHITE_WOOL: {xp: 0.35, money: 0.03}
+        SANDSTONE: {xp: 0.35, money: 0.03}
+        QUARTZ_BLOCK: {xp: 0.8, money: 0.1}
+        PURPUR_BLOCK: {xp: 1.0, money: 0.15}
+        DEEPSLATE_BRICKS: {xp: 0.7, money: 0.08}
+        BLACKSTONE: {xp: 0.5, money: 0.05}
+        IRON_BLOCK: {xp: 2.0, money: 0.5}
+        GOLD_BLOCK: {xp: 3.0, money: 0.8}
+        DIAMOND_BLOCK: {xp: 5.0, money: 2.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  butcher:
+    display-name: "<#8B0000>Butcher"
+    description:
+      - "<gray>Slaughter animals for meat."
+      - "<dark_gray>Livestock harvest specialist."
+    icon: PORKCHOP
+    color: "<#8B0000>"
+    category: COMBAT
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 85
+      multiplier: 1.1
+    actions:
+      mob-kill:
+        COW: {xp: 2.5, money: 0.5}
+        PIG: {xp: 2.5, money: 0.5}
+        SHEEP: {xp: 2.0, money: 0.4}
+        CHICKEN: {xp: 1.5, money: 0.25}
+        RABBIT: {xp: 2.0, money: 0.4}
+        MOOSHROOM: {xp: 3.5, money: 0.8}
+        GOAT: {xp: 2.5, money: 0.5}
+        HOGLIN: {xp: 5.0, money: 1.5}
+      smelting:
+        COOKED_BEEF: {xp: 1.5, money: 0.3}
+        COOKED_PORKCHOP: {xp: 1.5, money: 0.3}
+        COOKED_CHICKEN: {xp: 1.2, money: 0.2}
+        COOKED_MUTTON: {xp: 1.3, money: 0.25}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  carpenter:
+    display-name: "<#D2691E>Carpenter"
+    description:
+      - "<gray>Craft wooden furniture and structures."
+      - "<dark_gray>Planks, stairs, doors and more."
+    icon: OAK_STAIRS
+    color: "<#D2691E>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 80
+      multiplier: 1.09
+    actions:
+      crafting:
+        OAK_PLANKS: {xp: 0.5, money: 0.05}
+        SPRUCE_PLANKS: {xp: 0.5, money: 0.05}
+        BIRCH_PLANKS: {xp: 0.5, money: 0.05}
+        OAK_STAIRS: {xp: 1.0, money: 0.1}
+        OAK_SLAB: {xp: 0.6, money: 0.06}
+        OAK_DOOR: {xp: 1.5, money: 0.2}
+        OAK_TRAPDOOR: {xp: 1.2, money: 0.15}
+        OAK_FENCE: {xp: 1.0, money: 0.1}
+        OAK_FENCE_GATE: {xp: 1.2, money: 0.15}
+        CHEST: {xp: 2.0, money: 0.3}
+        BARREL: {xp: 2.0, money: 0.3}
+        CRAFTING_TABLE: {xp: 1.5, money: 0.2}
+        BOOKSHELF: {xp: 3.0, money: 0.6}
+        LADDER: {xp: 0.8, money: 0.08}
+        SIGN: {xp: 1.0, money: 0.1}
+        BOAT: {xp: 2.0, money: 0.3}
+        OAK_BOAT: {xp: 2.0, money: 0.3}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  cartographer:
+    display-name: "<#1E90FF>Cartographer"
+    description:
+      - "<gray>Craft maps and exploration tools."
+      - "<dark_gray>Chart every corner of the world."
+    icon: FILLED_MAP
+    color: "<#1E90FF>"
+    category: EXPLORATION
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 90
+      multiplier: 1.11
+    actions:
+      crafting:
+        MAP: {xp: 3.0, money: 0.6}
+        FILLED_MAP: {xp: 5.0, money: 1.2}
+        COMPASS: {xp: 4.0, money: 1.0}
+        CLOCK: {xp: 4.0, money: 1.0}
+        PAPER: {xp: 0.5, money: 0.05}
+        ITEM_FRAME: {xp: 1.5, money: 0.25}
+        GLOW_ITEM_FRAME: {xp: 2.5, money: 0.5}
+        BANNER: {xp: 2.0, money: 0.3}
+        LODESTONE: {xp: 15.0, money: 8.0}
+        RECOVERY_COMPASS: {xp: 12.0, money: 5.0}
+      block-break:
+        CARTOGRAPHY_TABLE: {xp: 5.0, money: 1.5}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  chef:
+    display-name: "<#FFA500>Chef"
+    description:
+      - "<gray>Cook food in furnaces and smokers."
+      - "<dark_gray>Feed the server in style."
+    icon: COOKED_BEEF
+    color: "<#FFA500>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 80
+      multiplier: 1.1
+    actions:
+      smelting:
+        COOKED_BEEF: {xp: 2.0, money: 0.4}
+        COOKED_PORKCHOP: {xp: 2.0, money: 0.4}
+        COOKED_CHICKEN: {xp: 1.5, money: 0.3}
+        COOKED_MUTTON: {xp: 1.8, money: 0.35}
+        COOKED_RABBIT: {xp: 2.0, money: 0.4}
+        COOKED_COD: {xp: 1.5, money: 0.3}
+        COOKED_SALMON: {xp: 1.8, money: 0.35}
+        BAKED_POTATO: {xp: 1.2, money: 0.2}
+        DRIED_KELP: {xp: 0.8, money: 0.1}
+      crafting:
+        BREAD: {xp: 1.5, money: 0.25}
+        COOKIE: {xp: 1.0, money: 0.15}
+        CAKE: {xp: 5.0, money: 1.5}
+        PUMPKIN_PIE: {xp: 3.0, money: 0.7}
+        MUSHROOM_STEW: {xp: 2.0, money: 0.4}
+        RABBIT_STEW: {xp: 4.0, money: 1.0}
+        BEETROOT_SOUP: {xp: 2.5, money: 0.5}
+        GOLDEN_APPLE: {xp: 10.0, money: 4.0}
+        GOLDEN_CARROT: {xp: 4.0, money: 1.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  collector:
+    display-name: "<#9370DB>Collector"
+    description:
+      - "<gray>Collect rare drops and special items."
+      - "<dark_gray>Gather the unusual."
+    icon: CHEST
+    color: "<#9370DB>"
+    category: COLLECTION
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 95
+      multiplier: 1.12
+    actions:
+      block-break:
+        AMETHYST_CLUSTER: {xp: 5.0, money: 1.5}
+        SMALL_AMETHYST_BUD: {xp: 1.0, money: 0.2}
+        MEDIUM_AMETHYST_BUD: {xp: 2.0, money: 0.4}
+        LARGE_AMETHYST_BUD: {xp: 3.0, money: 0.7}
+        GLOW_LICHEN: {xp: 0.5, money: 0.05}
+        SPORE_BLOSSOM: {xp: 3.0, money: 0.8}
+        FROGSPAWN: {xp: 2.0, money: 0.4}
+      mob-kill:
+        GLOW_SQUID: {xp: 3.0, money: 0.7}
+        ALLAY: {xp: 8.0, money: 3.0}
+        SNIFFER: {xp: 10.0, money: 5.0}
+        AXOLOTL: {xp: 4.0, money: 1.0}
+      fishing:
+        NAUTILUS_SHELL: {xp: 8.0, money: 3.0}
+        NAME_TAG: {xp: 10.0, money: 4.0}
+        SADDLE: {xp: 10.0, money: 4.0}
+        ENCHANTED_BOOK: {xp: 12.0, money: 6.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  crafter:
+    display-name: "<#FFC107>Crafter"
+    description:
+      - "<gray>General crafting of common items."
+      - "<dark_gray>Jack of all crafts."
+    icon: CRAFTING_TABLE
+    color: "<#FFC107>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 70
+      multiplier: 1.08
+    actions:
+      crafting:
+        STICK: {xp: 0.2, money: 0.01}
+        TORCH: {xp: 0.3, money: 0.02}
+        CHEST: {xp: 1.5, money: 0.25}
+        FURNACE: {xp: 2.0, money: 0.3}
+        CRAFTING_TABLE: {xp: 1.0, money: 0.1}
+        BUCKET: {xp: 2.0, money: 0.3}
+        COMPASS: {xp: 4.0, money: 1.0}
+        CLOCK: {xp: 4.0, money: 1.0}
+        MAP: {xp: 3.0, money: 0.6}
+        PAPER: {xp: 0.5, money: 0.05}
+        BOOK: {xp: 1.5, money: 0.2}
+        ITEM_FRAME: {xp: 1.5, money: 0.2}
+        LANTERN: {xp: 1.5, money: 0.2}
+        CAMPFIRE: {xp: 2.0, money: 0.3}
+        LODESTONE: {xp: 15.0, money: 8.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  digger:
+    display-name: "<#8B4513>Digger"
+    description:
+      - "<gray>Specialize in soft ground and terracotta."
+      - "<dark_gray>Faster soft-block progression."
+    icon: GOLDEN_SHOVEL
+    color: "<#8B4513>"
+    category: MINING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 70
+      multiplier: 1.08
+    actions:
+      block-break:
+        DIRT: {xp: 0.5, money: 0.03}
+        SAND: {xp: 0.6, money: 0.05}
+        GRAVEL: {xp: 0.7, money: 0.06}
+        CLAY: {xp: 1.5, money: 0.2}
+        TERRACOTTA: {xp: 1.2, money: 0.15}
+        WHITE_TERRACOTTA: {xp: 1.2, money: 0.15}
+        ORANGE_TERRACOTTA: {xp: 1.2, money: 0.15}
+        YELLOW_TERRACOTTA: {xp: 1.2, money: 0.15}
+        RED_TERRACOTTA: {xp: 1.2, money: 0.15}
+        BROWN_TERRACOTTA: {xp: 1.2, money: 0.15}
+        LIGHT_GRAY_TERRACOTTA: {xp: 1.2, money: 0.15}
+        FARMLAND: {xp: 0.4, money: 0.02}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  diver:
+    display-name: "<#00CED1>Diver"
+    description:
+      - "<gray>Explore underwater and harvest ocean blocks."
+      - "<dark_gray>Depths hold many secrets."
+    icon: TURTLE_HELMET
+    color: "<#00CED1>"
+    category: EXPLORATION
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 95
+      multiplier: 1.12
+    actions:
+      block-break:
+        PRISMARINE: {xp: 1.5, money: 0.25}
+        PRISMARINE_BRICKS: {xp: 2.0, money: 0.35}
+        DARK_PRISMARINE: {xp: 2.0, money: 0.35}
+        SEA_LANTERN: {xp: 3.0, money: 0.7}
+        KELP: {xp: 0.5, money: 0.05}
+        SEAGRASS: {xp: 0.3, money: 0.03}
+        SEA_PICKLE: {xp: 1.5, money: 0.3}
+        TUBE_CORAL_BLOCK: {xp: 2.0, money: 0.4}
+        BRAIN_CORAL_BLOCK: {xp: 2.0, money: 0.4}
+        BUBBLE_CORAL_BLOCK: {xp: 2.0, money: 0.4}
+        FIRE_CORAL_BLOCK: {xp: 2.0, money: 0.4}
+        HORN_CORAL_BLOCK: {xp: 2.0, money: 0.4}
+        SPONGE: {xp: 8.0, money: 3.0}
+        WET_SPONGE: {xp: 6.0, money: 2.0}
+      mob-kill:
+        GUARDIAN: {xp: 6.0, money: 2.0}
+        ELDER_GUARDIAN: {xp: 25.0, money: 12.0}
+        DROWNED: {xp: 2.5, money: 0.6}
+        TURTLE: {xp: 2.0, money: 0.4}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  enchanter:
+    display-name: "<#DA70D6>Enchanter"
+    description:
+      - "<gray>Progress through enchanting-related crafts."
+      - "<dark_gray>Books, tables and experience."
+    icon: ENCHANTING_TABLE
+    color: "<#DA70D6>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 110
+      multiplier: 1.14
+    actions:
+      crafting:
+        ENCHANTING_TABLE: {xp: 20.0, money: 8.0}
+        BOOKSHELF: {xp: 4.0, money: 0.8}
+        BOOK: {xp: 1.5, money: 0.2}
+        WRITABLE_BOOK: {xp: 2.0, money: 0.3}
+        EXPERIENCE_BOTTLE: {xp: 5.0, money: 1.5}
+        ANVIL: {xp: 10.0, money: 3.0}
+        GRINDSTONE: {xp: 5.0, money: 1.0}
+      block-break:
+        LAPIS_ORE: {xp: 4.0, money: 1.0}
+        DEEPSLATE_LAPIS_ORE: {xp: 4.5, money: 1.2}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  end_hunter:
+    display-name: "<#6A0DAD>End Hunter"
+    description:
+      - "<gray>Conquer the End dimension."
+      - "<dark_gray>Endermen, shulkers and the dragon."
+    icon: END_CRYSTAL
+    color: "<#6A0DAD>"
+    category: COMBAT
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 120
+      multiplier: 1.15
+    actions:
+      mob-kill:
+        ENDERMAN: {xp: 5.0, money: 1.5}
+        SHULKER: {xp: 8.0, money: 3.0}
+        ENDER_DRAGON: {xp: 200.0, money: 100.0}
+        END_CRYSTAL: {xp: 15.0, money: 8.0}
+      block-break:
+        END_STONE: {xp: 0.8, money: 0.1}
+        CHORUS_PLANT: {xp: 1.5, money: 0.3}
+        CHORUS_FLOWER: {xp: 3.0, money: 0.8}
+        PURPUR_BLOCK: {xp: 1.0, money: 0.15}
+        END_ROD: {xp: 2.0, money: 0.5}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  enforcer:
+    display-name: "<#36454F>Enforcer"
+    description:
+      - "<gray>Maintain order through combat."
+      - "<dark_gray>Hostile mobs and raid defense."
+    icon: SHIELD
+    color: "<#36454F>"
+    category: COMBAT
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.13
+    actions:
+      mob-kill:
+        ZOMBIE: {xp: 2.0, money: 0.4}
+        SKELETON: {xp: 2.5, money: 0.5}
+        CREEPER: {xp: 3.0, money: 0.7}
+        PILLAGER: {xp: 4.0, money: 1.0}
+        VINDICATOR: {xp: 6.0, money: 2.0}
+        EVOKER: {xp: 10.0, money: 4.0}
+        RAVAGER: {xp: 15.0, money: 6.0}
+        VEX: {xp: 3.0, money: 0.7}
+        WITCH: {xp: 4.0, money: 1.0}
+        ILLUSIONER: {xp: 12.0, money: 5.0}
+      crafting:
+        SHIELD: {xp: 5.0, money: 1.0}
+        IRON_SWORD: {xp: 4.0, money: 0.8}
+        CROSSBOW: {xp: 6.0, money: 1.5}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  engineer:
+    display-name: "<#4682B4>Engineer"
+    description:
+      - "<gray>Build mechanical and utility devices."
+      - "<dark_gray>Hoppers, pistons and machines."
+    icon: PISTON
+    color: "<#4682B4>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      crafting:
+        PISTON: {xp: 4.0, money: 0.8}
+        STICKY_PISTON: {xp: 5.0, money: 1.0}
+        HOPPER: {xp: 6.0, money: 1.5}
+        DROPPER: {xp: 3.0, money: 0.6}
+        DISPENSER: {xp: 4.0, money: 0.8}
+        OBSERVER: {xp: 5.0, money: 1.0}
+        RAIL: {xp: 0.5, money: 0.05}
+        POWERED_RAIL: {xp: 1.5, money: 0.3}
+        DETECTOR_RAIL: {xp: 1.5, money: 0.3}
+        MINECART: {xp: 3.0, money: 0.6}
+        CHEST_MINECART: {xp: 4.0, money: 0.8}
+        HOPPER_MINECART: {xp: 5.0, money: 1.0}
+        TNT: {xp: 3.0, money: 0.7}
+        TNT_MINECART: {xp: 5.0, money: 1.2}
+      block-place:
+        PISTON: {xp: 2.0, money: 0.3}
+        HOPPER: {xp: 2.5, money: 0.4}
+        RAIL: {xp: 0.3, money: 0.02}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  excavator:
+    display-name: "<#696969>Excavator"
+    description:
+      - "<gray>Dig dirt, sand, gravel and clay."
+      - "<dark_gray>Bulk earthmoving specialist."
+    icon: IRON_SHOVEL
+    color: "<#696969>"
+    category: MINING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 75
+      multiplier: 1.09
+    actions:
+      block-break:
+        DIRT: {xp: 0.3, money: 0.02}
+        GRASS_BLOCK: {xp: 0.35, money: 0.03}
+        COARSE_DIRT: {xp: 0.35, money: 0.03}
+        ROOTED_DIRT: {xp: 0.4, money: 0.04}
+        PODZOL: {xp: 0.4, money: 0.04}
+        MYCELIUM: {xp: 0.5, money: 0.05}
+        SAND: {xp: 0.4, money: 0.04}
+        RED_SAND: {xp: 0.45, money: 0.04}
+        GRAVEL: {xp: 0.5, money: 0.05}
+        CLAY: {xp: 1.0, money: 0.15}
+        SOUL_SAND: {xp: 0.8, money: 0.1}
+        SOUL_SOIL: {xp: 0.8, money: 0.1}
+        MUD: {xp: 0.4, money: 0.03}
+        SNOW_BLOCK: {xp: 0.3, money: 0.02}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  explorer:
+    display-name: "<#20B2AA>Explorer"
+    description:
+      - "<gray>Discover biomes through block variety."
+      - "<dark_gray>Travel far and dig deep."
+    icon: COMPASS
+    color: "<#20B2AA>"
+    category: EXPLORATION
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 90
+      multiplier: 1.11
+    actions:
+      block-break:
+        PODZOL: {xp: 1.0, money: 0.15}
+        MYCELIUM: {xp: 1.5, money: 0.25}
+        ICE: {xp: 0.8, money: 0.1}
+        PACKED_ICE: {xp: 1.2, money: 0.2}
+        BLUE_ICE: {xp: 2.0, money: 0.4}
+        SNOW_BLOCK: {xp: 0.5, money: 0.05}
+        SAND: {xp: 0.3, money: 0.03}
+        RED_SAND: {xp: 0.5, money: 0.05}
+        TERRACOTTA: {xp: 0.8, money: 0.1}
+        MOSS_BLOCK: {xp: 1.0, money: 0.15}
+        SCULK: {xp: 2.0, money: 0.5}
+        SCULK_CATALYST: {xp: 8.0, money: 3.0}
+        SCULK_SHRIEKER: {xp: 10.0, money: 4.0}
+        CHORUS_PLANT: {xp: 1.5, money: 0.3}
+        END_STONE: {xp: 1.0, money: 0.15}
+        NETHERRACK: {xp: 0.3, money: 0.02}
+        BASALT: {xp: 0.6, money: 0.08}
+        BLACKSTONE: {xp: 0.7, money: 0.1}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  farmer:
+    display-name: "<#32CD32>Farmer"
+    description:
+      - "<gray>Harvest crops and tend fields."
+      - "<dark_gray>Ripe crops yield the best XP."
+    icon: WHEAT
+    color: "<#32CD32>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 80
+      multiplier: 1.1
+    actions:
+      farming:
+        WHEAT: {xp: 1.5, money: 0.25}
+        CARROTS: {xp: 1.5, money: 0.25}
+        POTATOES: {xp: 1.5, money: 0.25}
+        BEETROOTS: {xp: 1.8, money: 0.3}
+        NETHER_WART: {xp: 2.5, money: 0.6}
+        SWEET_BERRY_BUSH: {xp: 1.2, money: 0.2}
+        COCOA: {xp: 2.0, money: 0.4}
+      block-break:
+        MELON: {xp: 2.0, money: 0.4}
+        PUMPKIN: {xp: 2.0, money: 0.4}
+        SUGAR_CANE: {xp: 0.8, money: 0.1}
+        BAMBOO: {xp: 0.5, money: 0.08}
+        CACTUS: {xp: 1.0, money: 0.15}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  farmer_specialist:
+    display-name: "<#00FF7F>Farmer Specialist"
+    description:
+      - "<gray>Advanced crop mastery and rare plants."
+      - "<dark_gray>Elite agricultural focus."
+    icon: GOLDEN_HOE
+    color: "<#00FF7F>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      farming:
+        WHEAT: {xp: 2.0, money: 0.35}
+        CARROTS: {xp: 2.0, money: 0.35}
+        POTATOES: {xp: 2.0, money: 0.35}
+        BEETROOTS: {xp: 2.5, money: 0.45}
+        NETHER_WART: {xp: 3.5, money: 0.9}
+        SWEET_BERRY_BUSH: {xp: 1.8, money: 0.3}
+        COCOA: {xp: 3.0, money: 0.6}
+      block-break:
+        MELON: {xp: 3.0, money: 0.6}
+        PUMPKIN: {xp: 3.0, money: 0.6}
+        SUGAR_CANE: {xp: 1.2, money: 0.15}
+        BAMBOO: {xp: 0.8, money: 0.1}
+        CACTUS: {xp: 1.5, money: 0.25}
+        KELP: {xp: 0.8, money: 0.1}
+        SEA_PICKLE: {xp: 2.0, money: 0.4}
+        CHORUS_FLOWER: {xp: 4.0, money: 1.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  fisherman:
+    display-name: "<#00BFFF>Fisherman"
+    description:
+      - "<gray>Catch fish, treasure, and junk."
+      - "<dark_gray>Cast your line anywhere with water."
+    icon: FISHING_ROD
+    color: "<#00BFFF>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 85
+      multiplier: 1.11
+    actions:
+      fishing:
+        COD: {xp: 2.0, money: 0.4}
+        SALMON: {xp: 2.5, money: 0.5}
+        TROPICAL_FISH: {xp: 3.5, money: 0.8}
+        PUFFERFISH: {xp: 4.0, money: 1.0}
+        NAUTILUS_SHELL: {xp: 8.0, money: 3.0}
+        NAME_TAG: {xp: 10.0, money: 4.0}
+        SADDLE: {xp: 12.0, money: 5.0}
+        BOW: {xp: 6.0, money: 2.0}
+        ENCHANTED_BOOK: {xp: 15.0, money: 8.0}
+        LILY_PAD: {xp: 0.5, money: 0.05}
+        BOWL: {xp: 0.3, money: 0.02}
+        LEATHER: {xp: 0.8, money: 0.1}
+        STICK: {xp: 0.2, money: 0.01}
+        STRING: {xp: 0.5, money: 0.05}
+        BONE: {xp: 0.4, money: 0.03}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  fletcher:
+    display-name: "<#228B22>Fletcher"
+    description:
+      - "<gray>Craft bows, crossbows and arrows."
+      - "<dark_gray>Ranged combat specialist."
+    icon: ARROW
+    color: "<#228B22>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 90
+      multiplier: 1.11
+    actions:
+      crafting:
+        BOW: {xp: 5.0, money: 1.0}
+        CROSSBOW: {xp: 8.0, money: 2.0}
+        ARROW: {xp: 0.5, money: 0.05}
+        SPECTRAL_ARROW: {xp: 1.5, money: 0.2}
+        TIPPED_ARROW: {xp: 2.0, money: 0.3}
+        FLETCHING_TABLE: {xp: 3.0, money: 0.5}
+        TARGET: {xp: 4.0, money: 0.8}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  florist:
+    display-name: "<#FF1493>Florist"
+    description:
+      - "<gray>Collect and arrange flowers."
+      - "<dark_gray>Every bloom counts."
+    icon: POPPY
+    color: "<#FF1493>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 70
+      multiplier: 1.08
+    actions:
+      block-break:
+        DANDELION: {xp: 1.0, money: 0.15}
+        POPPY: {xp: 1.0, money: 0.15}
+        BLUE_ORCHID: {xp: 1.5, money: 0.25}
+        ALLIUM: {xp: 1.5, money: 0.25}
+        AZURE_BLUET: {xp: 1.2, money: 0.2}
+        RED_TULIP: {xp: 1.2, money: 0.2}
+        ORANGE_TULIP: {xp: 1.2, money: 0.2}
+        WHITE_TULIP: {xp: 1.2, money: 0.2}
+        PINK_TULIP: {xp: 1.2, money: 0.2}
+        OXEYE_DAISY: {xp: 1.2, money: 0.2}
+        CORNFLOWER: {xp: 1.5, money: 0.25}
+        LILY_OF_THE_VALLEY: {xp: 1.5, money: 0.25}
+        SUNFLOWER: {xp: 2.0, money: 0.4}
+        LILAC: {xp: 2.0, money: 0.4}
+        ROSE_BUSH: {xp: 2.0, money: 0.4}
+        PEONY: {xp: 2.0, money: 0.4}
+        WITHER_ROSE: {xp: 5.0, money: 1.5}
+        TORCHFLOWER: {xp: 4.0, money: 1.2}
+        PITCHER_PLANT: {xp: 4.0, money: 1.2}
+        SPORE_BLOSSOM: {xp: 3.0, money: 0.8}
+      crafting:
+        FLOWER_POT: {xp: 1.5, money: 0.2}
+        WHITE_DYE: {xp: 0.5, money: 0.05}
+        RED_DYE: {xp: 0.5, money: 0.05}
+        YELLOW_DYE: {xp: 0.5, money: 0.05}
+        BLUE_DYE: {xp: 0.5, money: 0.05}
+        PINK_DYE: {xp: 0.5, money: 0.05}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  gardener:
+    display-name: "<#3CB371>Gardener"
+    description:
+      - "<gray>Plant and harvest decorative plants."
+      - "<dark_gray>Leaves, saplings and greenery."
+    icon: OAK_SAPLING
+    color: "<#3CB371>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 75
+      multiplier: 1.09
+    actions:
+      block-break:
+        OAK_LEAVES: {xp: 0.3, money: 0.02}
+        SPRUCE_LEAVES: {xp: 0.3, money: 0.02}
+        BIRCH_LEAVES: {xp: 0.3, money: 0.02}
+        JUNGLE_LEAVES: {xp: 0.4, money: 0.03}
+        ACACIA_LEAVES: {xp: 0.3, money: 0.02}
+        DARK_OAK_LEAVES: {xp: 0.4, money: 0.03}
+        CHERRY_LEAVES: {xp: 0.5, money: 0.05}
+        AZALEA_LEAVES: {xp: 0.5, money: 0.05}
+        MOSS_BLOCK: {xp: 1.0, money: 0.15}
+        MOSS_CARPET: {xp: 0.5, money: 0.05}
+        VINE: {xp: 0.4, money: 0.03}
+        GLOW_LICHEN: {xp: 0.6, money: 0.08}
+        BIG_DRIPLEAF: {xp: 1.5, money: 0.25}
+        SMALL_DRIPLEAF: {xp: 1.0, money: 0.15}
+      block-place:
+        OAK_SAPLING: {xp: 0.5, money: 0.05}
+        SPRUCE_SAPLING: {xp: 0.5, money: 0.05}
+        BIRCH_SAPLING: {xp: 0.5, money: 0.05}
+        JUNGLE_SAPLING: {xp: 0.6, money: 0.06}
+        ACACIA_SAPLING: {xp: 0.5, money: 0.05}
+        DARK_OAK_SAPLING: {xp: 0.6, money: 0.06}
+        CHERRY_SAPLING: {xp: 0.8, money: 0.1}
+        AZALEA: {xp: 0.8, money: 0.1}
+        FLOWERING_AZALEA: {xp: 1.0, money: 0.15}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  gem_hunter:
+    display-name: "<#00FFFF>Gem Hunter"
+    description:
+      - "<gray>Hunt only the rarest gems and crystals."
+      - "<dark_gray>Diamonds, emeralds and amethyst."
+    icon: DIAMOND
+    color: "<#00FFFF>"
+    category: MINING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 120
+      multiplier: 1.15
+    actions:
+      block-break:
+        DIAMOND_ORE: {xp: 15.0, money: 8.0}
+        DEEPSLATE_DIAMOND_ORE: {xp: 18.0, money: 10.0}
+        EMERALD_ORE: {xp: 18.0, money: 10.0}
+        DEEPSLATE_EMERALD_ORE: {xp: 20.0, money: 12.0}
+        AMETHYST_CLUSTER: {xp: 6.0, money: 2.0}
+        LARGE_AMETHYST_BUD: {xp: 3.0, money: 0.8}
+        MEDIUM_AMETHYST_BUD: {xp: 2.0, money: 0.5}
+        SMALL_AMETHYST_BUD: {xp: 1.0, money: 0.25}
+        BUDDING_AMETHYST: {xp: 8.0, money: 3.0}
+        ANCIENT_DEBRIS: {xp: 25.0, money: 15.0}
+      crafting:
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  geologist:
+    display-name: "<#8D6E63>Geologist"
+    description:
+      - "<gray>Study rare stones and fossils."
+      - "<dark_gray>Deep earth specialist."
+    icon: RAW_COPPER
+    color: "<#8D6E63>"
+    category: MINING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      block-break:
+        CALCITE: {xp: 2.0, money: 0.4}
+        TUFF: {xp: 1.5, money: 0.3}
+        DRIPSTONE_BLOCK: {xp: 2.5, money: 0.5}
+        POINTED_DRIPSTONE: {xp: 3.0, money: 0.7}
+        BONE_BLOCK: {xp: 5.0, money: 1.5}
+        SCULK: {xp: 4.0, money: 1.2}
+        SCULK_CATALYST: {xp: 10.0, money: 4.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  glassblower:
+    display-name: "<#E0E0E0>Glassblower"
+    description:
+      - "<gray>Smelt sand into glass and craft panes."
+      - "<dark_gray>Crystal clear craft."
+    icon: GLASS
+    color: "<#E0E0E0>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      smelting:
+        GLASS: {xp: 2.5, money: 0.6}
+        SAND: {xp: 1.0, money: 0.2}
+      crafting:
+        GLASS_PANE: {xp: 1.5, money: 0.3}
+        GLASS_BOTTLE: {xp: 2.0, money: 0.4}
+        TINTED_GLASS: {xp: 4.0, money: 1.0}
+      block-place:
+        GLASS: {xp: 0.5, money: 0.1}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  herbalist:
+    display-name: "<#556B2F>Herbalist"
+    description:
+      - "<gray>Gather herbs, mushrooms and nether plants."
+      - "<dark_gray>Natural remedies and ingredients."
+    icon: BROWN_MUSHROOM
+    color: "<#556B2F>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 80
+      multiplier: 1.1
+    actions:
+      block-break:
+        BROWN_MUSHROOM: {xp: 1.5, money: 0.25}
+        RED_MUSHROOM: {xp: 1.5, money: 0.25}
+        CRIMSON_FUNGUS: {xp: 2.0, money: 0.4}
+        WARPED_FUNGUS: {xp: 2.0, money: 0.4}
+        NETHER_WART: {xp: 2.5, money: 0.5}
+        CRIMSON_ROOTS: {xp: 1.0, money: 0.15}
+        WARPED_ROOTS: {xp: 1.0, money: 0.15}
+        NETHER_SPROUTS: {xp: 0.8, money: 0.1}
+        TWISTING_VINES: {xp: 0.8, money: 0.1}
+        WEEPING_VINES: {xp: 0.8, money: 0.1}
+        KELP: {xp: 0.6, money: 0.08}
+        SEAGRASS: {xp: 0.4, money: 0.04}
+        SEA_PICKLE: {xp: 1.5, money: 0.3}
+        LILY_PAD: {xp: 0.8, money: 0.1}
+        DEAD_BUSH: {xp: 0.5, money: 0.05}
+        FERN: {xp: 0.5, money: 0.05}
+        LARGE_FERN: {xp: 0.8, money: 0.1}
+        SHORT_GRASS: {xp: 0.2, money: 0.01}
+        TALL_GRASS: {xp: 0.3, money: 0.02}
+      farming:
+        NETHER_WART: {xp: 2.5, money: 0.5}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  hunter:
+    display-name: "<#DC143C>Hunter"
+    description:
+      - "<gray>Hunt hostile and peaceful creatures."
+      - "<dark_gray>Balanced combat and wildlife."
+    icon: BOW
+    color: "<#DC143C>"
+    category: COMBAT
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 90
+      multiplier: 1.12
+    actions:
+      mob-kill:
+        ZOMBIE: {xp: 2.0, money: 0.4}
+        SKELETON: {xp: 2.5, money: 0.5}
+        CREEPER: {xp: 3.0, money: 0.7}
+        SPIDER: {xp: 1.8, money: 0.35}
+        CAVE_SPIDER: {xp: 2.2, money: 0.45}
+        ENDERMAN: {xp: 5.0, money: 1.5}
+        WITCH: {xp: 4.5, money: 1.2}
+        PHANTOM: {xp: 4.0, money: 1.0}
+        COW: {xp: 1.0, money: 0.2}
+        PIG: {xp: 1.0, money: 0.2}
+        SHEEP: {xp: 1.0, money: 0.2}
+        CHICKEN: {xp: 0.8, money: 0.15}
+        RABBIT: {xp: 1.2, money: 0.25}
+        WOLF: {xp: 2.0, money: 0.4}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  ice_miner:
+    display-name: "<#81D4FA>Ice Miner"
+    description:
+      - "<gray>Mine ice and packed ice."
+      - "<dark_gray>Frozen depths specialist."
+    icon: BLUE_ICE
+    color: "<#81D4FA>"
+    category: MINING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      block-break:
+        ICE: {xp: 1.5, money: 0.3}
+        PACKED_ICE: {xp: 3.0, money: 0.8}
+        BLUE_ICE: {xp: 6.0, money: 2.0}
+        SNOW_BLOCK: {xp: 1.0, money: 0.2}
+        POWDER_SNOW: {xp: 1.2, money: 0.25}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  leatherworker:
+    display-name: "<#A0522D>Leatherworker"
+    description:
+      - "<gray>Process leather into gear and goods."
+      - "<dark_gray>Hide and leather crafts."
+    icon: LEATHER
+    color: "<#A0522D>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 85
+      multiplier: 1.1
+    actions:
+      crafting:
+        LEATHER: {xp: 1.0, money: 0.15}
+        LEATHER_HELMET: {xp: 3.0, money: 0.5}
+        LEATHER_CHESTPLATE: {xp: 5.0, money: 1.0}
+        LEATHER_LEGGINGS: {xp: 4.0, money: 0.8}
+        LEATHER_BOOTS: {xp: 3.0, money: 0.5}
+        ITEM_FRAME: {xp: 2.0, money: 0.3}
+        BOOK: {xp: 1.5, money: 0.2}
+        SADDLE: {xp: 8.0, money: 3.0}
+      mob-kill:
+        COW: {xp: 1.5, money: 0.3}
+        HORSE: {xp: 3.0, money: 0.8}
+        DONKEY: {xp: 2.5, money: 0.6}
+        LLAMA: {xp: 2.5, money: 0.6}
+        HOGLIN: {xp: 4.0, money: 1.2}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  mason:
+    display-name: "<#A9A9A9>Mason"
+    description:
+      - "<gray>Work stone into bricks and decor."
+      - "<dark_gray>Stone architecture specialist."
+    icon: STONE_BRICKS
+    color: "<#A9A9A9>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 85
+      multiplier: 1.1
+    actions:
+      crafting:
+        STONE_BRICKS: {xp: 1.0, money: 0.1}
+        MOSSY_STONE_BRICKS: {xp: 1.2, money: 0.12}
+        CRACKED_STONE_BRICKS: {xp: 1.0, money: 0.1}
+        CHISELED_STONE_BRICKS: {xp: 1.5, money: 0.15}
+        SMOOTH_STONE: {xp: 1.0, money: 0.1}
+        BRICKS: {xp: 1.5, money: 0.2}
+        DEEPSLATE_BRICKS: {xp: 1.5, money: 0.2}
+        POLISHED_DEEPSLATE: {xp: 1.2, money: 0.15}
+        POLISHED_ANDESITE: {xp: 1.0, money: 0.1}
+        POLISHED_DIORITE: {xp: 1.0, money: 0.1}
+        POLISHED_GRANITE: {xp: 1.0, money: 0.1}
+        QUARTZ_PILLAR: {xp: 2.0, money: 0.3}
+        CHISELED_QUARTZ_BLOCK: {xp: 2.5, money: 0.4}
+      smelting:
+        STONE: {xp: 0.5, money: 0.05}
+        SMOOTH_STONE: {xp: 0.8, money: 0.08}
+        BRICK: {xp: 1.0, money: 0.12}
+        NETHER_BRICK: {xp: 1.2, money: 0.15}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  merchant:
+    display-name: "<#DAA520>Merchant"
+    description:
+      - "<gray>Trade goods and craft trade items."
+      - "<dark_gray>Commerce and barter."
+    icon: EMERALD
+    color: "<#DAA520>"
+    category: TRADING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 95
+      multiplier: 1.12
+    actions:
+      crafting:
+        CHEST: {xp: 1.5, money: 0.2}
+        BARREL: {xp: 1.5, money: 0.2}
+        HOPPER: {xp: 4.0, money: 1.0}
+        ITEM_FRAME: {xp: 1.0, money: 0.15}
+      block-break:
+        EMERALD_ORE: {xp: 10.0, money: 5.0}
+        DEEPSLATE_EMERALD_ORE: {xp: 12.0, money: 6.0}
+      mob-kill:
+        VILLAGER: {xp: 0.5, money: 0.05}
+        WANDERING_TRADER: {xp: 3.0, money: 1.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  miner:
+    display-name: "<#708090>Miner"
+    description:
+      - "<gray>Mine stone and ores for XP and money."
+      - "<dark_gray>Best in the caves and deepslate layers."
+    icon: IRON_PICKAXE
+    color: "<#708090>"
+    category: MINING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      block-break:
+        STONE: {xp: 0.4, money: 0.05}
+        COBBLESTONE: {xp: 0.3, money: 0.03}
+        DEEPSLATE: {xp: 0.6, money: 0.08}
+        COAL_ORE: {xp: 2.0, money: 0.4}
+        DEEPSLATE_COAL_ORE: {xp: 2.2, money: 0.45}
+        IRON_ORE: {xp: 3.0, money: 0.8}
+        DEEPSLATE_IRON_ORE: {xp: 3.3, money: 0.9}
+        COPPER_ORE: {xp: 2.5, money: 0.5}
+        DEEPSLATE_COPPER_ORE: {xp: 2.8, money: 0.55}
+        GOLD_ORE: {xp: 4.0, money: 1.2}
+        DEEPSLATE_GOLD_ORE: {xp: 4.5, money: 1.4}
+        REDSTONE_ORE: {xp: 3.5, money: 0.9}
+        DEEPSLATE_REDSTONE_ORE: {xp: 3.8, money: 1.0}
+        LAPIS_ORE: {xp: 4.0, money: 1.0}
+        DEEPSLATE_LAPIS_ORE: {xp: 4.5, money: 1.2}
+        DIAMOND_ORE: {xp: 10.0, money: 5.0}
+        DEEPSLATE_DIAMOND_ORE: {xp: 12.0, money: 6.0}
+        EMERALD_ORE: {xp: 12.0, money: 6.0}
+        DEEPSLATE_EMERALD_ORE: {xp: 14.0, money: 7.0}
+        NETHER_QUARTZ_ORE: {xp: 3.0, money: 0.7}
+        NETHER_GOLD_ORE: {xp: 3.5, money: 0.9}
+        ANCIENT_DEBRIS: {xp: 25.0, money: 15.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  mob_slayer:
+    display-name: "<#B22222>Mob Slayer"
+    description:
+      - "<gray>Eliminate all types of mobs."
+      - "<dark_gray>Volume combat specialist."
+    icon: DIAMOND_SWORD
+    color: "<#B22222>"
+    category: COMBAT
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 95
+      multiplier: 1.12
+    actions:
+      mob-kill:
+        ZOMBIE: {xp: 1.5, money: 0.3}
+        SKELETON: {xp: 1.8, money: 0.35}
+        CREEPER: {xp: 2.2, money: 0.5}
+        SPIDER: {xp: 1.3, money: 0.25}
+        CAVE_SPIDER: {xp: 1.6, money: 0.35}
+        ENDERMAN: {xp: 4.0, money: 1.2}
+        WITCH: {xp: 3.5, money: 1.0}
+        SLIME: {xp: 1.0, money: 0.15}
+        DROWNED: {xp: 2.0, money: 0.4}
+        HUSK: {xp: 1.8, money: 0.35}
+        STRAY: {xp: 2.0, money: 0.4}
+        PHANTOM: {xp: 3.5, money: 0.9}
+        SILVERFISH: {xp: 1.0, money: 0.15}
+        GUARDIAN: {xp: 5.0, money: 1.5}
+        ELDER_GUARDIAN: {xp: 20.0, money: 10.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  monster_hunter:
+    display-name: "<#C41E3A>Monster Hunter"
+    description:
+      - "<gray>Focus on elite and boss-tier threats."
+      - "<dark_gray>Only the dangerous prey."
+    icon: NETHERITE_SWORD
+    color: "<#C41E3A>"
+    category: COMBAT
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 120
+      multiplier: 1.15
+    actions:
+      mob-kill:
+        ELDER_GUARDIAN: {xp: 25.0, money: 12.0}
+        WARDEN: {xp: 60.0, money: 30.0}
+        WITHER: {xp: 100.0, money: 50.0}
+        ENDER_DRAGON: {xp: 150.0, money: 75.0}
+        RAVAGER: {xp: 15.0, money: 6.0}
+        EVOKER: {xp: 10.0, money: 4.0}
+        VINDICATOR: {xp: 6.0, money: 2.0}
+        PIGLIN_BRUTE: {xp: 12.0, money: 5.0}
+        WITHER_SKELETON: {xp: 8.0, money: 3.0}
+        BLAZE: {xp: 5.0, money: 1.5}
+        GHAST: {xp: 7.0, money: 2.5}
+        SHULKER: {xp: 8.0, money: 3.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  mycologist:
+    display-name: "<#9C27B0>Mycologist"
+    description:
+      - "<gray>Gather mushrooms and fungus."
+      - "<dark_gray>Master of the dark forests."
+    icon: RED_MUSHROOM
+    color: "<#9C27B0>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      block-break:
+        RED_MUSHROOM: {xp: 2.5, money: 0.6}
+        BROWN_MUSHROOM: {xp: 2.5, money: 0.6}
+        MUSHROOM_STEM: {xp: 3.0, money: 0.8}
+        RED_MUSHROOM_BLOCK: {xp: 4.0, money: 1.0}
+        BROWN_MUSHROOM_BLOCK: {xp: 4.0, money: 1.0}
+        WARPED_FUNGUS: {xp: 3.5, money: 0.9}
+        CRIMSON_FUNGUS: {xp: 3.5, money: 0.9}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  nether_hunter:
+    display-name: "<#E25822>Nether Hunter"
+    description:
+      - "<gray>Hunt Nether mobs and resources."
+      - "<dark_gray>Survive the fiery depths."
+    icon: BLAZE_ROD
+    color: "<#E25822>"
+    category: COMBAT
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 110
+      multiplier: 1.14
+    actions:
+      mob-kill:
+        BLAZE: {xp: 6.0, money: 2.0}
+        GHAST: {xp: 8.0, money: 3.0}
+        MAGMA_CUBE: {xp: 3.0, money: 0.8}
+        PIGLIN: {xp: 2.5, money: 0.6}
+        PIGLIN_BRUTE: {xp: 10.0, money: 4.0}
+        HOGLIN: {xp: 5.0, money: 1.5}
+        ZOGLIN: {xp: 6.0, money: 2.0}
+        WITHER_SKELETON: {xp: 7.0, money: 2.5}
+        STRIDER: {xp: 3.0, money: 0.7}
+        WITHER: {xp: 100.0, money: 50.0}
+      block-break:
+        NETHERRACK: {xp: 0.2, money: 0.01}
+        NETHER_QUARTZ_ORE: {xp: 3.0, money: 0.7}
+        NETHER_GOLD_ORE: {xp: 3.5, money: 0.9}
+        ANCIENT_DEBRIS: {xp: 20.0, money: 12.0}
+        BASALT: {xp: 0.5, money: 0.05}
+        BLACKSTONE: {xp: 0.6, money: 0.08}
+        SOUL_SAND: {xp: 0.8, money: 0.1}
+        GLOWSTONE: {xp: 2.0, money: 0.4}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  prospector:
+    display-name: "<#C0C0C0>Prospector"
+    description:
+      - "<gray>Seek valuable underground resources."
+      - "<dark_gray>Deep mining for profit."
+    icon: GOLDEN_PICKAXE
+    color: "<#C0C0C0>"
+    category: MINING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 105
+      multiplier: 1.13
+    actions:
+      block-break:
+        IRON_ORE: {xp: 3.5, money: 1.0}
+        DEEPSLATE_IRON_ORE: {xp: 4.0, money: 1.2}
+        GOLD_ORE: {xp: 5.0, money: 1.5}
+        DEEPSLATE_GOLD_ORE: {xp: 5.5, money: 1.8}
+        DIAMOND_ORE: {xp: 12.0, money: 6.0}
+        DEEPSLATE_DIAMOND_ORE: {xp: 14.0, money: 7.0}
+        EMERALD_ORE: {xp: 14.0, money: 7.0}
+        DEEPSLATE_EMERALD_ORE: {xp: 16.0, money: 8.0}
+        ANCIENT_DEBRIS: {xp: 30.0, money: 18.0}
+        LAPIS_ORE: {xp: 4.5, money: 1.2}
+        DEEPSLATE_LAPIS_ORE: {xp: 5.0, money: 1.4}
+        REDSTONE_ORE: {xp: 3.5, money: 0.9}
+        DEEPSLATE_REDSTONE_ORE: {xp: 4.0, money: 1.0}
+        COPPER_ORE: {xp: 2.5, money: 0.5}
+        DEEPSLATE_COPPER_ORE: {xp: 2.8, money: 0.6}
+        COAL_ORE: {xp: 1.5, money: 0.3}
+        DEEPSLATE_COAL_ORE: {xp: 1.8, money: 0.35}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  pyromancer:
+    display-name: "<#FF6D00>Pyromancer"
+    description:
+      - "<gray>Hunt blaze and fire mobs."
+      - "<dark_gray>Born from the Nether flames."
+    icon: BLAZE_ROD
+    color: "<#FF6D00>"
+    category: COMBAT
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      mob-kill:
+        BLAZE: {xp: 8.0, money: 2.5}
+        MAGMA_CUBE: {xp: 5.0, money: 1.5}
+        GHAST: {xp: 12.0, money: 4.0}
+        WITHER_SKELETON: {xp: 10.0, money: 3.5}
+      block-break:
+        MAGMA_BLOCK: {xp: 2.0, money: 0.4}
+        NETHERRACK: {xp: 0.3, money: 0.05}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  redstone_engineer:
+    display-name: "<#FF0000>Redstone Engineer"
+    description:
+      - "<gray>Master redstone components and circuits."
+      - "<dark_gray>Wiring the world."
+    icon: REDSTONE
+    color: "<#FF0000>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 105
+      multiplier: 1.13
+    actions:
+      crafting:
+        REDSTONE_TORCH: {xp: 1.0, money: 0.15}
+        REPEATER: {xp: 2.5, money: 0.5}
+        COMPARATOR: {xp: 3.5, money: 0.7}
+        REDSTONE_LAMP: {xp: 2.0, money: 0.4}
+        DAYLIGHT_DETECTOR: {xp: 3.0, money: 0.6}
+        NOTE_BLOCK: {xp: 2.0, money: 0.3}
+        JUKEBOX: {xp: 5.0, money: 1.5}
+        TARGET: {xp: 3.0, money: 0.6}
+        LEVER: {xp: 0.5, money: 0.05}
+        STONE_BUTTON: {xp: 0.4, money: 0.04}
+        STONE_PRESSURE_PLATE: {xp: 0.6, money: 0.06}
+        TRIPWIRE_HOOK: {xp: 1.0, money: 0.15}
+      block-place:
+        REDSTONE_WIRE: {xp: 0.3, money: 0.02}
+        REDSTONE_TORCH: {xp: 0.5, money: 0.05}
+        REPEATER: {xp: 1.0, money: 0.15}
+        COMPARATOR: {xp: 1.5, money: 0.25}
+        REDSTONE_BLOCK: {xp: 2.0, money: 0.4}
+        REDSTONE_LAMP: {xp: 1.0, money: 0.15}
+      block-break:
+        REDSTONE_ORE: {xp: 3.5, money: 0.8}
+        DEEPSLATE_REDSTONE_ORE: {xp: 4.0, money: 1.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  runesmith:
+    display-name: "<#7C4DFF>Runesmith"
+    description:
+      - "<gray>Work amethyst and enchanted goods."
+      - "<dark_gray>Arcane craftsmanship."
+    icon: AMETHYST_SHARD
+    color: "<#7C4DFF>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      block-break:
+        AMETHYST_BLOCK: {xp: 3.0, money: 0.8}
+        AMETHYST_CLUSTER: {xp: 6.0, money: 2.0}
+        BUDDING_AMETHYST: {xp: 8.0, money: 3.0}
+        CALCITE: {xp: 1.5, money: 0.3}
+      crafting:
+        SPYGLASS: {xp: 5.0, money: 1.5}
+      smelting:
+        AMETHYST_BLOCK: {xp: 2.5, money: 0.6}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  sailor:
+    display-name: "<#0077BE>Sailor"
+    description:
+      - "<gray>Navigate oceans and catch sea life."
+      - "<dark_gray>Boats, fish and ocean ruins."
+    icon: OAK_BOAT
+    color: "<#0077BE>"
+    category: EXPLORATION
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 90
+      multiplier: 1.11
+    actions:
+      crafting:
+        OAK_BOAT: {xp: 3.0, money: 0.5}
+        SPRUCE_BOAT: {xp: 3.0, money: 0.5}
+        BIRCH_BOAT: {xp: 3.0, money: 0.5}
+        JUNGLE_BOAT: {xp: 3.0, money: 0.5}
+        ACACIA_BOAT: {xp: 3.0, money: 0.5}
+        DARK_OAK_BOAT: {xp: 3.0, money: 0.5}
+        MANGROVE_BOAT: {xp: 3.5, money: 0.6}
+        CHERRY_BOAT: {xp: 3.5, money: 0.6}
+        OAK_CHEST_BOAT: {xp: 5.0, money: 1.0}
+        FISHING_ROD: {xp: 2.0, money: 0.3}
+      fishing:
+        COD: {xp: 2.0, money: 0.4}
+        SALMON: {xp: 2.5, money: 0.5}
+        TROPICAL_FISH: {xp: 4.0, money: 1.0}
+        PUFFERFISH: {xp: 4.5, money: 1.2}
+        NAUTILUS_SHELL: {xp: 10.0, money: 4.0}
+      mob-kill:
+        DROWNED: {xp: 3.0, money: 0.7}
+        GUARDIAN: {xp: 6.0, money: 2.0}
+        ELDER_GUARDIAN: {xp: 25.0, money: 12.0}
+        SQUID: {xp: 1.5, money: 0.3}
+        GLOW_SQUID: {xp: 3.0, money: 0.7}
+        DOLPHIN: {xp: 2.0, money: 0.4}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  scout:
+    display-name: "<#26A69A>Scout"
+    description:
+      - "<gray>Explore biomes and discover structures."
+      - "<dark_gray>Eyes of the wilderness."
+    icon: SPYGLASS
+    color: "<#26A69A>"
+    category: EXPLORATION
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.12
+    actions:
+      block-break:
+        SWEET_BERRY_BUSH: {xp: 2.0, money: 0.4}
+        COCOA: {xp: 2.5, money: 0.5}
+      mob-kill:
+        WOLF: {xp: 3.0, money: 0.8}
+        FOX: {xp: 4.0, money: 1.0}
+        GOAT: {xp: 3.5, money: 0.9}
+      block-place:
+        CAMPFIRE: {xp: 5.0, money: 1.5}
+        TORCH: {xp: 0.2, money: 0.02}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  shepherd:
+    display-name: "<#F5F5DC>Shepherd"
+    description:
+      - "<gray>Tend sheep and harvest wool."
+      - "<dark_gray>Shearing and dyeing specialist."
+    icon: WHITE_WOOL
+    color: "<#F5F5DC>"
+    category: FARMING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 80
+      multiplier: 1.09
+    actions:
+      mob-kill:
+        SHEEP: {xp: 1.5, money: 0.3}
+        GOAT: {xp: 2.0, money: 0.4}
+      crafting:
+        WHITE_WOOL: {xp: 0.5, money: 0.05}
+        ORANGE_WOOL: {xp: 0.6, money: 0.06}
+        MAGENTA_WOOL: {xp: 0.6, money: 0.06}
+        LIGHT_BLUE_WOOL: {xp: 0.6, money: 0.06}
+        YELLOW_WOOL: {xp: 0.6, money: 0.06}
+        LIME_WOOL: {xp: 0.6, money: 0.06}
+        PINK_WOOL: {xp: 0.6, money: 0.06}
+        GRAY_WOOL: {xp: 0.6, money: 0.06}
+        LIGHT_GRAY_WOOL: {xp: 0.6, money: 0.06}
+        CYAN_WOOL: {xp: 0.6, money: 0.06}
+        PURPLE_WOOL: {xp: 0.6, money: 0.06}
+        BLUE_WOOL: {xp: 0.6, money: 0.06}
+        BROWN_WOOL: {xp: 0.6, money: 0.06}
+        GREEN_WOOL: {xp: 0.6, money: 0.06}
+        RED_WOOL: {xp: 0.6, money: 0.06}
+        BLACK_WOOL: {xp: 0.6, money: 0.06}
+        SHEARS: {xp: 2.0, money: 0.3}
+        PAINTING: {xp: 2.5, money: 0.5}
+        BED: {xp: 3.0, money: 0.6}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  smelter:
+    display-name: "<#FF5722>Smelter"
+    description:
+      - "<gray>Smelt ores and process materials."
+      - "<dark_gray>Furnace and blast furnace expert."
+    icon: FURNACE
+    color: "<#FF5722>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 90
+      multiplier: 1.11
+    actions:
+      smelting:
+        IRON_INGOT: {xp: 2.5, money: 0.5}
+        GOLD_INGOT: {xp: 3.5, money: 0.9}
+        COPPER_INGOT: {xp: 1.8, money: 0.35}
+        NETHERITE_SCRAP: {xp: 12.0, money: 6.0}
+        GLASS: {xp: 1.0, money: 0.15}
+        STONE: {xp: 0.4, money: 0.04}
+        SMOOTH_STONE: {xp: 0.6, money: 0.06}
+        BRICK: {xp: 0.8, money: 0.1}
+        NETHER_BRICK: {xp: 1.0, money: 0.12}
+        TERRACOTTA: {xp: 0.8, money: 0.1}
+        CHARCOAL: {xp: 0.5, money: 0.05}
+        COOKED_BEEF: {xp: 0.8, money: 0.1}
+        COOKED_PORKCHOP: {xp: 0.8, money: 0.1}
+        BAKED_POTATO: {xp: 0.6, money: 0.08}
+      crafting:
+        FURNACE: {xp: 2.0, money: 0.3}
+        BLAST_FURNACE: {xp: 6.0, money: 1.5}
+        SMOKER: {xp: 4.0, money: 0.8}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  toolsmith:
+    display-name: "<#778899>Toolsmith"
+    description:
+      - "<gray>Craft picks, axes, shovels and hoes."
+      - "<dark_gray>Essential tools for every trade."
+    icon: IRON_PICKAXE
+    color: "<#778899>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 95
+      multiplier: 1.12
+    actions:
+      crafting:
+        WOODEN_PICKAXE: {xp: 1.0, money: 0.1}
+        STONE_PICKAXE: {xp: 2.0, money: 0.25}
+        IRON_PICKAXE: {xp: 5.0, money: 1.0}
+        GOLDEN_PICKAXE: {xp: 4.0, money: 0.7}
+        DIAMOND_PICKAXE: {xp: 12.0, money: 4.0}
+        NETHERITE_PICKAXE: {xp: 25.0, money: 12.0}
+        IRON_AXE: {xp: 5.0, money: 1.0}
+        DIAMOND_AXE: {xp: 12.0, money: 4.0}
+        IRON_SHOVEL: {xp: 3.0, money: 0.6}
+        DIAMOND_SHOVEL: {xp: 8.0, money: 2.5}
+        IRON_HOE: {xp: 3.0, money: 0.5}
+        DIAMOND_HOE: {xp: 8.0, money: 2.0}
+        SHEARS: {xp: 2.0, money: 0.3}
+        FLINT_AND_STEEL: {xp: 1.5, money: 0.2}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  trader:
+    display-name: "<#B8860B>Trader"
+    description:
+      - "<gray>Specialize in villager and trade economy."
+      - "<dark_gray>Emeralds are your currency."
+    icon: EMERALD_BLOCK
+    color: "<#B8860B>"
+    category: TRADING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.13
+    actions:
+      crafting:
+        BOOKSHELF: {xp: 3.0, money: 0.6}
+        GLASS: {xp: 1.0, money: 0.15}
+        PAPER: {xp: 0.8, money: 0.1}
+        BOOK: {xp: 2.0, money: 0.4}
+      block-break:
+        EMERALD_ORE: {xp: 12.0, money: 6.0}
+        DEEPSLATE_EMERALD_ORE: {xp: 14.0, money: 7.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  treasure_hunter:
+    display-name: "<#FFD700>Treasure Hunter"
+    description:
+      - "<gray>Seek treasure from fishing and chests."
+      - "<dark_gray>Fortune favors the bold."
+    icon: GOLD_INGOT
+    color: "<#FFD700>"
+    category: EXPLORATION
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.13
+    actions:
+      fishing:
+        NAUTILUS_SHELL: {xp: 10.0, money: 4.0}
+        NAME_TAG: {xp: 12.0, money: 5.0}
+        SADDLE: {xp: 12.0, money: 5.0}
+        ENCHANTED_BOOK: {xp: 15.0, money: 8.0}
+        BOW: {xp: 6.0, money: 2.0}
+        FISHING_ROD: {xp: 5.0, money: 1.5}
+        COD: {xp: 1.0, money: 0.2}
+        SALMON: {xp: 1.2, money: 0.25}
+      block-break:
+        CHEST: {xp: 8.0, money: 2.5}
+        TRAPPED_CHEST: {xp: 10.0, money: 3.0}
+        BARREL: {xp: 5.0, money: 1.5}
+        SUSPICIOUS_SAND: {xp: 8.0, money: 3.0}
+        SUSPICIOUS_GRAVEL: {xp: 8.0, money: 3.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  weaponsmith:
+    display-name: "<#A52A2A>Weaponsmith"
+    description:
+      - "<gray>Craft swords and combat weapons."
+      - "<dark_gray>Forge tools of war."
+    icon: IRON_SWORD
+    color: "<#A52A2A>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 100
+      multiplier: 1.13
+    actions:
+      crafting:
+        WOODEN_SWORD: {xp: 1.0, money: 0.1}
+        STONE_SWORD: {xp: 2.0, money: 0.3}
+        IRON_SWORD: {xp: 5.0, money: 1.0}
+        GOLDEN_SWORD: {xp: 4.0, money: 0.8}
+        DIAMOND_SWORD: {xp: 12.0, money: 4.0}
+        NETHERITE_SWORD: {xp: 25.0, money: 12.0}
+        TRIDENT: {xp: 15.0, money: 6.0}
+        MACE: {xp: 20.0, money: 8.0}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500
+  woodcutter:
+    display-name: "<#8B5A2B>Woodcutter"
+    description:
+      - "<gray>Chop logs and harvest wood."
+      - "<dark_gray>All wood types count."
+    icon: IRON_AXE
+    color: "<#8B5A2B>"
+    category: CRAFTING
+    max-level: 100
+    max-prestige: 5
+    prestige-level-requirement: 100
+    xp-formula:
+      type: LINEAR
+      base: 90
+      multiplier: 1.11
+    actions:
+      block-break:
+        OAK_LOG: {xp: 1.5, money: 0.3}
+        SPRUCE_LOG: {xp: 1.5, money: 0.3}
+        BIRCH_LOG: {xp: 1.5, money: 0.3}
+        JUNGLE_LOG: {xp: 1.8, money: 0.35}
+        ACACIA_LOG: {xp: 1.6, money: 0.32}
+        DARK_OAK_LOG: {xp: 1.8, money: 0.35}
+        MANGROVE_LOG: {xp: 2.0, money: 0.4}
+        CHERRY_LOG: {xp: 2.0, money: 0.4}
+        CRIMSON_STEM: {xp: 2.2, money: 0.45}
+        WARPED_STEM: {xp: 2.2, money: 0.45}
+        OAK_WOOD: {xp: 1.2, money: 0.25}
+        SPRUCE_WOOD: {xp: 1.2, money: 0.25}
+        BIRCH_WOOD: {xp: 1.2, money: 0.25}
+    rewards:
+      10:
+        money: 50
+        messages:
+            - "<#55FF55>Job Milestone reached: Level 10!"
+      25:
+        money: 150
+      50:
+        money: 400
+      75:
+        money: 800
+      100:
+        money: 1500

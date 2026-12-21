@@ -9,6 +9,10 @@ import com.harukiyu.hellnahcore.rpg.RpgMobManager;
 import com.harukiyu.hellnahcore.rpg.RpgSkillManager;
 import com.harukiyu.hellnahcore.rpg.RpgSkillsCommand;
 import com.harukiyu.hellnahcore.rpg.RpgSkillsDialogMenu;
+import com.harukiyu.hellnahcore.jobs.JobsCommand;
+import com.harukiyu.hellnahcore.jobs.JobsDialogMenu;
+import com.harukiyu.hellnahcore.jobs.JobsListener;
+import com.harukiyu.hellnahcore.jobs.JobsManager;
 import com.harukiyu.hellnahcore.bounty.BountyCommand;
 import com.harukiyu.hellnahcore.bounty.BountyDialogMenu;
 import com.harukiyu.hellnahcore.bounty.BountyListener;
@@ -160,6 +164,9 @@ public final class HellnahCore extends JavaPlugin {
     private RpgMobManager rpgMobManager;
     private RpgSkillsDialogMenu rpgSkillsDialogMenu;
     private RpgListener rpgListener;
+    private JobsManager jobsManager;
+    private JobsDialogMenu jobsDialogMenu;
+    private JobsListener jobsListener;
     private PrivateMessageManager privateMessageManager;
     private BroadcastManager broadcastManager;
     private AutoBroadcastManager autoBroadcastManager;
@@ -257,6 +264,9 @@ public final class HellnahCore extends JavaPlugin {
         this.rpgMobManager = new RpgMobManager(this);
         this.rpgSkillsDialogMenu = new RpgSkillsDialogMenu(this, rpgSkillManager);
         this.rpgListener = new RpgListener(this, rpgSkillManager, rpgMobManager);
+        this.jobsManager = new JobsManager(this, databaseManager);
+        this.jobsDialogMenu = new JobsDialogMenu(this, jobsManager);
+        this.jobsListener = new JobsListener(this, jobsManager);
         this.leaderboardManager = new LeaderboardManager(this);
 
         this.vanishManager = new VanishManager(this);
@@ -392,6 +402,9 @@ public final class HellnahCore extends JavaPlugin {
         if (rpgSkillManager != null) {
             rpgSkillManager.shutdown();
         }
+        if (jobsManager != null) {
+            jobsManager.shutdown();
+        }
         if (fishingManager != null) {
             fishingManager.shutdown();
         }
@@ -432,6 +445,7 @@ public final class HellnahCore extends JavaPlugin {
         sellWandManager.reload();
         rpgSkillManager.reload();
         rpgMobManager.reload();
+        jobsManager.reload();
         spawnManager.reload();
         warpManager.reload();
         rtpManager.reload();
@@ -492,6 +506,7 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(afkZoneListener, this);
         pm.registerEvents(sellWandListener, this);
         pm.registerEvents(rpgListener, this);
+        pm.registerEvents(jobsListener, this);
     }
 
     /*
@@ -527,6 +542,7 @@ public final class HellnahCore extends JavaPlugin {
             reg.register("bounty", "View, place, or track player bounties", List.of("bounties"), new BountyCommand(this, bountyManager, bountyDialogMenu));
             reg.register("fish", "Open Custom Fishing Hub, Fish Market, and Tournament standings", List.of("fishing"), new FishingCommand(this, fishingManager, fishingDialogMenu));
             reg.register("skills", "Open RPG Skills & Stats menu", List.of("skill", "stats"), new RpgSkillsCommand(this, rpgSkillsDialogMenu));
+            reg.register("jobs", "Open Jobs & Professions menu", List.of("job"), new JobsCommand(this, jobsManager, jobsDialogMenu));
             reg.register("leaderboard", "View server leaderboards", List.of("lb", "top", "baltop"),
                     new LeaderboardCommand(this, LeaderboardManager.Category.MONEY));
 
@@ -1098,5 +1114,12 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull RpgMobManager getRpgMobManager() {
         return rpgMobManager;
+    }
+
+    /*
+     * Returns the Jobs & Professions manager.
+     */
+    public @NotNull JobsManager getJobsManager() {
+        return jobsManager;
     }
 }

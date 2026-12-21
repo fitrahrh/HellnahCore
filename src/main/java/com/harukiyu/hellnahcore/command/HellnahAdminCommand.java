@@ -10,6 +10,8 @@ import com.harukiyu.hellnahcore.sellwand.SellWandTier;
 import com.harukiyu.hellnahcore.rpg.PlayerRpgProfile;
 import com.harukiyu.hellnahcore.rpg.RpgSkillManager;
 import com.harukiyu.hellnahcore.rpg.RpgSkillType;
+import com.harukiyu.hellnahcore.jobs.JobDefinition;
+import com.harukiyu.hellnahcore.jobs.JobsManager;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastCommands;
 import com.harukiyu.hellnahcore.database.PlayerData;
 import com.harukiyu.hellnahcore.economy.EconomyCommands;
@@ -61,7 +63,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             "autobroadcast",
             "currency", "eco", "hnsaldo", "shopboost", "rtp", "fly",
             "homelimit", "kit", "changelog", "redeem",
-            "level", "ranked", "daily", "enchant", "fish", "afkzone", "sellwand", "rpg", "reload"
+            "level", "ranked", "daily", "enchant", "fish", "afkzone", "sellwand", "rpg", "jobs", "reload"
     );
 
     private final HellnahCore plugin;
@@ -126,6 +128,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "afkzone" -> handleAfkZoneAdmin(sender, tail);
             case "sellwand" -> handleSellWandAdmin(sender, tail);
             case "rpg" -> handleRpgAdmin(sender, tail);
+            case "jobs" -> handleJobsAdmin(sender, tail);
             case "reload" -> handleReload(sender);
             default -> sendHelp(sender);
         }
@@ -185,6 +188,7 @@ public final class HellnahAdminCommand implements BasicCommand {
             case "afkzone" -> suggestAfkZoneAdmin(tail);
             case "sellwand" -> suggestSellWandAdmin(tail);
             case "rpg" -> suggestRpgAdmin(tail);
+            case "jobs" -> suggestJobsAdmin(tail);
             default -> List.of();
         };
     }
@@ -1909,6 +1913,169 @@ public final class HellnahAdminCommand implements BasicCommand {
     }
 
     /*
+     * Handles /hellnah jobs administrative commands (per-group/per-player slots, boost, level/xp, reload).
+     */
+    private void handleJobsAdmin(@NotNull CommandSender sender, @NotNull String[] args) {
+        JobsManager jm = plugin.getJobsManager();
+        if (args.length == 0) {
+            plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING,
+                            "/hellnah jobs <setgroupslots <group> <slots|0> | setplayerslots <player> <slots|0> | slots | boost <mult> <mins> | setlevel <player> <job> <lvl> | addxp <player> <job> <xp> | reload>"));
+            return;
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "setgroupslots" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah jobs setgroupslots <group> <slots|0>"));
+                    return;
+                }
+                int slots = parseInt(args[2], -1);
+                if (slots < 0) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Slots must be 0 (reset) or >= 1.");
+                    return;
+                }
+                jm.setGroupSlots(args[1], slots);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        slots == 0
+                                ? "Removed custom job slot override for group " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + "."
+                                : "Set max job slots for group " + MessageService.hl(MessageStatus.SUCCESS, args[1])
+                                + " to " + MessageService.hl(MessageStatus.SUCCESS, String.valueOf(slots)) + ".");
+            }
+            case "setplayerslots" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah jobs setplayerslots <player> <slots|0>"));
+                    return;
+                }
+                int slots = parseInt(args[2], -1);
+                if (slots < 0) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Slots must be 0 (reset) or >= 1.");
+                    return;
+                }
+                Player online = Bukkit.getPlayerExact(args[1]);
+                org.bukkit.OfflinePlayer target = online != null ? online : Bukkit.getOfflinePlayer(args[1]);
+                jm.setPlayerSlots(target.getUniqueId(), slots);
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        slots == 0
+                                ? "Removed custom job slot override for player " + MessageService.hl(MessageStatus.SUCCESS, args[1]) + "."
+                                : "Set max job slots for player " + MessageService.hl(MessageStatus.SUCCESS, args[1])
+                                + " to " + MessageService.hl(MessageStatus.SUCCESS, String.valueOf(slots)) + ".");
+            }
+            case "slots" -> {
+                StringBuilder sb = new StringBuilder("<bold>Jobs Slot Overrides:</bold>");
+                sb.append("<newline>Groups: ").append(jm.getGroupSlotsMap().isEmpty() ? "<gray>None</gray>" : jm.getGroupSlotsMap().toString());
+                sb.append("<newline>Players: ").append(jm.getPlayerSlotsMap().size()).append(" custom override(s)");
+                plugin.getMessageService().sendStatus(sender, MessageStatus.INFO, sb.toString());
+            }
+            case "boost" -> {
+                if (args.length < 3) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah jobs boost <multiplier> <minutes>"));
+                    return;
+                }
+                double mult = parseDouble(args[1], 1.0);
+                int mins = parseInt(args[2], 30);
+                if (mult < 1.0 || mins <= 0) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Invalid multiplier or duration.");
+                    return;
+                }
+                jm.startGlobalBoost(mult, mins);
+            }
+            case "setlevel" -> {
+                if (args.length < 4) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah jobs setlevel <player> <job> <level>"));
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                int lvl = parseInt(args[3], 1);
+                if (target == null || !jm.setJobLevelAdmin(target, args[2], lvl)) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Invalid online player or job ID.");
+                    return;
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Set " + target.getName() + "'s " + args[2] + " level to " + MessageService.hl(MessageStatus.SUCCESS, String.valueOf(lvl)) + ".");
+            }
+            case "addxp" -> {
+                if (args.length < 4) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                            "Usage: " + MessageService.hl(MessageStatus.WARNING, "/hellnah jobs addxp <player> <job> <xp>"));
+                    return;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                double amt = parseDouble(args[3], 0.0);
+                if (target == null || !jm.addJobXpAdmin(target, args[2], amt)) {
+                    plugin.getMessageService().sendStatus(sender, MessageStatus.ERROR, "Invalid player, job ID, or player has not joined that job.");
+                    return;
+                }
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Added " + MessageService.hl(MessageStatus.SUCCESS, amt + " XP") + " to " + target.getName() + "'s " + args[2] + ".");
+            }
+            case "reload" -> {
+                jm.reload();
+                plugin.getMessageService().sendStatus(sender, MessageStatus.SUCCESS,
+                        "Reloaded " + MessageService.hl(MessageStatus.SUCCESS, "jobs.yml & jobs-catalog.yml") + ".");
+            }
+            default -> plugin.getMessageService().sendStatus(sender, MessageStatus.WARNING,
+                    "Usage: " + MessageService.hl(MessageStatus.WARNING,
+                            "/hellnah jobs <setgroupslots|setplayerslots|slots|boost|setlevel|addxp|reload>"));
+        }
+    }
+
+    /*
+     * Provides tab completion for /hellnah jobs administrative subcommands.
+     */
+    private @NotNull List<String> suggestJobsAdmin(@NotNull String[] args) {
+        if (args.length <= 1) {
+            return filterPrefix(List.of("setgroupslots", "setplayerslots", "slots", "boost", "setlevel", "addxp", "reload"),
+                    args.length == 0 ? "" : args[0]);
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("setgroupslots")) {
+            if (args.length == 2) {
+                return List.of("default", "vip", "mvp", "admin");
+            }
+            if (args.length == 3) {
+                return List.of("1", "2", "3", "4", "5", "0");
+            }
+        }
+        if (action.equals("setplayerslots")) {
+            if (args.length == 2) {
+                return onlineNames(args[1]);
+            }
+            if (args.length == 3) {
+                return List.of("1", "2", "3", "4", "5", "0");
+            }
+        }
+        if (action.equals("boost")) {
+            if (args.length == 2) {
+                return List.of("1.5", "2.0", "2.5", "3.0");
+            }
+            if (args.length == 3) {
+                return List.of("30", "60", "120");
+            }
+        }
+        if (action.equals("setlevel") || action.equals("addxp")) {
+            if (args.length == 2) {
+                return onlineNames(args[1]);
+            }
+            if (args.length == 3) {
+                String pfx = args[2].toLowerCase(Locale.ROOT);
+                return plugin.getJobsManager().getAllJobs().stream()
+                        .map(JobDefinition::getId)
+                        .filter(id -> id.startsWith(pfx))
+                        .toList();
+            }
+            if (args.length == 4) {
+                return action.equals("setlevel") ? List.of("10", "25", "50", "100") : List.of("100", "500", "2000");
+            }
+        }
+        return List.of();
+    }
+
+    /*
      * Hot-reloads all HellnahCore YAML files, languages, catalogs, and refresh tasks.
      */
     private void handleReload(@NotNull CommandSender sender) {
@@ -1927,7 +2094,7 @@ public final class HellnahAdminCommand implements BasicCommand {
                 "<bold>HellnahCore Admin Commands:</bold><newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah createwarp|delwarp|listwarps|setwarmup") + "<newline>"
                         + MessageService.hl(MessageStatus.INFO, "/hellnah autobroadcast|currency|eco|hnsaldo|shopboost|rtp|fly|homelimit") + "<newline>"
-                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|fish|afkzone|sellwand|rpg|reload"));
+                        + MessageService.hl(MessageStatus.INFO, "/hellnah kit|changelog|redeem|level|ranked|daily|enchant|fish|afkzone|sellwand|rpg|jobs|reload"));
     }
 
     /*

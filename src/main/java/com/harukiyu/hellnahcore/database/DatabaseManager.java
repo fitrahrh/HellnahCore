@@ -346,6 +346,20 @@ public final class DatabaseManager {
                     )
                 """.formatted(prefix));
 
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %splayer_jobs (
+                        player_uuid VARCHAR(36) NOT NULL,
+                        job_id VARCHAR(48) NOT NULL,
+                        job_level INT NOT NULL DEFAULT 1,
+                        job_xp DOUBLE NOT NULL DEFAULT 0.0,
+                        prestige INT NOT NULL DEFAULT 0,
+                        active BOOLEAN NOT NULL DEFAULT TRUE,
+                        total_earned DOUBLE NOT NULL DEFAULT 0.0,
+                        updated_at BIGINT NOT NULL DEFAULT 0,
+                        PRIMARY KEY (player_uuid, job_id)
+                    )
+                """.formatted(prefix));
+
                 migratePlayerColumns(st);
             }
         });
