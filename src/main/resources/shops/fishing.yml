@@ -1,9 +1,10 @@
 ﻿#
 # HellnahCore Shop Category Catalog
 #
-name: "Perikanan & Kelautan"
+name: "Fishing & Ocean"
 icon: "FISHING_ROD"
-description: "Tangkapan ikan, biota laut, dan harta perairan (Profesi: Fisherman)"
+description: "Fish catches, sea creatures, and ocean treasures"
+description-id: "Tangkapan ikan, biota laut, dan harta perairan"
 
 items:
   cod:

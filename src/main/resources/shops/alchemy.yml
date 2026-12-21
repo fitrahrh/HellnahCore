@@ -1,9 +1,10 @@
 ﻿#
 # HellnahCore Shop Category Catalog
 #
-name: "Alkimia & Ramuan"
+name: "Alchemy & Potions"
 icon: "BREWING_STAND"
-description: "Bahan ramuan, botol, dan ekstrak sihir kimia (Profesi: Alchemist)"
+description: "Brewing ingredients, bottles, and potion extracts"
+description-id: "Bahan ramuan, botol, dan ekstrak alkimia"
 
 items:
   brewing_stand:

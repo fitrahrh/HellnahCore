@@ -153,6 +153,8 @@ public final class CombatTagManager implements Listener {
         }
         tagPlayer(victim);
         tagPlayer(attacker);
+        plugin.getSitManager().cancelAllForCombat(victim);
+        plugin.getSitManager().cancelAllForCombat(attacker);
     }
 
     /*

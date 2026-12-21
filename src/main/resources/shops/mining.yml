@@ -1,9 +1,10 @@
 ﻿#
 # HellnahCore Shop Category Catalog
 #
-name: "Pertambangan & Mineral"
+name: "Mining & Minerals"
 icon: "DIAMOND_PICKAXE"
-description: "Bijih, mineral, dan logam hasil tambang (Profesi: Miner)"
+description: "Ores, gems, minerals, and smelted metals"
+description-id: "Bijih, mineral, dan logam hasil tambang"
 
 items:
   coal:

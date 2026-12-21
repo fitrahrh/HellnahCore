@@ -1,0 +1,35 @@
+# HellnahCore Leveled Mobs Configuration (AuraMobs-inspired)
+# Scales hostile mob HP, Damage, Speed (capped), and XP rewards based on nearby player RPG levels.
+# Detailed balance guide: docs/RPG_BALANCE_AND_ARCHITECTURE.md
+
+enabled: true
+max-mob-level: 100
+check-radius: 40.0
+
+# Protects new players near world spawn from encountering high-level mobs
+spawn-safe-zone:
+  enabled: true
+  radius-blocks: 600.0
+  max-level-near-spawn: 15
+
+# Distance fallback when no player is within check-radius (blocks per +1 level)
+distance-blocks-per-level: 150.0
+
+scaling:
+  health-percent-per-level: 10.0
+  max-health-multiplier: 12.0
+  damage-percent-per-level: 5.0
+  max-damage-multiplier: 6.0
+  speed-bonus-per-level: 0.002
+  max-speed-bonus: 0.20
+  xp-bonus-percent-per-level: 2.0
+
+nametag:
+  enabled: true
+  always-visible: false
+
+# Worlds where leveled mobs are disabled (e.g. spawn, arena, event worlds)
+disabled-worlds:
+  - "spawn"
+  - "ranked_arena"
+  - "arena"

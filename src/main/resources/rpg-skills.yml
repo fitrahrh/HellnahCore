@@ -1,0 +1,80 @@
+# HellnahCore Full RPG Skills & Stats Configuration
+# Detailed balance formulas and nerf/buff guide: docs/RPG_BALANCE_AND_ARCHITECTURE.md
+
+enabled: true
+max-skill-level: 100
+
+xp-curve:
+  base-xp: 120.0
+  exponent: 1.55
+
+anti-exploit:
+  track-placed-blocks: true
+  spawner-mob-xp-multiplier: 0.25
+  bypass-in-ranked-vanilla: true
+
+stats:
+  base-health: 20.0
+  max-health-cap: 1000.0
+  health-scaling:
+    enabled: true
+    min-hearts-scale: 20.0
+    max-hearts-scale: 40.0
+  strength:
+    damage-percent-per-point: 0.40
+    max-bonus-percent: 150.0
+    pvp-scale-factor: 0.40
+  toughness:
+    diminishing-k: 150.0
+    max-reduction-percent: 65.0
+  regeneration:
+    hp-per-point-per-tick-cycle: 0.12
+    percent-max-hp-out-of-combat: 0.008
+    in-combat-multiplier: 0.35
+    min-food-level: 14
+  luck:
+    double-drop-percent-per-point: 0.25
+    max-double-drop-percent: 50.0
+  wisdom:
+    base-mana: 100.0
+    mana-per-point: 1.5
+    max-mana-cap: 500.0
+    mana-regen-per-second: 3.5
+    xp-bonus-percent-per-point: 0.50
+    max-xp-bonus-percent: 150.0
+
+mana-abilities:
+  speed-mine:
+    enabled: true
+    unlock-level: 5
+    mana-cost: 25.0
+    cooldown-seconds: 120
+    base-duration-seconds: 8
+    haste-amplifier: 2
+  treecapitator:
+    enabled: true
+    unlock-level: 5
+    mana-cost: 30.0
+    cooldown-seconds: 120
+    max-logs: 48
+  replenish:
+    enabled: true
+    unlock-level: 5
+    mana-cost: 20.0
+    cooldown-seconds: 90
+    base-duration-seconds: 15
+  absorption:
+    enabled: true
+    unlock-level: 5
+    mana-cost: 35.0
+    cooldown-seconds: 150
+    base-duration-seconds: 12
+    shield-percent-max-hp: 0.20
+
+level-up-rewards:
+  money-per-level: 150.0
+  milestone-every-10-money: 2000.0
+
+actionbar:
+  enabled: true
+  xp-flash-duration-ms: 3000

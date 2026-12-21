@@ -324,6 +324,42 @@ public final class DatabaseManager {
                     )
                 """.formatted(prefix));
 
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %sbounties (
+                        target_uuid VARCHAR(36) PRIMARY KEY,
+                        target_name VARCHAR(32) NOT NULL,
+                        total_amount DOUBLE NOT NULL DEFAULT 0.0,
+                        contributors_data TEXT NOT NULL,
+                        block_same_guild BOOLEAN NOT NULL DEFAULT TRUE,
+                        created_at BIGINT NOT NULL,
+                        updated_at BIGINT NOT NULL
+                    )
+                """.formatted(prefix));
+
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %splayer_skills (
+                        player_uuid VARCHAR(36) NOT NULL,
+                        skill_id VARCHAR(32) NOT NULL,
+                        skill_level INT NOT NULL DEFAULT 1,
+                        skill_xp DOUBLE NOT NULL DEFAULT 0.0,
+                        PRIMARY KEY (player_uuid, skill_id)
+                    )
+                """.formatted(prefix));
+
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS %splayer_jobs (
+                        player_uuid VARCHAR(36) NOT NULL,
+                        job_id VARCHAR(48) NOT NULL,
+                        job_level INT NOT NULL DEFAULT 1,
+                        job_xp DOUBLE NOT NULL DEFAULT 0.0,
+                        prestige INT NOT NULL DEFAULT 0,
+                        active BOOLEAN NOT NULL DEFAULT TRUE,
+                        total_earned DOUBLE NOT NULL DEFAULT 0.0,
+                        updated_at BIGINT NOT NULL DEFAULT 0,
+                        PRIMARY KEY (player_uuid, job_id)
+                    )
+                """.formatted(prefix));
+
                 migratePlayerColumns(st);
             }
         });
@@ -349,6 +385,8 @@ public final class DatabaseManager {
                 "ALTER TABLE " + prefix + "players ADD COLUMN visited_biomes TEXT NOT NULL DEFAULT ''",
                 "ALTER TABLE " + prefix + "players ADD COLUMN guild_particles_enabled BOOLEAN NOT NULL DEFAULT TRUE",
                 "ALTER TABLE " + prefix + "players ADD COLUMN selected_display_prefix VARCHAR(32) NOT NULL DEFAULT 'auto'",
+                "ALTER TABLE " + prefix + "players ADD COLUMN mentions_enabled BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE " + prefix + "bounties ADD COLUMN block_same_guild BOOLEAN NOT NULL DEFAULT TRUE",
                 "ALTER TABLE " + prefix + "guilds ADD COLUMN tag_color VARCHAR(32) NOT NULL DEFAULT 'GOLD'",
                 "ALTER TABLE " + prefix + "guilds ADD COLUMN emblem VARCHAR(16) NOT NULL DEFAULT ''",
                 "ALTER TABLE " + prefix + "guilds ADD COLUMN particle_effect VARCHAR(32) NOT NULL DEFAULT 'NONE'",

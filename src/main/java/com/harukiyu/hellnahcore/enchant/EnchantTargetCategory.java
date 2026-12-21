@@ -101,6 +101,17 @@ public enum EnchantTargetCategory {
     }
 
     /*
+     * Returns true if the given Material is a combat weapon eligible for upgrade bonus attack damage.
+     */
+    public static boolean isWeapon(@Nullable Material mat) {
+        if (mat == null) {
+            return false;
+        }
+        return isSword(mat) || isAxe(mat) || isMace(mat)
+                || mat == Material.BOW || mat == Material.CROSSBOW || mat == Material.TRIDENT;
+    }
+
+    /*
      * Returns true if the given Material can be upgraded (+1 to +10) and receive Custom Enchants.
      */
     public static boolean isUpgradeableItem(@Nullable Material mat) {

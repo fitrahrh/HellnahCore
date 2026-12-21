@@ -81,6 +81,12 @@ public final class CustomEnchantManager {
     }
 
     /*
+     * Random Enchantment Book Shop pricing per MMORPG rarity tier.
+     */
+    public record RandomBookShopPrice(double moneyCost, int expLevels) {
+    }
+
+    /*
      * Outcome returned to Dialog UIs with inline localized feedback and optional broadcast notification.
      */
     public record ActionFeedback(boolean success, @NotNull String messageMiniMessage) {
@@ -95,13 +101,16 @@ public final class CustomEnchantManager {
         UPGRADE_REQUIRED,
         INCOMPATIBLE_TARGET,
         NO_QUOTA_LEFT,
-        ALREADY_MAX_LEVEL
+        ALREADY_MAX_LEVEL,
+        USE_BLACKSMITH_UPGRADE
     }
 
     private final HellnahCore plugin;
     private final DatabaseManager db;
     private final Map<Integer, UpgradeStep> upgradeSteps = new LinkedHashMap<>();
+    private final Map<Integer, UpgradeStep> enchantUpgradeSteps = new LinkedHashMap<>();
     private final Map<EnchantGroup, ForgeTierConfig> tierForgeConfigs = new LinkedHashMap<>();
+    private final Map<EnchantGroup, RandomBookShopPrice> randomBookShopPrices = new LinkedHashMap<>();
     private final Map<UUID, List<ForgeEnchantOrder>> activeQueues = new ConcurrentHashMap<>();
 
     private boolean enabled = true;
@@ -141,6 +150,13 @@ public final class CustomEnchantManager {
             upgradeSteps.put(lvl, step);
         }
 
+        enchantUpgradeSteps.clear();
+        ConfigurationSection ceStepsSec = yaml.getConfigurationSection("enchant-upgrade.steps");
+        for (int lvl = 2; lvl <= 6; lvl++) {
+            ConfigurationSection sec = ceStepsSec != null ? ceStepsSec.getConfigurationSection(String.valueOf(lvl)) : null;
+            enchantUpgradeSteps.put(lvl, parseEnchantUpgradeStep(lvl, sec));
+        }
+
         tierForgeConfigs.clear();
         ConfigurationSection tiersSec = yaml.getConfigurationSection("blacksmith.tiers");
         for (EnchantGroup group : EnchantGroup.values()) {
@@ -150,6 +166,13 @@ public final class CustomEnchantManager {
 
         ConfigurationSection charmSec = yaml.getConfigurationSection("blacksmith.protection-charm");
         this.charmForgeConfig = parseCharmConfig(charmSec);
+
+        randomBookShopPrices.clear();
+        ConfigurationSection shopSec = yaml.getConfigurationSection("random-book-shop.tiers");
+        for (EnchantGroup group : EnchantGroup.values()) {
+            ConfigurationSection sec = shopSec != null ? shopSec.getConfigurationSection(group.name()) : null;
+            randomBookShopPrices.put(group, parseRandomBookShopPrice(group, sec));
+        }
     }
 
     /*
@@ -175,6 +198,15 @@ public final class CustomEnchantManager {
     }
 
     /*
+     * Returns the sequential Custom Enchantment level upgrade step for a target level (2..maxLevel).
+     */
+    public @NotNull UpgradeStep getEnchantUpgradeStep(int targetLevel) {
+        int clamped = Math.max(2, Math.min(6, targetLevel));
+        UpgradeStep base = enchantUpgradeSteps.getOrDefault(clamped, parseEnchantUpgradeStep(clamped, null));
+        return new UpgradeStep(targetLevel, base.chancePercent(), base.moneyCost(), base.expLevels(), base.material(), base.materialAmount());
+    }
+
+    /*
      * Returns Blacksmith crafting configuration for the given EnchantGroup rarity tier.
      */
     public @NotNull ForgeTierConfig getTierForgeConfig(@NotNull EnchantGroup group) {
@@ -186,6 +218,53 @@ public final class CustomEnchantManager {
      */
     public @NotNull ForgeTierConfig getCharmForgeConfig() {
         return charmForgeConfig;
+    }
+
+    /*
+     * Returns the Money + Vanilla EXP price to purchase a Random Enchantment Book of the given rarity.
+     */
+    public @NotNull RandomBookShopPrice getRandomBookShopPrice(@NotNull EnchantGroup group) {
+        return randomBookShopPrices.getOrDefault(group, parseRandomBookShopPrice(group, null));
+    }
+
+    /*
+     * Purchases a colored Firework Star Random Enchantment Book for the given rarity using Money and EXP.
+     */
+    public @NotNull ActionFeedback purchaseRandomBook(@NotNull Player player, @NotNull EnchantGroup group) {
+        RandomBookShopPrice price = getRandomBookShopPrice(group);
+        CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
+        if (price.moneyCost() > 0.0 && !plugin.getEconomyManager().has(player.getUniqueId(), primary.id(), price.moneyCost())) {
+            return new ActionFeedback(false, lm("dialog.enchant_fb_need_money", player)
+                    .replace("<money>", primary.format(price.moneyCost())));
+        }
+        if (player.getLevel() < price.expLevels()) {
+            return new ActionFeedback(false, lm("dialog.enchant_fb_need_exp", player)
+                    .replace("<exp>", String.valueOf(price.expLevels())));
+        }
+
+        if (price.moneyCost() > 0.0) {
+            plugin.getEconomyManager().withdraw(player.getUniqueId(), player.getName(), primary.id(), price.moneyCost());
+        }
+        if (price.expLevels() > 0) {
+            player.setLevel(Math.max(0, player.getLevel() - price.expLevels()));
+        }
+
+        ItemStack star = CustomEnchantData.createRandomBook(group, 1);
+        Map<Integer, ItemStack> overflow = player.getInventory().addItem(star);
+        for (ItemStack extra : overflow.values()) {
+            if (extra != null && !extra.getType().isAir()) {
+                player.getWorld().dropItemNaturally(player.getLocation(), extra);
+            }
+        }
+        plugin.getWorthDisplayManager().refreshInventory(player);
+        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.2f);
+        player.getWorld().spawnParticle(Particle.ENCHANT, player.getLocation().add(0, 1.1, 0), 16, 0.35, 0.35, 0.35, 0.15);
+
+        String coloredRarity = group.getColorTag() + group.getDisplayName() + group.getColorCloseTag();
+        return new ActionFeedback(true, lm("dialog.enchant_fb_shop_bought", player)
+                .replace("<rarity>", coloredRarity)
+                .replace("<money>", primary.format(price.moneyCost()))
+                .replace("<exp>", String.valueOf(price.expLevels())));
     }
 
     /*
@@ -563,13 +642,10 @@ public final class CustomEnchantManager {
             if (existingLvl >= type.getMaxLevel()) {
                 return ApplyBookResult.ALREADY_MAX_LEVEL;
             }
-            int nextLvl = (existingLvl.equals(book.level()))
-                    ? Math.min(type.getMaxLevel(), existingLvl + 1)
-                    : Math.max(existingLvl, book.level());
-            if (nextLvl <= existingLvl) {
-                return ApplyBookResult.ALREADY_MAX_LEVEL;
+            if (book.level() <= existingLvl) {
+                return ApplyBookResult.USE_BLACKSMITH_UPGRADE;
             }
-            current.put(type, nextLvl);
+            current.put(type, Math.min(type.getMaxLevel(), book.level()));
             CustomEnchantData.setEnchants(targetItem, current);
             return ApplyBookResult.UPGRADED;
         }
@@ -580,6 +656,70 @@ public final class CustomEnchantManager {
         current.put(type, Math.min(type.getMaxLevel(), book.level()));
         CustomEnchantData.setEnchants(targetItem, current);
         return ApplyBookResult.SUCCESS;
+    }
+
+    /*
+     * Attempts to upgrade the Custom Enchantment Book held in the player's Main Hand strictly by +1 level
+     * (I -> II -> III...) using vanilla materials, money, and EXP.
+     * Failures safely consume only the materials and costs without destroying or downgrading the book.
+     */
+    public @NotNull ActionFeedback attemptBookLevelUpgrade(@NotNull Player player) {
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        CustomEnchantData.EnchantBookPayload book = CustomEnchantData.getEnchantBook(hand);
+        if (book == null) {
+            return new ActionFeedback(false, lm("dialog.enchant_fb_hold_book", player));
+        }
+        CustomEnchantType type = book.type();
+        int curLvl = book.level();
+        String coloredName = type.getGroup().getColorTag() + type.getDisplayName() + type.getGroup().getColorCloseTag();
+        if (curLvl >= type.getMaxLevel()) {
+            return new ActionFeedback(false, lm("dialog.enchant_ce_upgrade_maxed", player)
+                    .replace("<enchant>", coloredName)
+                    .replace("<max>", CustomEnchantData.toRoman(type.getMaxLevel())));
+        }
+
+        int targetLvl = curLvl + 1;
+        UpgradeStep step = getEnchantUpgradeStep(targetLvl);
+        CurrencyDefinition primary = plugin.getEconomyManager().getPrimaryCurrency();
+        if (step.moneyCost() > 0.0 && !plugin.getEconomyManager().has(player.getUniqueId(), primary.id(), step.moneyCost())) {
+            return new ActionFeedback(false, lm("dialog.enchant_fb_need_money", player)
+                    .replace("<money>", primary.format(step.moneyCost())));
+        }
+        if (player.getLevel() < step.expLevels()) {
+            return new ActionFeedback(false, lm("dialog.enchant_fb_need_exp", player)
+                    .replace("<exp>", String.valueOf(step.expLevels())));
+        }
+        if (countVanillaMaterial(player, step.material()) < step.materialAmount()) {
+            return new ActionFeedback(false, lm("dialog.enchant_fb_need_material", player)
+                    .replace("<amount>", String.valueOf(step.materialAmount()))
+                    .replace("<material>", formatMaterialDisplay(step.material())));
+        }
+
+        if (step.moneyCost() > 0.0) {
+            plugin.getEconomyManager().withdraw(player.getUniqueId(), player.getName(), primary.id(), step.moneyCost());
+        }
+        if (step.expLevels() > 0) {
+            player.setLevel(Math.max(0, player.getLevel() - step.expLevels()));
+        }
+        consumeVanillaMaterial(player, step.material(), step.materialAmount());
+
+        boolean success = ThreadLocalRandom.current().nextInt(100) < step.chancePercent();
+        if (success) {
+            ItemStack upgraded = CustomEnchantData.createEnchantBook(type, targetLvl);
+            player.getInventory().setItemInMainHand(upgraded);
+            plugin.getWorthDisplayManager().refreshInventory(player);
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.25f);
+            player.getWorld().spawnParticle(Particle.ENCHANT, player.getLocation().add(0, 1.1, 0), 25, 0.4, 0.4, 0.4, 0.2);
+            return new ActionFeedback(true, lm("dialog.enchant_fb_ce_upgrade_success", player)
+                    .replace("<enchant>", coloredName)
+                    .replace("<level>", CustomEnchantData.toRoman(targetLvl)));
+        }
+
+        plugin.getWorthDisplayManager().refreshInventory(player);
+        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.85f, 0.9f);
+        player.getWorld().spawnParticle(Particle.SMOKE, player.getLocation().add(0, 1.0, 0), 14, 0.35, 0.35, 0.35, 0.03);
+        return new ActionFeedback(false, lm("dialog.enchant_fb_ce_upgrade_fail", player)
+                .replace("<enchant>", coloredName));
     }
 
     /*
@@ -642,6 +782,55 @@ public final class CustomEnchantManager {
      * Flushes any pending state cleanly during plugin shutdown.
      */
     public void shutdown() {
+    }
+
+    /*
+     * Parses a Random Enchantment Book Shop price entry with balanced MMORPG defaults.
+     */
+    private static @NotNull RandomBookShopPrice parseRandomBookShopPrice(@NotNull EnchantGroup group,
+                                                                         @Nullable ConfigurationSection sec) {
+        if (sec != null) {
+            return new RandomBookShopPrice(
+                    Math.max(0.0, sec.getDouble("money", 1200.0 * group.getRarityOrder())),
+                    Math.max(0, sec.getInt("exp-levels", 5 * group.getRarityOrder()))
+            );
+        }
+        return switch (group) {
+            case COMMON -> new RandomBookShopPrice(1200.0, 5);
+            case UNCOMMON -> new RandomBookShopPrice(2500.0, 10);
+            case RARE -> new RandomBookShopPrice(5000.0, 15);
+            case EPIC -> new RandomBookShopPrice(10000.0, 22);
+            case LEGENDARY -> new RandomBookShopPrice(20000.0, 30);
+            case MYTHIC -> new RandomBookShopPrice(35000.0, 40);
+            case DIVINE -> new RandomBookShopPrice(60000.0, 50);
+        };
+    }
+
+    /*
+     * Parses a configured enchant-level upgrade step entry with balanced default fallbacks.
+     */
+    private static @NotNull UpgradeStep parseEnchantUpgradeStep(int lvl, @Nullable ConfigurationSection sec) {
+        if (sec != null) {
+            Material mat = Material.matchMaterial(Objects.requireNonNullElse(sec.getString("material"), "LAPIS_LAZULI").trim().toUpperCase(Locale.ROOT));
+            if (mat == null || mat.isAir()) {
+                mat = Material.LAPIS_LAZULI;
+            }
+            return new UpgradeStep(
+                    lvl,
+                    Math.max(1, Math.min(100, sec.getInt("chance-percent", 50))),
+                    Math.max(0.0, sec.getDouble("money", 1500.0 * lvl)),
+                    Math.max(0, sec.getInt("exp-levels", lvl * 5)),
+                    mat,
+                    Math.max(1, sec.getInt("amount", 4))
+            );
+        }
+        return switch (lvl) {
+            case 2 -> new UpgradeStep(2, 75, 1500.0, 5, Material.LAPIS_LAZULI, 8);
+            case 3 -> new UpgradeStep(3, 60, 3000.0, 10, Material.AMETHYST_SHARD, 8);
+            case 4 -> new UpgradeStep(4, 45, 6000.0, 15, Material.DIAMOND, 4);
+            case 5 -> new UpgradeStep(5, 30, 10000.0, 20, Material.ECHO_SHARD, 2);
+            default -> new UpgradeStep(lvl, 20, 15000.0, 25, Material.NETHERITE_SCRAP, 1);
+        };
     }
 
     /*

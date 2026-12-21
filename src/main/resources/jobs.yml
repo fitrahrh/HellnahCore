@@ -1,0 +1,58 @@
+# HellnahCore Jobs System Configuration
+# Default 1 active job per player; expandable in-game per LuckPerms group or per player.
+
+enabled: true
+default-max-jobs: 1
+leave-cooldown-seconds: 600
+
+# Per-group max job slot overrides (managed in-game via /hellnah jobs setgroupslots <group> <slots>)
+group-slots: {}
+
+# Per-player max job slot overrides by UUID (managed in-game via /hellnah jobs setplayerslots <player> <slots|-1>)
+player-slots: {}
+
+prestige:
+  income-bonus-percent-per-prestige: 15.0
+  xp-bonus-percent-per-prestige: 15.0
+  cost-base: 25000.0
+  grant-random-enchant-book: true
+
+synergy:
+  guild-income-bonus-percent: 5.0
+  leveled-mob-bonus-per-level-percent: 1.0
+  custom-fish-rarity-bonus: true
+
+anti-exploit:
+  track-placed-blocks: true
+  ignore-silk-touch-ores: true
+  spawner-mob-multiplier: 0.25
+  global-income-scale: 0.50
+  max-money-per-minute: 1200.0
+  max-money-per-day: 15000.0
+  ignore-creative: true
+
+contracts:
+  enabled: true
+  daily-count: 2
+  money-reward-min: 400.0
+  money-reward-max: 1200.0
+  xp-reward-min: 250.0
+  xp-reward-max: 750.0
+  level-exp-reward: 60
+
+bossbar:
+  enabled: true
+  duration-seconds: 4
+
+broadcast:
+  enabled: true
+  milestone-levels:
+    - 10
+    - 25
+    - 50
+    - 75
+    - 100
+
+disabled-worlds:
+  - "ranked_arena"
+  - "arena"

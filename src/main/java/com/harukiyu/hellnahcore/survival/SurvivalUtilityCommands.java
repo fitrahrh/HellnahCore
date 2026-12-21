@@ -69,6 +69,45 @@ public final class SurvivalUtilityCommands {
     }
 
     /*
+     * Creates the /legsup command handler.
+     */
+    public @NotNull BasicCommand legsUpCommand() {
+        return (source, args) -> {
+            if (!(source.getSender() instanceof Player player)) {
+                plugin.getMessageService().sendKey(source.getSender(), "general.only_players");
+                return;
+            }
+            plugin.getSitManager().toggleLegsUp(player);
+        };
+    }
+
+    /*
+     * Creates the /bellyflop command handler.
+     */
+    public @NotNull BasicCommand bellyflopCommand() {
+        return (source, args) -> {
+            if (!(source.getSender() instanceof Player player)) {
+                plugin.getMessageService().sendKey(source.getSender(), "general.only_players");
+                return;
+            }
+            plugin.getSitManager().toggleBellyflop(player);
+        };
+    }
+
+    /*
+     * Creates the /spin command handler.
+     */
+    public @NotNull BasicCommand spinCommand() {
+        return (source, args) -> {
+            if (!(source.getSender() instanceof Player player)) {
+                plugin.getMessageService().sendKey(source.getSender(), "general.only_players");
+                return;
+            }
+            plugin.getSitManager().toggleSpin(player);
+        };
+    }
+
+    /*
      * Creates the /mail command handler supporting send, read, clear, and admin sendall.
      */
     public @NotNull BasicCommand mailCommand() {

@@ -1,9 +1,10 @@
 ﻿#
 # HellnahCore Shop Category Catalog
 #
-name: "Pertanian & Tanaman"
+name: "Farming & Crops"
 icon: "WHEAT"
-description: "Bibit, tanaman, dan hasil pertanian (Profesi: Farmer)"
+description: "Seeds, crops, and agricultural harvests"
+description-id: "Bibit, tanaman, dan hasil pertanian"
 
 items:
   wheat:

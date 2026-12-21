@@ -1,9 +1,14 @@
 package com.harukiyu.hellnahcore.enchant;
 
 import com.harukiyu.hellnahcore.util.TextUtil;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
+import org.bukkit.FireworkEffect;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.FireworkEffectMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
@@ -28,6 +33,7 @@ public final class CustomEnchantData {
     public static final NamespacedKey KEY_UPGRADE_LEVEL = new NamespacedKey("hellnahcore", "upgrade_level");
     public static final NamespacedKey KEY_ENCHANTS = new NamespacedKey("hellnahcore", "custom_enchants");
     public static final NamespacedKey KEY_ENCHANT_BOOK = new NamespacedKey("hellnahcore", "enchant_book");
+    public static final NamespacedKey KEY_RANDOM_BOOK = new NamespacedKey("hellnahcore", "random_book");
     public static final NamespacedKey KEY_PROTECTION_CHARM = new NamespacedKey("hellnahcore", "protection_charm");
 
     /*
@@ -93,6 +99,115 @@ public final class CustomEnchantData {
             return 0;
         }
         return getUnlockedQuota(getUpgradeLevel(item));
+    }
+
+    /*
+     * Returns the passive weapon attack damage bonus percentage granted by upgrade milestones:
+     * +4..+6 grants +3%, +7..+9 grants +5%, and +10 grants +10%.
+     */
+    public static int getWeaponDamageBonusPercent(int upgradeLevel) {
+        if (upgradeLevel >= 10) {
+            return 10;
+        }
+        if (upgradeLevel >= 7) {
+            return 5;
+        }
+        if (upgradeLevel >= 4) {
+            return 3;
+        }
+        return 0;
+    }
+
+    /*
+     * Returns the passive weapon attack damage bonus percentage for an ItemStack (0 for non-weapons).
+     */
+    public static int getWeaponDamageBonusPercent(@Nullable ItemStack item) {
+        if (item == null || !EnchantTargetCategory.isWeapon(item.getType())) {
+            return 0;
+        }
+        return getWeaponDamageBonusPercent(getUpgradeLevel(item));
+    }
+
+    /*
+     * Returns the passive per-piece armor damage reduction percentage granted by upgrade milestones:
+     * +4..+6 grants 1.5%, +7..+9 grants 3.0%, and +10 grants 5.0% (max 20% for a full 4-piece +10 set).
+     */
+    public static double getArmorDamageReductionPercent(int upgradeLevel) {
+        if (upgradeLevel >= 10) {
+            return 5.0;
+        }
+        if (upgradeLevel >= 7) {
+            return 3.0;
+        }
+        if (upgradeLevel >= 4) {
+            return 1.5;
+        }
+        return 0.0;
+    }
+
+    /*
+     * Returns the passive per-piece armor damage reduction percentage for an ItemStack (0 for non-armor).
+     */
+    public static double getArmorDamageReductionPercent(@Nullable ItemStack item) {
+        if (item == null || item.getType().isAir() || !EnchantTargetCategory.isArmor(item.getType())) {
+            return 0.0;
+        }
+        return getArmorDamageReductionPercent(getUpgradeLevel(item));
+    }
+
+    /*
+     * Returns the passive per-piece armor Max HP bonus granted by upgrade milestones:
+     * +4..+6 grants +5 HP, +7..+9 grants +12 HP, and +10 grants +25 HP (max +100 HP for a full 4-piece +10 set).
+     */
+    public static double getArmorHealthBonus(int upgradeLevel) {
+        if (upgradeLevel >= 10) {
+            return 25.0;
+        }
+        if (upgradeLevel >= 7) {
+            return 12.0;
+        }
+        if (upgradeLevel >= 4) {
+            return 5.0;
+        }
+        return 0.0;
+    }
+
+    /*
+     * Returns the passive per-piece armor Max HP bonus for an ItemStack (0 for non-armor).
+     */
+    public static double getArmorHealthBonus(@Nullable ItemStack item) {
+        if (item == null || item.getType().isAir() || !EnchantTargetCategory.isArmor(item.getType())) {
+            return 0.0;
+        }
+        return getArmorHealthBonus(getUpgradeLevel(item));
+    }
+
+    /*
+     * Computes total equipped armor upgrade damage reduction percentage across all 4 slots (capped at 20%).
+     */
+    public static double getTotalEquippedArmorReductionPercent(@NotNull org.bukkit.entity.Player player) {
+        double total = 0.0;
+        ItemStack @Nullable [] armor = player.getInventory().getArmorContents();
+        if (armor != null) {
+            for (ItemStack piece : armor) {
+                total += getArmorDamageReductionPercent(piece);
+            }
+        }
+        return Math.min(20.0, total);
+    }
+
+    /*
+     * Computes total equipped armor upgrade Max HP bonus across all 4 slots (max +100 HP).
+     */
+    public static double getTotalEquippedArmorHealthBonus(@NotNull org.bukkit.entity.Player player) {
+        double total = 0.0;
+        ItemStack @Nullable [] armor = player.getInventory().getArmorContents();
+        if (armor != null) {
+            for (ItemStack piece : armor) {
+                total += getArmorHealthBonus(piece);
+            }
+        }
+        return Math.min(100.0, total);
     }
 
     /*
@@ -242,10 +357,47 @@ public final class CustomEnchantData {
     }
 
     /*
-     * Returns true if an ItemStack is a custom HellnahCore book or charm that must never be consumed as plain vanilla material.
+     * Creates a colored Firework Star Random Enchantment Book for one of the 7 MMORPG rarities.
+     */
+    public static @NotNull ItemStack createRandomBook(@NotNull EnchantGroup group, int amount) {
+        ItemStack star = new ItemStack(Material.FIREWORK_STAR, Math.max(1, Math.min(64, amount)));
+        ItemMeta meta = star.getItemMeta();
+        if (meta instanceof FireworkEffectMeta fwMeta) {
+            fwMeta.setEffect(FireworkEffect.builder().withColor(group.getFireworkColor()).build());
+            fwMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            fwMeta.getPersistentDataContainer().set(KEY_RANDOM_BOOK, PersistentDataType.STRING, group.name());
+            String title = group.getColorTag() + "<bold>" + group.getDisplayName() + " Random Book</bold>"
+                    + group.getColorCloseTag() + " <gray>(Right Click)</gray>";
+            fwMeta.displayName(TextUtil.parse(title)
+                    .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
+            star.setItemMeta(fwMeta);
+            star.setData(DataComponentTypes.TOOLTIP_DISPLAY,
+                    TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.FIREWORK_EXPLOSION).build());
+        }
+        return star;
+    }
+
+    /*
+     * Reads the rarity EnchantGroup from a Random Enchantment Book Firework Star, or null if not one.
+     */
+    public static @Nullable EnchantGroup getRandomBookGroup(@Nullable ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+            return null;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return null;
+        }
+        String raw = meta.getPersistentDataContainer().get(KEY_RANDOM_BOOK, PersistentDataType.STRING);
+        return EnchantGroup.fromName(raw);
+    }
+
+    /*
+     * Returns true if an ItemStack is a custom HellnahCore book, random book, or charm
+     * that must never be consumed as plain vanilla material.
      */
     public static boolean isSpecialEnchantItem(@Nullable ItemStack item) {
-        return getEnchantBook(item) != null || isProtectionCharm(item);
+        return getEnchantBook(item) != null || getRandomBookGroup(item) != null || isProtectionCharm(item);
     }
 
     /*

@@ -1,0 +1,33 @@
+#
+# HellnahCore Survival Bounty & Bounty Tracker Configuration
+#
+enabled: true
+
+#
+# Minimum bounty amount players can place on a target.
+#
+min-amount: 500.0
+
+#
+# Optional placement fee percentage (0 to disable).
+#
+placement-tax-percent: 5.0
+
+#
+# Anti-collusion protections preventing alt-account and guildmate bounty farming.
+#
+prevent-same-ip: true
+prevent-same-guild: true
+bypass-worldguard-pvp: true
+
+#
+# Applies a glowing outline to online bounty targets so hunters can spot them visually.
+#
+glow-online-targets: true
+
+#
+# Bounty Tracker ActionBar compass settings (direction arrow + distance to an online target).
+#
+tracker:
+  cost: 500.0
+  duration-seconds: 120

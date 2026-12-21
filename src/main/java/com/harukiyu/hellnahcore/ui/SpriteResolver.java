@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /*
  * Resolves vanilla Minecraft item and block textures into Adventure Sprite ObjectComponents
@@ -28,6 +29,7 @@ public final class SpriteResolver {
 
     private static final Map<Material, Component> SPRITE_CACHE = new EnumMap<>(Material.class);
     private static final Map<Material, Component> LEGACY_SPRITE_CACHE = new EnumMap<>(Material.class);
+    private static final Map<String, Component> CUSTOM_HEAD_CACHE = new ConcurrentHashMap<>();
     private static final Key ATLAS_BLOCKS = Key.key("minecraft", "blocks");
     private static final Key ATLAS_ITEMS = Key.key("minecraft", "items");
 
@@ -39,16 +41,50 @@ public final class SpriteResolver {
 
     private static final Map<String, TargetSprite> SPRITE_OVERRIDES = Map.ofEntries(
             Map.entry("GRASS_BLOCK", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/grass_block_side"))),
+            Map.entry("PODZOL", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/podzol_side"))),
+            Map.entry("MYCELIUM", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/mycelium_side"))),
             Map.entry("CRAFTING_TABLE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/crafting_table_front"))),
             Map.entry("FURNACE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/furnace_front"))),
+            Map.entry("BLAST_FURNACE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/blast_furnace_front"))),
+            Map.entry("SMOKER", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/smoker_front"))),
+            Map.entry("SMITHING_TABLE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/smithing_table_front"))),
+            Map.entry("FLETCHING_TABLE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/fletching_table_front"))),
+            Map.entry("CARTOGRAPHY_TABLE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/cartography_table_top"))),
+            Map.entry("LOOM", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/loom_front"))),
+            Map.entry("STONECUTTER", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/stonecutter_side"))),
             Map.entry("BARREL", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/barrel_side"))),
             Map.entry("ENCHANTING_TABLE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/enchanting_table_top"))),
             Map.entry("BEACON", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/beacon"))),
             Map.entry("ANVIL", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/anvil"))),
             Map.entry("GRINDSTONE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/grindstone_side"))),
+            Map.entry("OAK_STAIRS", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/oak_planks"))),
+            Map.entry("PISTON", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/piston_side"))),
+            Map.entry("STICKY_PISTON", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/piston_top_sticky"))),
+            Map.entry("DISPENSER", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/dispenser_front"))),
+            Map.entry("DROPPER", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/dropper_front"))),
+            Map.entry("OBSERVER", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/observer_front"))),
+            Map.entry("QUARTZ_BLOCK", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/quartz_block_side"))),
+            Map.entry("PUMPKIN", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/pumpkin_side"))),
+            Map.entry("MELON", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/melon_side"))),
+            Map.entry("CACTUS", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/cactus_side"))),
+            Map.entry("ANCIENT_DEBRIS", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/ancient_debris_side"))),
+            Map.entry("BASALT", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/basalt_side"))),
+            Map.entry("HAY_BLOCK", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/hay_block_side"))),
+            Map.entry("BONE_BLOCK", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/bone_block_side"))),
+            Map.entry("DRIED_KELP_BLOCK", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/dried_kelp_side"))),
+            Map.entry("TNT", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/tnt_side"))),
+            Map.entry("JUKEBOX", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/jukebox_side"))),
+            Map.entry("LODESTONE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/lodestone_side"))),
+            Map.entry("TARGET", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/target_side"))),
+            Map.entry("SCULK_SENSOR", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/sculk_sensor_side"))),
+            Map.entry("CALIBRATED_SCULK_SENSOR", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/calibrated_sculk_sensor_top"))),
+            Map.entry("POINTED_DRIPSTONE", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/pointed_dripstone_down_tip"))),
             Map.entry("COMPASS", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/compass_00"))),
             Map.entry("CLOCK", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/clock_00"))),
             Map.entry("RECOVERY_COMPASS", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/recovery_compass_00"))),
+            Map.entry("CROSSBOW", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/crossbow_standby"))),
+            Map.entry("SHIELD", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/iron_chestplate"))),
+            Map.entry("WITHER_SKELETON_SKULL", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/wither_rose"))),
             Map.entry("CHEST", new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/chest_minecart"))),
             Map.entry("ENDER_CHEST", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/obsidian"))),
             Map.entry("TORCH", new TargetSprite(ATLAS_BLOCKS, Key.key("minecraft", "block/torch"))),
@@ -61,7 +97,11 @@ public final class SpriteResolver {
             "CAULDRON", "BREWING_STAND", "ITEM_FRAME", "GLOW_ITEM_FRAME", "PAINTING",
             "ARMOR_STAND", "CAMPFIRE", "SOUL_CAMPFIRE", "LANTERN", "SOUL_LANTERN",
             "CHAIN", "END_CRYSTAL", "FLOWER_POT", "SUGAR_CANE", "KELP", "BAMBOO",
-            "BELL", "BARRIER", "SPYGLASS", "LIGHTNING_ROD", "BRUSH", "BUNDLE"
+            "BELL", "BARRIER", "SPYGLASS", "LIGHTNING_ROD", "BRUSH", "BUNDLE",
+            "WHEAT", "NETHER_WART", "CARROT", "POTATO", "BEETROOT", "COCOA_BEANS",
+            "SWEET_BERRIES", "GLOW_BERRIES", "SEA_PICKLE", "MANGROVE_PROPAGULE",
+            "WHEAT_SEEDS", "BEETROOT_SEEDS", "PUMPKIN_SEEDS", "MELON_SEEDS",
+            "TORCHFLOWER_SEEDS", "PITCHER_POD"
     );
 
     private static final Map<Material, Component> HEAD_COMPONENTS = new EnumMap<>(Material.class);
@@ -163,6 +203,41 @@ public final class SpriteResolver {
     }
 
     /*
+     * Renders a custom Base64 player head texture as an ObjectComponent, falling back to a vanilla sprite if unavailable.
+     */
+    public static @NotNull Component renderTextureHead(@Nullable Player player,
+                                                       @Nullable String base64Texture,
+                                                       @Nullable Material fallback) {
+        if (base64Texture == null || base64Texture.isBlank() || ClientVersionHook.isUltraLegacyClient(player)) {
+            return renderItemSprite(player, fallback);
+        }
+        try {
+            return CUSTOM_HEAD_CACHE.computeIfAbsent(base64Texture, tex -> Component.object(
+                    ObjectContents.playerHead()
+                            .profileProperty(PlayerHeadObjectContents.property("textures", tex))
+                            .hat(true)
+                            .build()
+            ));
+        } catch (Throwable ignored) {
+            return renderItemSprite(player, fallback);
+        }
+    }
+
+    /*
+     * Builds a composite ActionButton label with a custom player head texture (or fallback sprite) followed by a space and text.
+     */
+    public static @NotNull Component createHeadButtonLabel(@Nullable Player player,
+                                                           @Nullable String base64Texture,
+                                                           @Nullable Material fallback,
+                                                           @NotNull Component text) {
+        Component icon = renderTextureHead(player, base64Texture, fallback);
+        if (icon.equals(Component.empty())) {
+            return text;
+        }
+        return icon.append(Component.space()).append(text);
+    }
+
+    /*
      * Builds a composite ActionButton label with a vanilla sprite followed by a space and text.
      */
     public static @NotNull Component createButtonLabel(@Nullable Player player,
@@ -232,6 +307,9 @@ public final class SpriteResolver {
         }
         if (name.endsWith("_BED")) {
             return new TargetSprite(ATLAS_BLOCKS, Key.key(ns, "block/" + matKey + "_head_up"));
+        }
+        if (name.endsWith("_BANNER")) {
+            return new TargetSprite(ATLAS_ITEMS, Key.key("minecraft", "item/globe_banner_pattern"));
         }
         if (material.isBlock()) {
             return new TargetSprite(ATLAS_BLOCKS, Key.key(ns, "block/" + matKey));

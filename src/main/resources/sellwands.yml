@@ -1,0 +1,67 @@
+# HellnahCore Sell Wand Configuration
+# All tiers use STICK with glowing enchant glint and colors matching Custom Enchant rarities.
+# You can adjust multiplier/uses/cooldown live in-game via /hellnah sellwand setmultiplier <tier> <mult>
+
+enabled: true
+
+hologram:
+  enabled: true
+  stay-time-ticks: 60
+
+# Containers allowed for Sell Wand usage
+allowed-containers:
+  - CHEST
+  - TRAPPED_CHEST
+  - BARREL
+  - SHULKER_BOX
+  - WHITE_SHULKER_BOX
+  - ORANGE_SHULKER_BOX
+  - MAGENTA_SHULKER_BOX
+  - LIGHT_BLUE_SHULKER_BOX
+  - YELLOW_SHULKER_BOX
+  - LIME_SHULKER_BOX
+  - PINK_SHULKER_BOX
+  - GRAY_SHULKER_BOX
+  - LIGHT_GRAY_SHULKER_BOX
+  - CYAN_SHULKER_BOX
+  - PURPLE_SHULKER_BOX
+  - BLUE_SHULKER_BOX
+  - BROWN_SHULKER_BOX
+  - GREEN_SHULKER_BOX
+  - RED_SHULKER_BOX
+  - BLACK_SHULKER_BOX
+  - HOPPER
+  - DISPENSER
+  - DROPPER
+
+tiers:
+  common:
+    display-name: "Common"
+    color: "<#B8C0CC>"
+    multiplier: 1.0
+    uses: 100
+    cooldown-ms: 2000
+  uncommon:
+    display-name: "Uncommon"
+    color: "<#55FF55>"
+    multiplier: 1.1
+    uses: 250
+    cooldown-ms: 1500
+  rare:
+    display-name: "Rare"
+    color: "<#48CAE4>"
+    multiplier: 1.25
+    uses: 500
+    cooldown-ms: 1000
+  epic:
+    display-name: "Epic"
+    color: "<#C77DFF>"
+    multiplier: 1.4
+    uses: 1000
+    cooldown-ms: 500
+  legendary:
+    display-name: "Legendary"
+    color: "<#FF9F1C>"
+    multiplier: 1.6
+    uses: -1
+    cooldown-ms: 0

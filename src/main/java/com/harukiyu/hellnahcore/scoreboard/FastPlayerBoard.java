@@ -50,6 +50,25 @@ public final class FastPlayerBoard {
     }
 
     /*
+     * Returns true when the board is still active and both title and all lines match the last rendered state.
+     */
+    public boolean isUnchanged(@NotNull Component title, @NotNull List<Component> lines) {
+        if (deleted) {
+            return false;
+        }
+        int size = Math.min(lines.size(), LINE_ENTRIES.length);
+        if (!title.equals(lastTitle) || size != lastLines.size()) {
+            return false;
+        }
+        for (int i = 0; i < size; i++) {
+            if (!lastLines.get(i).equals(lines.get(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /*
      * Diff-updates the sidebar title and lines without recreating objectives or causing flicker.
      */
     public void update(@NotNull Component title, @NotNull List<Component> lines) {
@@ -64,21 +83,27 @@ public final class FastPlayerBoard {
             lastTitle = title;
         }
         int size = Math.min(lines.size(), LINE_ENTRIES.length);
+        int prevSize = lastLines.size();
+        boolean sizeChanged = (size != prevSize);
         for (int i = 0; i < size; i++) {
             Component line = lines.get(i);
             String entry = LINE_ENTRIES[i];
             String teamName = "hn_l" + i;
             Team team = scoreboard.getTeam(teamName);
+            boolean created = false;
             if (team == null) {
                 team = scoreboard.registerNewTeam(teamName);
                 team.addEntry(entry);
+                created = true;
             }
-            if (i >= lastLines.size() || !lastLines.get(i).equals(line)) {
+            if (i >= prevSize || !lastLines.get(i).equals(line)) {
                 team.prefix(line);
             }
-            objective.getScore(entry).setScore(size - i);
+            if (created || sizeChanged || i >= prevSize) {
+                objective.getScore(entry).setScore(size - i);
+            }
         }
-        for (int i = size; i < lastLines.size(); i++) {
+        for (int i = size; i < prevSize; i++) {
             scoreboard.resetScores(LINE_ENTRIES[i]);
         }
         lastLines.clear();

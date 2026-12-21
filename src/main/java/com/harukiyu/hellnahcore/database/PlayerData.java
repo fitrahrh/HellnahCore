@@ -49,6 +49,7 @@ public final class PlayerData {
     private final Set<String> visitedBiomes = new LinkedHashSet<>();
     private boolean guildParticlesEnabled = true;
     private String selectedDisplayPrefix = "auto";
+    private boolean mentionsEnabled = true;
 
     /*
      * Creates a default player data record for the given UUID and username.
@@ -578,5 +579,19 @@ public final class PlayerData {
         this.selectedDisplayPrefix = (selectedDisplayPrefix == null || selectedDisplayPrefix.isBlank())
                 ? "auto"
                 : selectedDisplayPrefix.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /*
+     * Returns whether chat mention highlights and sound alerts are enabled for this player.
+     */
+    public boolean isMentionsEnabled() {
+        return mentionsEnabled;
+    }
+
+    /*
+     * Sets whether chat mention highlights and sound alerts are enabled for this player.
+     */
+    public void setMentionsEnabled(boolean mentionsEnabled) {
+        this.mentionsEnabled = mentionsEnabled;
     }
 }

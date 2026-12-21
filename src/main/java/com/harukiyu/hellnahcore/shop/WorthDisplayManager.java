@@ -230,6 +230,9 @@ public final class WorthDisplayManager implements Listener {
         if (peItem == null || peItem.isEmpty()) {
             return;
         }
+        if (com.harukiyu.hellnahcore.fishing.FishData.isCustomFish(SpigotConversionUtil.toBukkitItemStack(peItem))) {
+            return;
+        }
 
         ClientVersion clientVersion = event.getUser() != null
                 ? event.getUser().getClientVersion()

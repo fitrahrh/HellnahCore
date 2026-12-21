@@ -1,0 +1,124 @@
+#
+# HellnahCore Custom Fishing, Fish Market, Scheduled Spawn Tournament & Native Hologram
+#
+enabled: true
+
+#
+# Worlds where custom fish can be caught. Manage in-game via /hellnah fish addworld|removeworld.
+#
+allowed-worlds:
+  - "world"
+  - "spawn"
+
+#
+# World where the Scheduled Fishing Tournament & automatic Rarity/Weight boosts apply.
+#
+tournament-world: "spawn"
+
+#
+# Automatic boosts applied inside tournament-world while a Fishing Tournament is active.
+#
+tournament-boost:
+  rarity-luck-bonus-percent: 35.0
+  weight-bonus-percent: 25.0
+
+#
+# Scheduled daily tournaments (HH:mm, 24-hour clock). Manage in-game via /hellnah fish addschedule|removeschedule.
+# Supported modes: LARGEST_FISH, TOTAL_WEIGHT
+#
+schedules:
+  - time: "13:00"
+    duration-minutes: 15
+    mode: "LARGEST_FISH"
+  - time: "17:00"
+    duration-minutes: 15
+    mode: "TOTAL_WEIGHT"
+  - time: "20:00"
+    duration-minutes: 20
+    mode: "LARGEST_FISH"
+
+#
+# Automatic tournament placement rewards (Money + Survival Level EXP).
+#
+rewards:
+  1:
+    money: 15000.0
+    level-exp: 400
+  2:
+    money: 8000.0
+    level-exp: 250
+  3:
+    money: 4000.0
+    level-exp: 150
+
+#
+# Rarity tiers, catch weights, size range (kg), and base sell price per kg.
+#
+rarities:
+  JUNK:
+    weight: 22.0
+    min-kg: 0.1
+    max-kg: 1.5
+    price-per-kg: 5.0
+    broadcast: false
+    fish:
+      - "Rusty Boot:LEATHER_BOOTS"
+      - "Soggy Kelp:KELP"
+      - "Driftwood Stick:STICK"
+      - "Cracked Bowl:BOWL"
+  COMMON:
+    weight: 42.0
+    min-kg: 0.5
+    max-kg: 5.0
+    price-per-kg: 12.0
+    broadcast: false
+    fish:
+      - "River Cod:COD"
+      - "Silver Herring:COD"
+      - "Creek Perch:SALMON"
+      - "Spotted Carp:SALMON"
+      - "Pond Minnow:COD"
+  UNCOMMON:
+    weight: 20.0
+    min-kg: 2.0
+    max-kg: 12.0
+    price-per-kg: 25.0
+    broadcast: false
+    fish:
+      - "Coral Snapper:TROPICAL_FISH"
+      - "Striped Bass:SALMON"
+      - "Spiny Puffer:PUFFERFISH"
+      - "Golden Trout:SALMON"
+  RARE:
+    weight: 10.0
+    min-kg: 8.0
+    max-kg: 25.0
+    price-per-kg: 55.0
+    broadcast: false
+    fish:
+      - "Azure Tuna:COD"
+      - "Crimson Koi:TROPICAL_FISH"
+      - "Deepsea Barracuda:SALMON"
+      - "Abyssal Lanternfish:PUFFERFISH"
+  EPIC:
+    weight: 4.5
+    min-kg: 20.0
+    max-kg: 60.0
+    price-per-kg: 110.0
+    broadcast: true
+    fish:
+      - "Emperor Swordfish:SALMON"
+      - "Phantom Stingray:TROPICAL_FISH"
+      - "Gilded Sturgeon:COD"
+      - "Storm Marlin:SALMON"
+  LEGENDARY:
+    weight: 1.5
+    min-kg: 50.0
+    max-kg: 150.0
+    price-per-kg: 250.0
+    broadcast: true
+    fish:
+      - "Leviathan Fry:TROPICAL_FISH"
+      - "King Mackerel:SALMON"
+      - "Celestial Koi:PUFFERFISH"
+      - "Kraken Spawn:NAUTILUS_SHELL"

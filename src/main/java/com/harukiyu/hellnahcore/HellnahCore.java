@@ -1,10 +1,29 @@
 package com.harukiyu.hellnahcore;
 
+import com.harukiyu.hellnahcore.afkzone.AfkZoneListener;
+import com.harukiyu.hellnahcore.afkzone.AfkZoneManager;
+import com.harukiyu.hellnahcore.sellwand.SellWandListener;
+import com.harukiyu.hellnahcore.sellwand.SellWandManager;
+import com.harukiyu.hellnahcore.rpg.RpgListener;
+import com.harukiyu.hellnahcore.rpg.RpgMobManager;
+import com.harukiyu.hellnahcore.rpg.RpgSkillManager;
+import com.harukiyu.hellnahcore.rpg.RpgSkillsCommand;
+import com.harukiyu.hellnahcore.rpg.RpgSkillsDialogMenu;
+import com.harukiyu.hellnahcore.jobs.JobsCommand;
+import com.harukiyu.hellnahcore.jobs.JobsDialogMenu;
+import com.harukiyu.hellnahcore.jobs.JobsListener;
+import com.harukiyu.hellnahcore.jobs.JobsManager;
+import com.harukiyu.hellnahcore.bounty.BountyCommand;
+import com.harukiyu.hellnahcore.bounty.BountyDialogMenu;
+import com.harukiyu.hellnahcore.bounty.BountyListener;
+import com.harukiyu.hellnahcore.bounty.BountyManager;
+import com.harukiyu.hellnahcore.bounty.BountyPosterManager;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastCommands;
 import com.harukiyu.hellnahcore.chat.AutoBroadcastManager;
 import com.harukiyu.hellnahcore.chat.BroadcastCommands;
 import com.harukiyu.hellnahcore.chat.BroadcastManager;
 import com.harukiyu.hellnahcore.chat.ChatFormatManager;
+import com.harukiyu.hellnahcore.chat.InteractiveChatManager;
 import com.harukiyu.hellnahcore.chat.PrivateMessageCommands;
 import com.harukiyu.hellnahcore.chat.PrivateMessageManager;
 import com.harukiyu.hellnahcore.combat.CombatCommands;
@@ -23,6 +42,10 @@ import com.harukiyu.hellnahcore.enchant.CustomEnchantManager;
 import com.harukiyu.hellnahcore.enchant.EnchantDialogMenu;
 import com.harukiyu.hellnahcore.enchant.EnchantExecutionListener;
 import com.harukiyu.hellnahcore.enchant.EnchantTooltipManager;
+import com.harukiyu.hellnahcore.fishing.FishingCommand;
+import com.harukiyu.hellnahcore.fishing.FishingDialogMenu;
+import com.harukiyu.hellnahcore.fishing.FishingListener;
+import com.harukiyu.hellnahcore.fishing.FishingManager;
 import com.harukiyu.hellnahcore.guild.GuildCommands;
 import com.harukiyu.hellnahcore.guild.GuildDialogMenu;
 import com.harukiyu.hellnahcore.guild.GuildListener;
@@ -43,6 +66,9 @@ import com.harukiyu.hellnahcore.level.LevelListener;
 import com.harukiyu.hellnahcore.level.LevelManager;
 import com.harukiyu.hellnahcore.message.MessageService;
 import com.harukiyu.hellnahcore.permission.GroupPermissionService;
+import com.harukiyu.hellnahcore.portal.PortalCommand;
+import com.harukiyu.hellnahcore.portal.PortalListener;
+import com.harukiyu.hellnahcore.portal.PortalManager;
 import com.harukiyu.hellnahcore.quest.QuestCommand;
 import com.harukiyu.hellnahcore.quest.QuestDialogMenu;
 import com.harukiyu.hellnahcore.quest.QuestListener;
@@ -120,6 +146,27 @@ public final class HellnahCore extends JavaPlugin {
     private MessageService messageService;
 
     private ChatFormatManager chatFormatManager;
+    private InteractiveChatManager interactiveChatManager;
+    private PortalManager portalManager;
+    private PortalListener portalListener;
+    private BountyManager bountyManager;
+    private BountyListener bountyListener;
+    private BountyPosterManager bountyPosterManager;
+    private BountyDialogMenu bountyDialogMenu;
+    private FishingManager fishingManager;
+    private FishingListener fishingListener;
+    private FishingDialogMenu fishingDialogMenu;
+    private AfkZoneManager afkZoneManager;
+    private AfkZoneListener afkZoneListener;
+    private SellWandManager sellWandManager;
+    private SellWandListener sellWandListener;
+    private RpgSkillManager rpgSkillManager;
+    private RpgMobManager rpgMobManager;
+    private RpgSkillsDialogMenu rpgSkillsDialogMenu;
+    private RpgListener rpgListener;
+    private JobsManager jobsManager;
+    private JobsDialogMenu jobsDialogMenu;
+    private JobsListener jobsListener;
     private PrivateMessageManager privateMessageManager;
     private BroadcastManager broadcastManager;
     private AutoBroadcastManager autoBroadcastManager;
@@ -200,6 +247,26 @@ public final class HellnahCore extends JavaPlugin {
         this.economyManager = new EconomyManager(this, databaseManager);
         this.playerPointsBridge = new PlayerPointsBridge(this);
         this.economyManager.setPlayerPointsBridge(playerPointsBridge);
+        this.portalManager = new PortalManager(this);
+        this.portalListener = new PortalListener(this, portalManager);
+        this.bountyManager = new BountyManager(this, databaseManager);
+        this.bountyListener = new BountyListener(bountyManager);
+        this.bountyPosterManager = new BountyPosterManager(this, bountyManager);
+        this.bountyDialogMenu = new BountyDialogMenu(this, bountyManager);
+        this.fishingManager = new FishingManager(this);
+        this.fishingListener = new FishingListener(this, fishingManager);
+        this.fishingDialogMenu = new FishingDialogMenu(this, fishingManager);
+        this.afkZoneManager = new AfkZoneManager(this);
+        this.afkZoneListener = new AfkZoneListener(this, afkZoneManager);
+        this.sellWandManager = new SellWandManager(this);
+        this.sellWandListener = new SellWandListener(sellWandManager);
+        this.rpgSkillManager = new RpgSkillManager(this, databaseManager);
+        this.rpgMobManager = new RpgMobManager(this);
+        this.rpgSkillsDialogMenu = new RpgSkillsDialogMenu(this, rpgSkillManager);
+        this.rpgListener = new RpgListener(this, rpgSkillManager, rpgMobManager);
+        this.jobsManager = new JobsManager(this, databaseManager);
+        this.jobsDialogMenu = new JobsDialogMenu(this, jobsManager);
+        this.jobsListener = new JobsListener(this, jobsManager);
         this.leaderboardManager = new LeaderboardManager(this);
 
         this.vanishManager = new VanishManager(this);
@@ -208,6 +275,7 @@ public final class HellnahCore extends JavaPlugin {
         this.combatTagManager = new CombatTagManager(this);
         this.flyManager = new FlyManager(this);
 
+        this.interactiveChatManager = new InteractiveChatManager(this);
         this.chatFormatManager = new ChatFormatManager(this);
         this.privateMessageManager = new PrivateMessageManager(this);
         this.broadcastManager = new BroadcastManager(this);
@@ -325,6 +393,27 @@ public final class HellnahCore extends JavaPlugin {
         if (dailyRewardManager != null) {
             dailyRewardManager.shutdown();
         }
+        if (afkZoneManager != null) {
+            afkZoneManager.shutdown();
+        }
+        if (sellWandManager != null) {
+            sellWandManager.shutdown();
+        }
+        if (rpgSkillManager != null) {
+            rpgSkillManager.shutdown();
+        }
+        if (jobsManager != null) {
+            jobsManager.shutdown();
+        }
+        if (fishingManager != null) {
+            fishingManager.shutdown();
+        }
+        if (bountyPosterManager != null) {
+            bountyPosterManager.shutdown();
+        }
+        if (bountyManager != null) {
+            bountyManager.shutdown();
+        }
         if (playerPointsBridge != null) {
             playerPointsBridge.shutdown();
         }
@@ -349,6 +438,14 @@ public final class HellnahCore extends JavaPlugin {
         languageManager.reload();
         economyManager.reloadCurrencies();
         playerPointsBridge.reload();
+        portalManager.load();
+        bountyManager.reload();
+        fishingManager.reload();
+        afkZoneManager.reload();
+        sellWandManager.reload();
+        rpgSkillManager.reload();
+        rpgMobManager.reload();
+        jobsManager.reload();
         spawnManager.reload();
         warpManager.reload();
         rtpManager.reload();
@@ -376,6 +473,7 @@ public final class HellnahCore extends JavaPlugin {
     private void registerListeners() {
         PluginManager pm = Bukkit.getPluginManager();
         pm.registerEvents(playerDataManager, this);
+        pm.registerEvents(interactiveChatManager, this);
         pm.registerEvents(chatFormatManager, this);
         pm.registerEvents(scoreboardManager, this);
         pm.registerEvents(tabNametagManager, this);
@@ -401,6 +499,14 @@ public final class HellnahCore extends JavaPlugin {
         pm.registerEvents(enchantExecutionListener, this);
         pm.registerEvents(worthDisplayManager, this);
         pm.registerEvents(playerPointsBridge, this);
+        pm.registerEvents(portalListener, this);
+        pm.registerEvents(bountyListener, this);
+        pm.registerEvents(bountyPosterManager, this);
+        pm.registerEvents(fishingListener, this);
+        pm.registerEvents(afkZoneListener, this);
+        pm.registerEvents(sellWandListener, this);
+        pm.registerEvents(rpgListener, this);
+        pm.registerEvents(jobsListener, this);
     }
 
     /*
@@ -422,6 +528,7 @@ public final class HellnahCore extends JavaPlugin {
             Commands reg = event.registrar();
 
             reg.register("hellnah", "HellnahCore administrative command", List.of("hn", "hellnahcore"), adminCmd);
+            reg.register("hnchatview", "Internal read-only interactive chat preview viewer", interactiveChatManager.createViewCommand());
             reg.register("language", "Select your personal language", List.of("lang", "bahasa"), new LanguageCommand(this));
             reg.register("scoreboard", "Customize or toggle personal sidebar scoreboard", List.of("sb"), new ScoreboardCommand(this));
             reg.register("settings", "Open personal Survival settings hub", List.of("setting"), new SettingsCommand(this));
@@ -431,6 +538,11 @@ public final class HellnahCore extends JavaPlugin {
             reg.register("quest", "Open Daily Quest Board (6 daily quests)", List.of("quests"), new QuestCommand(this));
             reg.register("daily", "Open Monthly Daily Rewards calendar", List.of("absen", "dailyreward", "reward"), new DailyRewardCommand(this));
             reg.register("ranked", "Open PvP Ranked and Guild Ranked Hub", new RankedCommand(this));
+            reg.register("portal", "Manage Custom Portals (Admin)", new PortalCommand(this, portalManager));
+            reg.register("bounty", "View, place, or track player bounties", List.of("bounties"), new BountyCommand(this, bountyManager, bountyDialogMenu));
+            reg.register("fish", "Open Custom Fishing Hub, Fish Market, and Tournament standings", List.of("fishing"), new FishingCommand(this, fishingManager, fishingDialogMenu));
+            reg.register("skills", "Open RPG Skills & Stats menu", List.of("skill", "stats"), new RpgSkillsCommand(this, rpgSkillsDialogMenu));
+            reg.register("jobs", "Open Jobs & Professions menu", List.of("job"), new JobsCommand(this, jobsManager, jobsDialogMenu));
             reg.register("leaderboard", "View server leaderboards", List.of("lb", "top", "baltop"),
                     new LeaderboardCommand(this, LeaderboardManager.Category.MONEY));
 
@@ -493,9 +605,12 @@ public final class HellnahCore extends JavaPlugin {
             reg.register("kill", "Kill yourself or a target player", coreCmds.killCommand());
             reg.register("killall", "Remove mobs or entities by category or EntityType", coreCmds.killAllCommand());
 
-            reg.register("sit", "Sit at your current location", survivalCmds.sitCommand());
-            reg.register("lay", "Lay down in sleeping pose", survivalCmds.layCommand());
-            reg.register("crawl", "Crawl in swimming pose", survivalCmds.crawlCommand());
+            reg.register("sit", "Sit on any block", survivalCmds.sitCommand());
+            reg.register("lay", "Lay down on any block", survivalCmds.layCommand());
+            reg.register("legsup", "Lounge with legs up on any block", survivalCmds.legsUpCommand());
+            reg.register("bellyflop", "Bellyflop flat on any block", survivalCmds.bellyflopCommand());
+            reg.register("spin", "Spin around in place", survivalCmds.spinCommand());
+            reg.register("crawl", "Crawl on the ground", survivalCmds.crawlCommand());
             reg.register("mail", "Send or read offline player mail", survivalCmds.mailCommand());
             reg.register("kit", "Open Kits Dialog or claim a survival kit", List.of("kits"), survivalCmds.kitCommand());
             reg.register("clearlag", "Check ClearLag timer or sweep now", survivalCmds.clearLagCommand());
@@ -929,5 +1044,82 @@ public final class HellnahCore extends JavaPlugin {
      */
     public @NotNull PlayerPointsBridge getPlayerPointsBridge() {
         return playerPointsBridge;
+    }
+
+    /*
+     * Returns the InteractiveChatManager handling mentions, chat placeholders, and read-only previews.
+     */
+    public @NotNull InteractiveChatManager getInteractiveChatManager() {
+        return interactiveChatManager;
+    }
+
+    /*
+     * Returns the Custom Portal manager.
+     */
+    public @NotNull PortalManager getPortalManager() {
+        return portalManager;
+    }
+
+    /*
+     * Returns the Survival Bounty & Bounty Tracker manager.
+     */
+    public @NotNull BountyManager getBountyManager() {
+        return bountyManager;
+    }
+
+    /*
+     * Returns the Bounty Wanted Poster manager.
+     */
+    public @NotNull BountyPosterManager getBountyPosterManager() {
+        return bountyPosterManager;
+    }
+
+    /*
+     * Returns the Custom Fishing, Fish Market, and Spawn Tournament manager.
+     */
+    public @NotNull FishingManager getFishingManager() {
+        return fishingManager;
+    }
+
+    /*
+     * Returns the Fishing Dialog UI presenter.
+     */
+    public @NotNull FishingDialogMenu getFishingDialogMenu() {
+        return fishingDialogMenu;
+    }
+
+    /*
+     * Returns the AFK Zone manager.
+     */
+    public @NotNull AfkZoneManager getAfkZoneManager() {
+        return afkZoneManager;
+    }
+
+    /*
+     * Returns the Sell Wand manager.
+     */
+    public @NotNull SellWandManager getSellWandManager() {
+        return sellWandManager;
+    }
+
+    /*
+     * Returns the Full RPG Skills & Stats manager.
+     */
+    public @NotNull RpgSkillManager getRpgSkillManager() {
+        return rpgSkillManager;
+    }
+
+    /*
+     * Returns the Leveled RPG Mobs manager.
+     */
+    public @NotNull RpgMobManager getRpgMobManager() {
+        return rpgMobManager;
+    }
+
+    /*
+     * Returns the Jobs & Professions manager.
+     */
+    public @NotNull JobsManager getJobsManager() {
+        return jobsManager;
     }
 }

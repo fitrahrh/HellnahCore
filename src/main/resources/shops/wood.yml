@@ -1,9 +1,10 @@
 ﻿#
 # HellnahCore Shop Category Catalog
 #
-name: "Kehutanan & Kayu"
+name: "Wood & Forestry"
 icon: "DIAMOND_AXE"
-description: "Kayu gelondongan, papan, dan bibit pohon (Profesi: Lumberjack)"
+description: "Logs, planks, and tree saplings"
+description-id: "Kayu gelondongan, papan, dan bibit pohon"
 
 items:
   oak_log:

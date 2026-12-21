@@ -293,8 +293,22 @@ public final class ComplianceAuditTest {
         }
         assertEquals(9, CustomEnchantData.getUnlockedQuota(9));
         assertEquals(9, CustomEnchantData.getUnlockedQuota(10));
+        assertEquals(0, CustomEnchantData.getWeaponDamageBonusPercent(3));
+        assertEquals(3, CustomEnchantData.getWeaponDamageBonusPercent(4));
+        assertEquals(3, CustomEnchantData.getWeaponDamageBonusPercent(6));
+        assertEquals(5, CustomEnchantData.getWeaponDamageBonusPercent(7));
+        assertEquals(5, CustomEnchantData.getWeaponDamageBonusPercent(9));
+        assertEquals(10, CustomEnchantData.getWeaponDamageBonusPercent(10));
+        assertTrue(EnchantTargetCategory.isWeapon(Material.NETHERITE_SWORD));
+        assertTrue(EnchantTargetCategory.isWeapon(Material.BOW));
+        assertFalse(EnchantTargetCategory.isWeapon(Material.DIAMOND_CHESTPLATE));
 
         assertEquals(7, EnchantGroup.values().length, "Expected 7 MMORPG rarity tiers (Common -> Divine)");
+        for (EnchantGroup group : EnchantGroup.values()) {
+            assertNotNull(group.getFireworkColor(), "Missing Firework Star color for " + group.name());
+            boolean hasAny = CustomEnchantType.values().stream().anyMatch(t -> t.getGroup() == group);
+            assertTrue(hasAny, "Expected at least one enchantment in rarity " + group.name());
+        }
         assertEquals(204, CustomEnchantType.values().size(), "Expected all 204 enchantments loaded from enchantments.yml");
         for (CustomEnchantType type : CustomEnchantType.values()) {
             assertFalse(type.getDescription(false).isBlank(), "Missing EN description for " + type.getId());
